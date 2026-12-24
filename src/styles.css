@@ -60,3 +60,11 @@
 .admin-alert{background:#f7e8e2;color:#8d422f;padding:12px;font-size:11px;margin:14px 0}
 .admin-footer{text-align:center;padding:25px;font-size:9px;color:#888;border-top:1px solid #e5e1d7}
 @media(max-width:620px){.admin-top{padding:0 5%;height:70px}.admin-top .brand{font-size:16px}.admin-top>div{gap:9px}.admin-view-shop{display:none}.admin-main{padding:35px 15px 55px}.admin-heading{align-items:flex-start}.admin-heading h1{font-size:33px}.admin-stats{gap:7px}.admin-stats article{padding:12px 9px;gap:5px}.admin-stats span{font-size:8px}.admin-stats b{font-size:22px}.admin-tabs{overflow-x:auto}.admin-tabs button{white-space:nowrap;padding:12px 11px}.admin-panel{padding:17px 13px}.admin-form-grid{grid-template-columns:1fr}.admin-login{padding:27px 22px}.admin-record-top{align-items:flex-start;flex-direction:column}.admin-record label{align-items:flex-start;flex-direction:column}.admin-record select{max-width:100%;width:100%}}
+
+/* Product photo uploads */
+.product-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.admin-image-preview{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:12px;background:#f5f3ed;border:1px solid #e7e3da}
+.admin-image-preview img{width:min(220px,100%);height:160px;object-fit:cover;background:#eae7de}
+.admin-product-form input[type=file]{width:100%;padding:10px;background:#f5f3ed;border:1px dashed #c9c1b3}
+.admin-product-form label small{font-size:9px;color:#888}
+@media(max-width:620px){.admin-image-preview{flex-direction:column}.admin-image-preview img{width:100%;height:190px}}
