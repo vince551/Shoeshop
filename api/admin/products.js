@@ -19,14 +19,15 @@ export default async function handler(req, res) {
       const name = clean(b.name, 140);
       const category = clean(b.category, 60);
       const price = Number(b.price_kes);
-      if (!name || !category || !Number.isSafeInteger(price) || price < 0) {
+      const stock = b.stock_quantity === '' || b.stock_quantity == null ? null : Number(b.stock_quantity);
+      if (!name || !category || !Number.isSafeInteger(price) || price < 0 || (stock !== null && (!Number.isSafeInteger(stock) || stock < 0))) {
         return res.status(400).json({ error: 'Product name, category and a valid KSh price are required.' });
       }
       const slug = slugify(b.slug || name);
       if (!slug) return res.status(400).json({ error: 'A valid product slug is required.' });
       const [product] = await sql`
         INSERT INTO products (slug,name,category,description,price_kes,tag,tone,image_url,stock_quantity,active)
-        VALUES (${slug},${name},${category},${clean(b.description,2000)},${price},${clean(b.tag,60)||null},${clean(b.tone,40)||'tan'},${clean(b.image_url,1000)||null},${b.stock_quantity===''||b.stock_quantity==null?null:Number(b.stock_quantity)},TRUE)
+        VALUES (${slug},${name},${category},${clean(b.description,2000)},${price},${clean(b.tag,60)||null},${clean(b.tone,40)||'tan'},${clean(b.image_url,1000)||null},${stock},TRUE)
         RETURNING *
       `;
       return res.status(201).json({ product });
@@ -38,7 +39,8 @@ export default async function handler(req, res) {
       const name = clean(b.name, 140);
       const category = clean(b.category, 60);
       const price = Number(b.price_kes);
-      if (!Number.isSafeInteger(id) || id < 1 || !name || !category || !Number.isSafeInteger(price) || price < 0) {
+      const stock = b.stock_quantity === '' || b.stock_quantity == null ? null : Number(b.stock_quantity);
+      if (!Number.isSafeInteger(id) || id < 1 || !name || !category || !Number.isSafeInteger(price) || price < 0 || (stock !== null && (!Number.isSafeInteger(stock) || stock < 0))) {
         return res.status(400).json({ error: 'A valid product ID, name, category and price are required.' });
       }
       const [product] = await sql`
@@ -47,7 +49,7 @@ export default async function handler(req, res) {
           description=${clean(b.description,2000)}, price_kes=${price},
           tag=${clean(b.tag,60)||null}, tone=${clean(b.tone,40)||'tan'},
           image_url=${clean(b.image_url,1000)||null},
-          stock_quantity=${b.stock_quantity===''||b.stock_quantity==null?null:Number(b.stock_quantity)},
+          stock_quantity=${stock},
           active=${b.active !== false}, updated_at=NOW()
         WHERE id=${id}
         RETURNING *
