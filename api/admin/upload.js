@@ -28,6 +28,11 @@ export default async function handler(req, res) {
     if (!bytes.length || bytes.length > MAX_BYTES) {
       return res.status(413).json({ error: 'Images must be 2 MB or smaller.' });
     }
+    const validImage = mimeType === 'image/jpeg' ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+      : mimeType === 'image/png' ? bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      : mimeType === 'image/webp' ? bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP'
+      : false;
+    if (!validImage) return res.status(400).json({ error: 'The selected file is not a valid supported image.' });
     const blob = await put(`products/${randomUUID()}.${extension}`, bytes, {
       access: 'public',
       addRandomSuffix: true,
