@@ -54,4 +54,4 @@ function App(){
   </div></div>}
  </div>
 }
-createRoot(document.getElementById('root')).render(<App/>);
+if (window.location.pathname.startsWith('/admin')) { import('./Admin.jsx'); } else { createRoot(document.getElementById('root')).render(<App/>); }
