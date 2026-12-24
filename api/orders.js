@@ -37,11 +37,16 @@ export default async function handler(req, res) {
     }
 
     const slugs = [...quantities.keys()];
-    const products = await sql`
-      SELECT id, slug, name, price_kes
-      FROM products
-      WHERE slug = ANY(${slugs}::text[]) AND active = TRUE
-    `;
+    const products = [];
+    for (const slug of slugs) {
+      const matches = await sql`
+        SELECT id, slug, name, price_kes
+        FROM products
+        WHERE slug = ${slug} AND active = TRUE
+        LIMIT 1
+      `;
+      if (matches[0]) products.push(matches[0]);
+    }
 
     if (products.length !== slugs.length) {
       return res.status(400).json({ error: 'A product in your bag is no longer available. Refresh the catalogue and try again.' });
