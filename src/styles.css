@@ -68,3 +68,5 @@
 .admin-product-form input[type=file]{width:100%;padding:10px;background:#f5f3ed;border:1px dashed #c9c1b3}
 .admin-product-form label small{font-size:9px;color:#888}
 @media(max-width:620px){.admin-image-preview{flex-direction:column}.admin-image-preview img{width:100%;height:190px}}
+
+.quick-add:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}.admin-settings-help{font-size:11px;line-height:1.7;color:#777;margin:-8px 0 20px}
