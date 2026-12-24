@@ -26,21 +26,31 @@ export default async function handler(req, res) {
           (paymentStatus != null && !paymentStatuses.includes(paymentStatus))) {
         return res.status(400).json({ error: 'Invalid order, order status or payment status.' });
       }
-      const [order] = await sql`
-        UPDATE orders SET
-          status=COALESCE(${status},status),
-          payment_status=COALESCE(${paymentStatus},payment_status),
-          updated_at=NOW()
-        WHERE id=${id}
-        RETURNING id,order_number,status,payment_status
-      `;
-      if (!order) return res.status(404).json({ error: 'Order not found.' });
+
+      let order;
+      if (status !== null) {
+        const [result] = await sql`SELECT set_shop_order_status(${id}, ${status}) AS order`;
+        order = result.order;
+        if (!order) return res.status(404).json({ error: 'Order not found.' });
+      }
+
+      if (paymentStatus !== null) {
+        const [updated] = await sql`
+          UPDATE orders SET payment_status=${paymentStatus}, updated_at=NOW()
+          WHERE id=${id}
+          RETURNING id,order_number,status,payment_status
+        `;
+        if (!updated) return res.status(404).json({ error: 'Order not found.' });
+        order = updated;
+      }
+
       return res.status(200).json({ order });
     }
     res.setHeader('Allow','GET, PATCH');
     return res.status(405).json({ error:'Method not allowed.' });
   } catch (error) {
     console.error('Admin orders error:',error);
+    if (error.code === '22023') return res.status(409).json({ error: error.message });
     return res.status(500).json({ error:'Unable to load or update orders.' });
   }
 }
