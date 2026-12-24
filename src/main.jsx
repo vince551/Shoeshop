@@ -18,7 +18,7 @@ function App(){
  const [custom,setCustom]=useState({name:'',phone:'',style:'',size:'',details:''});
  const [repair,setRepair]=useState({name:'',phone:'',service:'Sole replacement',details:''});
  const [checkout,setCheckout]=useState({name:'',phone:'',location:''});
-  useEffect(()=>{let active=true;fetch('/api/products').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');return r.json()}).then(data=>{if(active&&Array.isArray(data.products)&&data.products.length){setCatalogue(data.products.map(p=>({...p,price:Number(p.price_kes),desc:p.description||'',tone:p.tone||'tan'})))}}).catch(()=>{});return()=>{active=false}},[]);
+  useEffect(()=>{let active=true;fetch('/api/products').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');return r.json()}).then(data=>{if(active&&Array.isArray(data.products)){setCatalogue(data.products.map(p=>({...p,price:Number(p.price_kes),desc:p.description||'',tone:p.tone||'tan'})))}}).catch(()=>{});return()=>{active=false}},[]);
  const filtered=useMemo(()=>catalogue.filter(p=>(category==='All'||p.category===category)&& (p.name+' '+p.category).toLowerCase().includes(search.toLowerCase())),[catalogue,category,search]);
  const count=cart.reduce((s,p)=>s+p.qty,0),total=cart.reduce((s,p)=>s+p.price*p.qty,0);
  const add=p=>{setCart(old=>old.some(x=>x.id===p.id)?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1}]);setNotice(p.name+' added to your bag');setTimeout(()=>setNotice(''),2400)};
