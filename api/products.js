@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   try {
     const products = await sql`
-      SELECT id, slug, name, category, description, price_kes, tag, tone, image_url
+      SELECT id, slug, name, category, description, price_kes, tag, tone, image_url, stock_quantity
       FROM products
       WHERE active = TRUE
       ORDER BY id ASC
