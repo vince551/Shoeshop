@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const products = [];
     for (const slug of slugs) {
       const matches = await sql`
-        SELECT id, slug, name, price_kes
+        SELECT id, slug, name, price_kes, stock_quantity
         FROM products
         WHERE slug = ${slug} AND active = TRUE
         LIMIT 1
@@ -51,6 +51,9 @@ export default async function handler(req, res) {
     if (products.length !== slugs.length) {
       return res.status(400).json({ error: 'A product in your bag is no longer available. Refresh the catalogue and try again.' });
     }
+
+    const unavailable = products.find(product => product.stock_quantity !== null && quantities.get(product.slug) > Number(product.stock_quantity));
+    if (unavailable) return res.status(409).json({ error: unavailable.stock_quantity === 0 ? unavailable.name + ' is currently out of stock.' : 'Only ' + unavailable.stock_quantity + ' unit(s) of ' + unavailable.name + ' are currently available.' });
 
     const orderItems = products.map(product => {
       const quantity = quantities.get(product.slug);
