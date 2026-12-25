@@ -5,45 +5,115 @@ import{authClient}from'./authClient.js';
 import'./styles.css';
 
 function AuthPage(){
- const[mode,setMode]=useState(window.location.pathname==='/register'?'register':window.location.pathname==='/account'?'account':window.location.pathname==='/forgot-password'?'forgot':window.location.pathname==='/reset-password'?'reset':'login');
+ const path=window.location.pathname;
+ const[mode,setMode]=useState(path==='/register'?'register':path==='/account'?'account':path==='/forgot-password'?'forgot':path==='/reset-password'?'reset':'login');
  const[showPassword,setShowPassword]=useState(false);
- const[role,setRole]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
+ const[role]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState('');
- const[resetPasswordValue,setResetPasswordValue]=useState(''),[resetConfirmation,setResetConfirmation]=useState('');
+ const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const resetToken=new URLSearchParams(window.location.search).get('token')||'';
  const api=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Unable to complete sign in.');return d};
- useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&window.location.pathname==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
+
+ useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&path==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
  useEffect(()=>{
   if(mode!=='account'||!session?.user)return;
   let live=true;
-  (async()=>{
-   setOrdersLoading(true);setOrdersError('');
-   try{
-    const{data,error}=await authClient.token();
-    if(error||!data?.token)throw new Error(error?.message||'Could not verify your customer session. Sign in again.');
-    const response=await fetch('/api/account/orders',{headers:{Authorization:'Bearer '+data.token}});
-    const result=await response.json();
-    if(!response.ok)throw new Error(result.error||'Unable to load orders.');
-    if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
-   }catch(error){if(live)setOrdersError(error.message||'Order history is unavailable.');}
-   finally{if(live)setOrdersLoading(false);}
-  })();
+  (async()=>{setOrdersLoading(true);setOrdersError('');try{
+   const{data,error}=await authClient.token();
+   if(error||!data?.token)throw new Error(error?.message||'Could not verify your customer session. Sign in again.');
+   const response=await fetch('/api/account/orders',{headers:{Authorization:'Bearer '+data.token}});
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Unable to load account history.');
+   if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
+  }catch(error){if(live)setOrdersError(error.message||'Account history is unavailable.')}finally{if(live)setOrdersLoading(false)}})();
   return()=>{live=false};
  },[mode,session?.user?.id]);
- const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{if(mode==='register'){const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});if(error)throw new Error(error.message||'Registration failed.');setSession(data?.user?{user:data.user}:null);setMessage('Your customer account has been created.');window.location.href='/account';}else{const ownerResponse=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});if(ownerResponse.ok){window.location.href='/admin';return;}if(ownerResponse.status!==401){const ownerError=await ownerResponse.json().catch(()=>({}));throw new Error(ownerError.error||'Unable to verify sign-in. Please try again.');}const{data,error}=await authClient.signIn.email({email:email.trim().toLowerCase(),password});if(error)throw new Error(error.message||'Sign in failed.');setSession(data?.user?{user:data.user}:null);window.location.href='/account';}}catch(error){setMessage(error.message||'Authentication failed.')}finally{setBusy(false)}};
- const requestPasswordReset=async e=>{e.preventDefault();setBusy(true);setMessage('');try{const{error}=await authClient.requestPasswordReset({email:email.trim().toLowerCase(),redirectTo:window.location.origin+'/reset-password'});if(error)throw new Error(error.message||'Could not send the password reset email.');setMessage('If an account exists for that email, a password reset link has been sent. Check your inbox.')}catch(error){setMessage(error.message||'Password reset could not be requested.')}finally{setBusy(false)}};
- const completePasswordReset=async e=>{e.preventDefault();setBusy(true);setMessage('');try{if(resetPasswordValue.length<8)throw new Error('Use at least 8 characters for your new password.');if(resetPasswordValue!==resetConfirmation)throw new Error('The passwords do not match.');const{error}=await authClient.resetPassword({newPassword:resetPasswordValue,token:resetToken});if(error)throw new Error(error.message||'The reset link may have expired. Request a new one.');setMessage('Your password has been changed. You can now sign in.');setMode('login');window.history.replaceState({},'', '/login')}catch(error){setMessage(error.message||'Password reset failed.')}finally{setBusy(false)}};
+
+ const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
+  if(mode==='register'){
+   const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});
+   if(error)throw new Error(error.message||'Registration failed.');
+   setSession(data?.user?{user:data.user}:null);window.location.href='/account';return;
+  }
+  const ownerResponse=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
+  if(ownerResponse.ok){window.location.href='/admin';return;}
+  if(ownerResponse.status!==401){const ownerError=await ownerResponse.json().catch(()=>({}));throw new Error(ownerError.error||'Unable to verify sign-in. Please try again.')}
+  const{data,error}=await authClient.signIn.email({email:email.trim().toLowerCase(),password});
+  if(error)throw new Error(error.message||'Sign in failed.');
+  setSession(data?.user?{user:data.user}:null);window.location.href='/account';
+ }catch(error){setMessage(error.message||'Authentication failed.')}finally{setBusy(false)}};
+
+ const requestPasswordReset=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
+  const{error}=await authClient.requestPasswordReset({email:email.trim().toLowerCase(),redirectTo:window.location.origin+'/reset-password'});
+  if(error)throw new Error(error.message||'Could not send the password reset email.');
+  setMessage('If an account exists for that email, a password reset link has been sent. Check your inbox.');
+ }catch(error){setMessage(error.message||'Password reset could not be requested.')}finally{setBusy(false)}};
+
+ const completePasswordReset=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
+  if(newPassword.length<8)throw new Error('Use at least 8 characters for your new password.');
+  if(newPassword!==confirmPassword)throw new Error('The passwords do not match.');
+  const{error}=await authClient.resetPassword({newPassword,token:resetToken});
+  if(error)throw new Error(error.message||'The reset link may have expired. Request a new one.');
+  setMessage('Your password has been changed. You can now sign in.');window.location.href='/login';
+ }catch(error){setMessage(error.message||'Password reset failed.')}finally{setBusy(false)}};
+
  const ownerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{await api('/api/admin/login',{email:email.trim().toLowerCase(),password});window.location.href='/admin'}catch(error){setMessage(error.message)}finally{setBusy(false)}};
  const signOut=async()=>{setBusy(true);try{await authClient.signOut();setSession(null);window.location.href='/'}catch(error){setMessage(error.message||'Could not sign out.')}finally{setBusy(false)}};
+
  if(mode==='forgot')return <main className="auth-page"><a href="/login" className="admin-back"><ArrowLeft size={16}/> Back to sign in</a><section className="auth-card"><span className="admin-mark">SHOESHOP / ACCOUNT RECOVERY</span><h1>Reset your password.</h1><p>Enter the email address linked to your customer account. We’ll send a secure reset link if an account matches.</p><form className="auth-form" onSubmit={requestPasswordReset}><label>Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><button className="admin-primary" disabled={busy}>{busy?'Sending…':'Send reset link'} <ArrowRight size={15}/></button></form>{message&&<p className="admin-alert" role="alert">{message}</p>}</section></main>;
- if(mode==='reset')return <main className="auth-page"><a href="/login" className="admin-back"><ArrowLeft size={16}/> Back to sign in</a><section className="auth-card"><span className="admin-mark">SHOESHOP / ACCOUNT RECOVERY</span><h1>Choose a new password.</h1>{!resetToken?<p>This reset link is incomplete or expired. Request a new one from the sign-in page.</p>:<form className="auth-form" onSubmit={completePasswordReset}><label>New password<input required type="password" minLength="8" autoComplete="new-password" value={resetPasswordValue} onChange={e=>setResetPasswordValue(e.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input required type="password" minLength="8" autoComplete="new-password" value={resetConfirmation} onChange={e=>setResetConfirmation(e.target.value)} placeholder="Enter it again"/></label><button className="admin-primary" disabled={busy}>{busy?'Updating…':'Update password'} <ShieldCheck size={15}/></button></form>}{message&&<p className="admin-alert" role="alert">{message}</p>}</section></main>;
+
+ if(mode==='reset')return <main className="auth-page"><a href="/login" className="admin-back"><ArrowLeft size={16}/> Back to sign in</a><section className="auth-card"><span className="admin-mark">SHOESHOP / ACCOUNT RECOVERY</span><h1>Choose a new password.</h1>{!resetToken?<p>This reset link is incomplete or expired. Request a new one from the sign-in page.</p>:<form className="auth-form" onSubmit={completePasswordReset}><label>New password<input required type="password" minLength="8" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters"/></label><label>Confirm new password<input required type="password" minLength="8" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/></label><button className="admin-primary" disabled={busy}>{busy?'Updating…':'Update password'} <ShieldCheck size={15}/></button></form>}{message&&<p className="admin-alert" role="alert">{message}</p>}</section></main>;
+
  if(mode==='account'){
-  if(!sessionChecked)return <main className="auth-page"><section className="auth-card"><h1>Loading account…</h1><p>Checking your secure sign-in session.</p></section></main>;if(!session?.user){window.location.replace('/login');return null;}
-  return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card"><span className="admin-mark">SHOESHOP / CUSTOMER ACCOUNT</span><div className="auth-icon"><UserRound/></div><h1>Welcome{session.user.name?' back, '+session.user.name.split(' ')[0]:''}.</h1><p>You are signed in as <b>{session.user.email}</b>.</p><div className="auth-account-actions"><a className="admin-primary" href="/">Continue shopping <ArrowRight size={15}/></a><button className="admin-secondary" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button></div><div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>{ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}><div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{String(order.status).replaceAll('_',' ')}</span></div><div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}</p>)}</div>{(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}<div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div></article>)}</div><div className="account-orders account-service-requests"><div className="account-orders-head"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div>{ordersLoading?<p>Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order" key={request.request_number}><div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+request.status}>{String(request.status).replaceAll('_',' ')}</span></div><p>{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>{request.quote_amount_kes!=null&&<p><b>Quotation: KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b> · {request.customer_decision||'pending'}</p>}{request.quote_note&&<p>{request.quote_note}</p>}{(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}<div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div></article>)}</div><small>Only requests submitted while signed in are linked to this account. Guest requests remain available through reference and phone tracking.</small></section></main>;
+  if(!sessionChecked)return <main className="auth-page"><section className="auth-card"><h1>Loading account…</h1><p>Checking your secure sign-in session.</p></section></main>;
+  if(!session?.user){window.location.replace('/login');return null;}
+  return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card">
+   <span className="admin-mark">SHOESHOP / CUSTOMER ACCOUNT</span><div className="auth-icon"><UserRound/></div>
+   <h1>Welcome{session.user.name?' back, '+session.user.name.split(' ')[0]:''}.</h1><p>You are signed in as <b>{session.user.email}</b>.</p>
+   <div className="auth-account-actions"><a className="admin-primary" href="/">Continue shopping <ArrowRight size={15}/></a><button className="admin-secondary" onClick={signOut} disabled={busy}><LogOut size={15}/> Sign out</button></div>
+   <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
+    {ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
+     <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{String(order.status).replaceAll('_',' ')}</span></div>
+     <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}</p>)}</div>
+     {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+     <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
+    </article>)}
+   </div>
+   <div className="account-orders account-service-requests"><div className="account-orders-head"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div>
+    {ordersLoading?<p>Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order" key={request.request_number}>
+     <div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+request.status}>{String(request.status).replaceAll('_',' ')}</span></div>
+     <p>{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>
+     {request.quote_amount_kes!=null&&<p><b>Quotation: KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b> · {request.customer_decision||'pending'}</p>}
+     {request.quote_note&&<p>{request.quote_note}</p>}
+     {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+     <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
+    </article>)}
+   </div>
+   <small>Only requests submitted while signed in are linked to this account. Guest requests remain available through reference and phone tracking.</small>
+  </section></main>;
  }
- return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card"><span className="admin-mark">SHOESHOP / SECURE ACCESS</span><h1>{role==='owner'?'Workshop access':mode==='register'?'Create your account':'Welcome back.'}</h1><p>{role==='owner'?'Sign in as the shop owner to manage products, orders and workshop requests.':'Customers and the shop owner can sign in here. Create an account to shop with Shoeshop.'}</p>{role==='customer'?<><div className="auth-mode-tabs"><button className={mode==='login'?'active':''} onClick={()=>{setMode('login');setMessage('')}}>Sign in</button><button className={mode==='register'?'active':''} onClick={()=>{setMode('register');setMessage('')}}>Create account</button></div><form className="auth-form" onSubmit={customerSubmit}>{mode==='register'&&<label>Full name<input required minLength="2" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}<label>Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<div className="auth-password-field"><input required type={showPassword?'text':'password'} minLength="8" autoComplete={mode==='register'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="auth-password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label><button className="admin-primary" disabled={busy}>{busy?'Please wait…':mode==='register'?'Create customer account':'Sign in'} <ArrowRight size={15}/></button></form>{mode==='login'&&<p className="auth-recovery-link"><a href="/forgot-password">Forgot your password?</a></p></>:<form className="auth-form" onSubmit={ownerSubmit}><label>Administrator email<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@example.com"/></label><label>Administrator password<div className="auth-password-field"><input required type={showPassword?'text':'password'} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter administrator password"/><button type="button" className="auth-password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label><button className="admin-primary" disabled={busy}>{busy?'Signing in…':'Open administration' } <ShieldCheck size={15}/></button><small>Owner access is verified securely by the server. Customer accounts cannot access administration.</small></form>}
- {message&&<p className="admin-alert" role="alert">{message}</p>}<p className="auth-footnote">Secure customer and owner access · Shoeshop</p></section></main>;
+
+ return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card">
+  <span className="admin-mark">SHOESHOP / SECURE ACCESS</span>
+  <h1>{role==='owner'?'Workshop access':mode==='register'?'Create your account':'Welcome back.'}</h1>
+  <p>{role==='owner'?'Sign in as the shop owner to manage products, orders and workshop requests.':'Customers and the shop owner can sign in here. Create an account to shop with Shoeshop.'}</p>
+  {role==='customer'?<><div className="auth-mode-tabs"><button className={mode==='login'?'active':''} onClick={()=>{setMode('login');setMessage('')}}>Sign in</button><button className={mode==='register'?'active':''} onClick={()=>{setMode('register');setMessage('')}}>Create account</button></div>
+   <form className="auth-form" onSubmit={customerSubmit}>
+    {mode==='register'&&<label>Full name<input required minLength="2" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}
+    <label>Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
+    <label>Password<div className="auth-password-field"><input required type={showPassword?'text':'password'} minLength="8" autoComplete={mode==='register'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="auth-password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
+    <button className="admin-primary" disabled={busy}>{busy?'Please wait…':mode==='register'?'Create customer account':'Sign in'} <ArrowRight size={15}/></button>
+   </form>
+   {mode==='login'&&<p className="auth-recovery-link"><a href="/forgot-password">Forgot your password?</a></p>}
+  </>:<form className="auth-form" onSubmit={ownerSubmit}>
+   <label>Administrator email<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@example.com"/></label>
+   <label>Administrator password<div className="auth-password-field"><input required type={showPassword?'text':'password'} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter administrator password"/><button type="button" className="auth-password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
+   <button className="admin-primary" disabled={busy}>{busy?'Signing in…':'Open administration'} <ShieldCheck size={15}/></button>
+   <small>Owner access is verified securely by the server. Customer accounts cannot access administration.</small>
+  </form>}
+  {message&&<p className="admin-alert" role="alert">{message}</p>}<p className="auth-footnote">Secure customer and owner access · Shoeshop</p>
+ </section></main>;
 }
 createRoot(document.getElementById('root')).render(<AuthPage/>);
