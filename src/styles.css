@@ -213,3 +213,13 @@
 .order-progress-cancelled b{font-size:11px}
 .order-progress-cancelled p{font-size:10px;line-height:1.6;margin:7px 0 0}
 .tracking-result-foot span{line-height:1.6}
+
+/* Dated order status history */
+.tracking-history{margin:16px 0;padding:16px 17px;background:#fff;border:1px solid #eeeae1}
+.tracking-history-row{position:relative;display:flex;gap:11px;padding:0 0 13px 2px}
+.tracking-history-row:last-child{padding-bottom:0}
+.tracking-history-dot{flex:none;width:9px;height:9px;margin:4px 0 0;border-radius:50%;background:#a65c3d;box-shadow:0 0 0 3px #a65c3d18}
+.tracking-history-row>div{display:grid;gap:4px}
+.tracking-history-row b{font-size:10px;color:#38352f;text-transform:capitalize}
+.tracking-history-row small{font-size:9px;color:#8b8479}
+.tracking-history>p:not(.order-progress-title){font-size:10px;color:#81796e}
