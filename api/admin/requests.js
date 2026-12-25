@@ -37,8 +37,17 @@ export default async function handler(req, res) {
 
       const status = String(req.body?.status || '');
       if (!statuses.includes(status)) return res.status(400).json({ error: 'Invalid request or status.' });
-      const [request] = await sql`UPDATE service_requests SET status=${status},updated_at=NOW() WHERE id=${id} RETURNING id,request_number,status`;
-      if (!request) return res.status(404).json({ error: 'Request not found.' });
+      const [request] = await sql`
+        UPDATE service_requests SET status=${status},updated_at=NOW()
+        WHERE id=${id} AND (
+          (${status}='contacted' AND service_requests.status IN ('new','contacted') AND customer_decision='pending') OR
+          (${status}='quoted' AND service_requests.status IN ('new','contacted','quoted') AND customer_decision='pending') OR
+          (${status}='in_progress' AND service_requests.status IN ('accepted','in_progress') AND customer_decision='accepted') OR
+          (${status}='completed' AND service_requests.status IN ('in_progress','completed') AND customer_decision='accepted')
+        )
+        RETURNING id,request_number,status
+      `;
+      if (!request) return res.status(409).json({ error: 'That workshop status change is not allowed. A customer must accept the quotation before work begins, and completed requests cannot be reopened.' });
       return res.status(200).json({ request });
     }
     res.setHeader('Allow','GET, PATCH');
