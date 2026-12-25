@@ -629,3 +629,182 @@ main section[id]{scroll-margin-top:88px}
 @media(prefers-reduced-motion:reduce){
   .header,.nav,.footer-brand,.icon-btn{transition:none}
 }
+
+
+/* Customer and workshop screen consistency — existing components only */
+.tracking-section{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(166,92,61,.055),transparent 34%),
+    linear-gradient(180deg,#f8f6f0 0%,#f1eee6 100%);
+  border-top:1px solid #e7e2d8;
+  border-bottom:1px solid #e7e2d8;
+}
+.tracking-intro h2{letter-spacing:-1.3px}
+.tracking-intro>p:last-child{max-width:430px}
+.tracking-form{
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(210,203,190,.8);
+  box-shadow:0 18px 50px rgba(47,40,30,.055);
+  padding:clamp(20px,3vw,32px);
+}
+.tracking-form label,.auth-form label{
+  color:#625e54;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.25px;
+}
+.tracking-form input,.auth-form input{
+  min-height:46px;
+  border:1px solid #dcd7cc;
+  background:#fffefa;
+  padding:12px 14px;
+  color:#292821;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.tracking-form input:focus,.auth-form input:focus,
+.admin-list-tools input:focus,.admin-list-tools select:focus,
+.admin-product-form input:focus,.admin-product-form select:focus,
+.admin-product-form textarea:focus,.admin-record select:focus{
+  border-color:#a66a4c;
+  outline:0;
+  box-shadow:0 0 0 3px rgba(166,106,76,.11);
+}
+.tracking-result{
+  border:1px solid #e2ddd2;
+  box-shadow:0 16px 42px rgba(47,40,30,.055);
+}
+.tracking-result-head,.tracking-result-foot{
+  gap:16px;
+  flex-wrap:wrap;
+}
+.tracking-status{letter-spacing:.7px}
+.tracking-items p{line-height:1.7}
+.tracking-history{border-top:1px solid #e8e3d9}
+.order-progress-step p{max-width:470px}
+.service-quote-actions{flex-wrap:wrap;gap:10px}
+.auth-page{
+  background:
+    radial-gradient(ellipse at 15% 15%,rgba(189,128,95,.13),transparent 36%),
+    radial-gradient(ellipse at 88% 85%,rgba(166,92,61,.09),transparent 34%),
+    #292a24;
+}
+.auth-card{
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 28px 80px rgba(0,0,0,.2);
+}
+.auth-card h1{letter-spacing:-.8px}
+.auth-card>p{line-height:1.85}
+.auth-icon{box-shadow:0 8px 22px rgba(166,92,61,.12)}
+.auth-role-tabs,.auth-mode-tabs{
+  background:#ebe7de;
+  padding:4px;
+  gap:4px;
+}
+.auth-role-tabs button,.auth-mode-tabs button{
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.auth-role-tabs button.active,.auth-mode-tabs button.active{
+  box-shadow:0 2px 8px rgba(40,35,28,.08);
+}
+.auth-form{gap:14px}
+.auth-form .admin-primary{min-height:46px}
+.auth-account-actions a,.auth-recovery-link a{transition:color .18s ease}
+.account-orders,.account-service-requests{
+  border:1px solid #e5e0d6;
+  box-shadow:0 12px 35px rgba(47,40,30,.035);
+}
+.account-order{
+  transition:background .18s ease,border-color .18s ease;
+}
+.account-order:hover{background:#fbfaf6}
+.account-order-top,.account-order-foot{flex-wrap:wrap}
+.account-order-history{background:#f4f1e9;border-left:2px solid #b47a59}
+.admin-top{
+  box-shadow:0 5px 22px rgba(36,34,28,.035);
+}
+.admin-main{max-width:1180px}
+.admin-stats-wide article,.admin-dashboard-grid>.admin-panel,
+.admin-panel{
+  border:1px solid #e7e2d8;
+  box-shadow:0 12px 35px rgba(47,40,30,.035);
+}
+.admin-stats-wide article{
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.admin-stats-wide article:hover{
+  transform:translateY(-2px);
+  box-shadow:0 16px 38px rgba(47,40,30,.075);
+}
+.admin-panel-heading{gap:14px;flex-wrap:wrap}
+.admin-action-grid button{
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.admin-action-grid button:hover{
+  transform:translateY(-2px);
+  border-color:#c9ad98;
+}
+.admin-list-tools input,.admin-list-tools select{
+  min-height:42px;
+  background:#fffefa;
+  border:1px solid #ded9ce;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.admin-record{gap:13px}
+.admin-record-top{flex-wrap:wrap}
+.admin-detail-panel{
+  background:#f8f6f0;
+  border:1px solid #ebe6dc;
+}
+.admin-product-row{transition:background .18s ease}
+.admin-product-row:hover{background:#fbfaf6}
+.admin-footer{
+  border-top:1px solid #e5e0d6;
+  color:#858075;
+}
+.modal,.drawer{
+  box-shadow:-18px 0 60px rgba(20,18,14,.13);
+}
+.modal{
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 24px 80px rgba(20,18,14,.22);
+}
+.modal form{gap:14px}
+.modal input,.modal textarea,.modal select{
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.modal input:focus,.modal textarea:focus,.modal select:focus{
+  border-color:#a66a4c;
+  outline:0;
+  box-shadow:0 0 0 3px rgba(166,106,76,.1);
+}
+@media(max-width:760px){
+  .tracking-section{padding:58px 6%}
+  .tracking-form{padding:20px}
+  .tracking-result{padding:20px}
+  .admin-main{padding:38px 18px 60px}
+  .admin-top{padding:0 5%;gap:12px}
+  .admin-heading{align-items:flex-start;flex-direction:column}
+  .admin-heading h1{font-size:36px}
+  .admin-panel{padding:19px}
+  .admin-dashboard-grid{grid-template-columns:1fr}
+  .admin-list-tools{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .tracking-result-head{align-items:flex-start}
+  .tracking-result-foot{display:grid;grid-template-columns:1fr 1fr}
+  .tracking-result-foot span{min-width:0}
+  .account-order-top{align-items:flex-start}
+  .admin-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  .admin-tabs button{flex:0 0 auto;padding:12px 13px}
+  .admin-stats-wide{grid-template-columns:1fr 1fr}
+  .admin-form-grid{grid-template-columns:1fr}
+  .admin-product-row{align-items:flex-start}
+  .admin-product-row>div:last-child{flex-shrink:0}
+  .service-quote-actions .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .tracking-form input,.auth-form input,.admin-stats-wide article,
+  .admin-action-grid button,.account-order,.admin-product-row{transition:none}
+}
