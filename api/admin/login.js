@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { setAdminCookie, clearAdminCookie } from '../../lib/adminAuth.js';
+import { sql } from '../../lib/db.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Incorrect administrator email or password.' });
   }
   const identifierHash = createHash('sha256').update(configuredEmail).digest('hex');
-  const [lock] = await (await import('../../lib/db.js')).sql`SELECT locked_until FROM admin_login_attempts WHERE identifier_hash=${identifierHash} LIMIT 1`;
+  const [lock] = await sql`SELECT locked_until FROM admin_login_attempts WHERE identifier_hash=${identifierHash} LIMIT 1`;
   if (lock?.locked_until && new Date(lock.locked_until).getTime() > Date.now()) {
     clearAdminCookie(res);
     return res.status(429).json({ error: 'Too many unsuccessful owner sign-in attempts. Try again in 15 minutes.' });
@@ -45,7 +46,6 @@ export default async function handler(req, res) {
     if (attempt?.attempts >= 5) return res.status(429).json({ error: 'Too many unsuccessful owner sign-in attempts. Try again in 15 minutes.' });
     return res.status(401).json({ error: 'Incorrect administrator email or password.' });
   }
-  const { sql } = await import('../../lib/db.js');
   await sql`DELETE FROM admin_login_attempts WHERE identifier_hash=${identifierHash}`;
   setAdminCookie(res);
   return res.status(200).json({ authenticated: true });
