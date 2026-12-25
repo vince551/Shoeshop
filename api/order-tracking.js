@@ -1,7 +1,7 @@
 import { sql } from '../lib/db.js';
 
 const clean = (value, max = 120) => String(value ?? '').trim().slice(0, max);
-const digits = value => String(value ?? '').replace(/\\D/g, '').slice(0, 15);
+const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
