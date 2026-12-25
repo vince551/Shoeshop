@@ -21,19 +21,27 @@ export default async function handler(req, res) {
 
       if (['accept', 'decline'].includes(req.body?.decision)) {
         const decision = req.body.decision === 'accept' ? 'accepted' : 'declined';
-        const [request] = await sql`
+        const [updated] = await sql`
           UPDATE service_requests
           SET customer_decision=${decision}, customer_decided_at=NOW(),
               status=${decision}, updated_at=NOW()
           WHERE request_number=${requestNumber}
             AND regexp_replace(phone, '[^0-9]', '', 'g')=${phone}
             AND quote_amount_kes IS NOT NULL
+            AND status='quoted'
             AND customer_decision='pending'
-          RETURNING request_number,status,quote_amount_kes,quote_note,quote_sent_at,customer_decision,customer_decided_at
+          RETURNING id
         `;
-        if (!request) {
+        if (!updated) {
           return res.status(409).json({ error: 'This quotation could not be updated. Check the reference and phone number, or contact the workshop if you have already responded.' });
         }
+        const [request] = await sql`
+          SELECT request_number,request_type,status,quote_amount_kes,quote_note,quote_sent_at,
+            customer_decision,customer_decided_at,created_at,
+            COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC)
+              FROM service_request_status_history h WHERE h.service_request_id=service_requests.id),'[]'::json) AS status_history
+          FROM service_requests WHERE id=${updated.id}
+        `;
         return res.status(200).json({ request, message: decision === 'accepted' ? 'Quotation accepted. The workshop will contact you about the next steps.' : 'Quotation declined. The workshop has been notified.' });
       }
 
