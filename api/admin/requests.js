@@ -1,7 +1,7 @@
 import { sql } from '../../lib/db.js';
 import { requireAdmin } from '../../lib/adminAuth.js';
 
-const statuses = ['new','contacted','quoted','accepted','in_progress','completed','declined'];
+const statuses = ['new','contacted','quoted','in_progress','completed'];
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -28,10 +28,10 @@ export default async function handler(req, res) {
           SET quote_amount_kes=${amount}, quote_note=${note || null},
               quote_sent_at=NOW(), customer_decision='pending',
               customer_decided_at=NULL, status='quoted', updated_at=NOW()
-          WHERE id=${id}
+          WHERE id=${id} AND status IN ('new','contacted','quoted') AND customer_decision='pending'
           RETURNING id,request_number,status,quote_amount_kes,quote_note,quote_sent_at,customer_decision
         `;
-        if (!request) return res.status(404).json({ error: 'Request not found.' });
+        if (!request) return res.status(409).json({ error: 'This request can no longer be quoted because it has been accepted, declined or completed.' });
         return res.status(200).json({ request, message: 'Quotation saved. Share the request reference and phone number with the customer so they can review it.' });
       }
 
