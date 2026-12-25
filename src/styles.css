@@ -117,3 +117,17 @@
 .auth-footnote{text-align:center;font-size:9px!important;letter-spacing:1px;text-transform:uppercase;color:#aaa!important;margin-top:8px!important}
 .auth-link{font-size:12px;color:#a65c3d}
 @media(max-width:620px){.auth-page{padding:25px 5%}.auth-card{padding:28px 22px;margin-top:5vh}.auth-card h1{font-size:33px}}
+
+
+/* Customer order history */
+.account-orders{margin-top:30px;padding-top:24px;border-top:1px solid var(--line,#ded8ce);text-align:left}
+.account-orders-head,.account-order-top,.account-order-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-orders-head h2{font-family:inherit;font-size:1.05rem;margin:0}
+.account-orders-head>span,.account-order-foot span{font-size:.78rem;color:#8c857b}
+.account-orders>p{font-size:.88rem;line-height:1.6;color:#777168}
+.account-order{margin-top:14px;padding:16px;border:1px solid #e5dfd5;border-radius:12px;background:#faf8f4}
+.account-order-top>b{font-size:.85rem;letter-spacing:.04em}
+.account-order-items{margin:12px 0}
+.account-order-items p{margin:5px 0;font-size:.85rem;color:#655f56}
+.account-order-foot{padding-top:10px;border-top:1px solid #e8e2d9}
+.account-order-foot>b{font-size:.9rem;color:#302c27}
