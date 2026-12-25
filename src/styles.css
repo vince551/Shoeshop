@@ -96,3 +96,24 @@
 .tracking-result-foot b{color:#292a24;margin-left:6px}
 .tracking-note{font-size:10px;line-height:1.7;color:#888;margin:16px 0 0}
 @media(max-width:760px){.tracking-section{grid-template-columns:1fr;padding:65px 8%;gap:24px}.tracking-result{grid-column:1}.tracking-form .btn{width:100%;justify-content:center}}
+
+
+/* Unified customer and workshop authentication */
+.auth-page{min-height:100vh;background:#292a24;padding:34px 7%;color:#f5f3ed}
+.auth-card{width:min(480px,100%);margin:7vh auto 0;background:#f5f3ed;color:#292a24;padding:38px;display:flex;flex-direction:column;gap:15px;box-shadow:0 24px 70px #0002}
+.auth-card h1{font:500 38px 'Playfair Display',serif;margin:2px 0}
+.auth-card>p{font-size:12px;line-height:1.7;color:#777;margin:0}
+.auth-icon{width:44px;height:44px;display:grid;place-items:center;background:#e9e6dd;color:#a65c3d;margin-top:8px}
+.auth-role-tabs,.auth-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.auth-role-tabs button,.auth-mode-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #ded9ce;background:transparent;padding:12px 8px;color:#68645c;font-size:11px;cursor:pointer}
+.auth-role-tabs button.active,.auth-mode-tabs button.active{background:#292a24;color:#fff;border-color:#292a24}
+.auth-form{display:flex;flex-direction:column;gap:14px;margin-top:4px}
+.auth-form label{display:flex;flex-direction:column;gap:7px;font-size:10px;color:#68645c}
+.auth-form input{border:1px solid #d9d5ca;background:#fbfaf6;padding:13px;font:inherit;font-size:12px;min-width:0}
+.auth-form .admin-primary{width:100%;margin-top:4px}
+.auth-form small,.auth-card>small{font-size:10px;line-height:1.7;color:#888}
+.auth-account-actions{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.auth-account-actions a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.auth-footnote{text-align:center;font-size:9px!important;letter-spacing:1px;text-transform:uppercase;color:#aaa!important;margin-top:8px!important}
+.auth-link{font-size:12px;color:#a65c3d}
+@media(max-width:620px){.auth-page{padding:25px 5%}.auth-card{padding:28px 22px;margin-top:5vh}.auth-card h1{font-size:33px}}
