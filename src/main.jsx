@@ -36,7 +36,7 @@ function App(){
  return <div>
   <div className="announcement">HANDCRAFTED WITH PURPOSE <span> · </span> MADE TO MOVE WITH YOU</div>
   <header className="header"><a className="brand" href="#" onClick={()=>go('home')}>SHOE<span>SHOP</span><small>CRAFTED TO MOVE</small></a>
-   <nav className={menu?'nav open':'nav'}><button onClick={()=>go('shop')}>Shop</button><button onClick={()=>window.location.href='/login'}>Account / Sign in</button><button onClick={()=>go('track-order')}>Track order</button><button onClick={()=>go('custom')}>Custom shoes</button><button onClick={()=>go('repairs')}>Repairs</button><button onClick={()=>go('story')}>Our craft</button><button onClick={()=>go('contact')}>Contact</button></nav>
+   <nav className={menu?'nav open':'nav'}><button onClick={()=>go('shop')}>Shop</button><button onClick={()=>window.location.href='/login'}>Account / Sign in</button><button onClick={()=>go('track-order')}>Track order</button><button onClick={()=>go('service-quote')}>Review quotation</button><button onClick={()=>go('custom')}>Custom shoes</button><button onClick={()=>go('repairs')}>Repairs</button><button onClick={()=>go('story')}>Our craft</button><button onClick={()=>go('contact')}>Contact</button></nav>
    <div className="header-actions"><button className="icon-btn search-toggle" onClick={()=>go('shop')} aria-label="Search"><Search size={19}/></button><button className="bag-btn" onClick={()=>setCartOpen(true)}><ShoppingBag size={18}/> <span>Bag ({count})</span></button><button className="icon-btn mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button></div>
   </header>
   <main>
