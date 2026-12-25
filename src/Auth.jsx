@@ -6,7 +6,7 @@ import'./styles.css';
 
 function AuthPage(){
  const[mode,setMode]=useState(window.location.pathname==='/register'?'register':window.location.pathname==='/account'?'account':'login');
- const[role,setRole]=useState('customer');
+ const[role,setRole]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const api=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Unable to complete sign in.');return d};
