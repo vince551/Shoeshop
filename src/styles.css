@@ -193,3 +193,23 @@
 .admin-quote-form input,.admin-quote-form textarea{width:100%;padding:10px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit;background:var(--surface,#fff);color:inherit}
 .service-quote-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 @media(max-width:600px){.service-quote-actions>*{flex:1 1 100%}}
+
+
+/* Customer-facing order progress timeline */
+.order-progress{margin:18px 0;padding:17px;background:#faf9f6;border:1px solid #eeeae1}
+.order-progress-title{margin:0 0 15px;font-size:8px;letter-spacing:1.5px;color:#9a684f;font-weight:700}
+.order-progress-step{position:relative;display:flex;gap:12px;min-height:58px;padding:0 0 14px;color:#a09a90}
+.order-progress-step:not(:last-child):before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:1px;background:#ddd7cb}
+.order-progress-marker{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px solid #d8d1c5;border-radius:50%;background:#fff;font-size:9px;color:#8d877d}
+.order-progress-step>div{padding-top:2px}
+.order-progress-step b{font-size:10px;color:#777168}
+.order-progress-step p{margin:4px 0 0;font-size:9px;line-height:1.6;color:#999287}
+.order-progress-step.done .order-progress-marker{background:#e6eee4;border-color:#b9cbb7;color:#315a37}
+.order-progress-step.done b{color:#5e705a}
+.order-progress-step.active .order-progress-marker{background:#a65c3d;border-color:#a65c3d;color:#fff;box-shadow:0 0 0 4px #a65c3d18}
+.order-progress-step.active b{color:#292a24;font-weight:700}
+.order-progress-step.active p{color:#6e685e}
+.order-progress-cancelled{margin:18px 0;padding:16px;background:#f7e8e2;border:1px solid #ecd2c9;color:#8d422f}
+.order-progress-cancelled b{font-size:11px}
+.order-progress-cancelled p{font-size:10px;line-height:1.6;margin:7px 0 0}
+.tracking-result-foot span{line-height:1.6}
