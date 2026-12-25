@@ -66,6 +66,7 @@ export default async function handler(req, res) {
       requestNumber: finalRequestNumber
     });
   } catch (error) {
+    if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
     console.error('Service request submission error:', error);
     return res.status(500).json({ error: 'We could not submit your request right now. Please try again.' });
   }
