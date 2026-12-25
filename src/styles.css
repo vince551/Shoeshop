@@ -332,7 +332,10 @@ footer .brand{flex:none}
 @media(max-width:850px){
   .nav{gap:13px}
   .nav button{font-size:10px}
-  .tracking-section{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  .tracking-section{grid-template-columns:1fr}
+  .tracking-result{grid-column:1}
 }
 @media(max-width:620px){
   .header{box-shadow:0 4px 16px rgba(35,32,25,.035)}
