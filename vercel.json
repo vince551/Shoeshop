@@ -7,6 +7,10 @@
     {
       "source": "/api/account/orders",
       "destination": "/api/orders?resource=account"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
