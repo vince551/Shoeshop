@@ -4,7 +4,7 @@ import{ArrowLeft,LogOut,RefreshCw,Package,ShoppingCart,Wrench,Pencil,Archive}fro
 import'./styles.css';
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 const when=v=>new Date(v).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
-const whatsappPhone=value=>{let digits=String(value||'').replace(/\\D/g,'');if(digits.startsWith('0'))digits='254'+digits.slice(1);else if(digits.startsWith('7')||digits.startsWith('1'))digits='254'+digits;return digits;};
+const whatsappPhone=value=>{let digits=String(value||'').replace(/\D/g,'');if(digits.startsWith('0'))digits='254'+digits.slice(1);else if(digits.startsWith('7')||digits.startsWith('1'))digits='254'+digits;return digits;};
 const orderWhatsAppLink=o=>{const phone=whatsappPhone(o.phone);const statusLabel=String(o.status||'pending').replaceAll('_',' ');const message='Hello '+(o.customer_name||'')+', an update on your Shoeshop order '+o.order_number+': your order is now '+statusLabel+'. Order total: '+money(o.subtotal_kes)+'. You can view the latest progress here: https://shoeshop-rosy.vercel.app/#track-order. Use your order reference and checkout phone number to track it. Thank you.';return phone.length>=10?'https://wa.me/'+phone+'?text='+encodeURIComponent(message):'';};
 const empty={id:null,name:'',slug:'',category:'Formal',price_kes:'',description:'',tag:'',tone:'tan',image_url:'',stock_quantity:''};
 const emptySettings={business_name:'Shoeshop',phone:'',email:'',whatsapp:'',location:'Kenya',delivery_note:'Delivery arrangements confirmed with each order',instagram_url:'',facebook_url:''};
