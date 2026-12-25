@@ -976,3 +976,305 @@ main section[id]{scroll-margin-top:88px}
   .account-settings .account-orders-head{align-items:flex-start;flex-direction:column;gap:5px}
   .account-settings .admin-primary{width:100%}
 }
+
+
+/* Complete six-area visual refinement — existing Shoeshop screens and controls only */
+:root{
+  --shop-ink:#292821;
+  --shop-muted:#817b70;
+  --shop-line:#e5e0d6;
+  --shop-paper:#fffefa;
+  --shop-rust:#a65c3d;
+}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible{
+  outline:2px solid #a65c3d;
+  outline-offset:3px;
+}
+.btn,.admin-primary,.admin-secondary,.admin-refresh,.admin-logout{
+  min-height:43px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.btn:hover,.admin-primary:hover,.admin-secondary:hover,.admin-refresh:hover,.admin-logout:hover{
+  transform:translateY(-1px);
+  box-shadow:0 7px 18px rgba(37,32,25,.11);
+}
+.btn:disabled,.admin-primary:disabled,.admin-secondary:disabled{
+  opacity:.58;cursor:not-allowed;transform:none;box-shadow:none;
+}
+
+/* 1. Account and authentication */
+.auth-page{
+  display:flex;align-items:flex-start;justify-content:center;
+  min-height:100svh;padding:clamp(22px,5vh,54px) 18px;
+}
+.auth-card{
+  width:min(500px,100%);
+  margin:0 auto;
+  border-radius:3px;
+  padding:clamp(23px,4vw,40px);
+}
+.auth-card h1{line-height:1.12}
+.auth-card .auth-form{width:100%}
+.auth-form label{gap:8px}
+.auth-form input{border-radius:2px}
+.auth-form input::placeholder,.tracking-form input::placeholder{color:#aaa398}
+.auth-form .admin-primary{width:100%;min-height:48px}
+.auth-account-actions{align-items:center}
+.auth-account-actions .admin-secondary,.auth-account-actions .admin-primary{min-height:42px}
+.account-orders,.account-service-requests{
+  margin-top:24px;padding:22px;
+  background:linear-gradient(145deg,#fffefa,#f7f4ed);
+  border:1px solid var(--shop-line);
+  border-radius:3px;
+}
+.account-orders-head{padding-bottom:13px;border-bottom:1px solid var(--shop-line)}
+.account-orders-head h2{font:500 21px 'Playfair Display',serif;color:var(--shop-ink)}
+.account-orders-head>span{font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.account-order{
+  border-radius:2px;padding:17px;
+  background:#fffefa;border-color:#e8e2d8;
+}
+.account-order-top>b{font-size:11px}
+.account-order-foot{align-items:center}
+.account-order-history{border-radius:2px}
+.account-settings{margin-top:20px}
+.account-settings .auth-form{margin-top:0}
+.account-settings .auth-form input{width:100%}
+
+/* 2. Catalogue and product cards */
+.shop-section{background:#f7f5ef}
+.shop-section .section-head{gap:24px}
+.product-grid{align-items:stretch}
+.product-card{
+  display:flex;flex-direction:column;min-width:0;
+  transition:transform .25s ease;
+}
+.product-image{
+  border:1px solid rgba(125,105,80,.08);
+  border-radius:2px;
+}
+.product-image .product-photo{max-width:100%;max-height:100%;object-fit:contain}
+.product-title{flex:1;align-items:flex-start}
+.product-title h3{line-height:1.25}
+.product-title strong{color:#302b25;font-variant-numeric:tabular-nums}
+.product-meta{align-items:center}
+.quick-add{
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 5px 14px rgba(27,24,19,.15);
+  transition:transform .2s ease,background .2s ease;
+}
+.quick-add:hover{background:#a65c3d;transform:translateY(-2px)}
+.filter{transition:background .18s ease,color .18s ease,border-color .18s ease}
+.filter:hover:not(.active){border-color:#a65c3d;color:#8d5238}
+.searchbox input{min-height:32px;color:var(--shop-ink)}
+.empty{
+  border:1px dashed #d7d0c3;background:#faf8f3;
+  line-height:1.7;
+}
+
+/* 3. Bag drawer and cart */
+.overlay{backdrop-filter:blur(3px)}
+.drawer{
+  width:min(470px,100%);
+  padding:clamp(20px,3vw,32px);
+  box-shadow:-20px 0 65px rgba(19,17,13,.18);
+}
+.drawer-head{padding-bottom:17px}
+.drawer-head h2{font-size:27px}
+.cart-items{overscroll-behavior:contain}
+.cart-item{align-items:center;gap:16px}
+.cart-item .shoe-art{border:1px solid #e4dfd5}
+.cart-info{min-width:0;flex:1}
+.cart-info>b{font:500 17px 'Playfair Display',serif;line-height:1.25}
+.cart-info>span{font-size:10px}
+.quantity{gap:9px}
+.quantity button{width:29px;height:29px;transition:background .18s ease,border-color .18s ease}
+.quantity button:hover{background:#e9e4d9;border-color:#b9aa9b}
+.quantity .remove{width:auto;height:auto;padding:5px}
+.cart-bottom{
+  padding-top:20px;
+  background:linear-gradient(180deg,rgba(245,243,237,0),#f5f3ed 18%);
+}
+.cart-bottom>div{align-items:center;font-size:14px}
+.cart-bottom>div b{font-variant-numeric:tabular-nums;font-size:17px}
+.cart-bottom .btn{min-height:49px}
+.empty-cart{padding:20px 8px}
+.empty-cart h3{line-height:1.2}
+
+/* 4. Existing checkout and request forms / confirmation surfaces */
+.modal-overlay{backdrop-filter:blur(4px)}
+.modal{
+  width:min(540px,100%);
+  border-radius:3px;
+  padding:clamp(20px,3vw,32px);
+}
+.modal .drawer-head h2{font-size:25px;line-height:1.2}
+.modal form{gap:14px}
+.modal form label{
+  display:flex;flex-direction:column;gap:7px;
+  color:#625e54;font-size:10px;font-weight:600;
+}
+.modal input,.modal textarea,.modal select{
+  min-height:45px;border-radius:2px;color:var(--shop-ink);
+}
+.modal textarea{min-height:96px;line-height:1.6}
+.modal .form-row{gap:12px}
+.modal form .btn{min-height:48px}
+.modal form small{color:#898276;line-height:1.6}
+.order-confirmation,.service-confirmation{
+  margin:24px auto;padding:clamp(22px,4vw,38px);
+  max-width:900px;background:#fffefa;border:1px solid var(--shop-line);
+  box-shadow:0 14px 40px rgba(47,40,30,.055);
+}
+.order-confirmation h2,.service-confirmation h2{
+  font:500 clamp(25px,3vw,34px)/1.2 'Playfair Display',serif;
+}
+.order-progress{
+  border:1px solid #e9e3d9;background:#f8f6f0;padding:18px;
+}
+.order-progress-title{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8b624b}
+.order-progress-marker{box-shadow:0 0 0 4px rgba(166,92,61,.1)}
+
+/* 5. Tracking and workshop request history */
+.tracking-section{gap:clamp(22px,4vw,48px)}
+.tracking-intro h2{line-height:1.13}
+.tracking-form{border-radius:3px}
+.tracking-form label{font-weight:600}
+.tracking-form input{border-radius:2px;min-height:47px}
+.tracking-form .btn{min-height:47px}
+.tracking-result{border-radius:3px;background:#fffefa}
+.tracking-result-head b{font-variant-numeric:tabular-nums}
+.tracking-history{border-radius:2px;background:#faf8f3}
+.tracking-history-row{gap:13px}
+.tracking-history-row:not(:last-child):after{
+  content:'';position:absolute;left:6px;top:16px;bottom:0;
+  width:1px;background:#e3d7ca;
+}
+.tracking-history-dot{position:relative;z-index:1}
+.tracking-result-foot{align-items:flex-start}
+.service-quote-section{background:#f4f1e9}
+.service-quote-actions .btn{min-height:44px}
+
+/* 6. Owner dashboard and administration */
+.admin-login-wrap{
+  display:flex;flex-direction:column;min-height:100svh;
+}
+.admin-login{
+  border-radius:3px;
+  width:min(450px,100%);
+  padding:clamp(24px,4vw,40px);
+}
+.admin-login input{min-height:46px;border-radius:2px}
+.admin-top{
+  position:sticky;top:0;z-index:15;
+  min-height:76px;height:auto;
+  backdrop-filter:blur(12px);
+}
+.admin-top .brand{flex-shrink:0}
+.admin-main{padding-top:clamp(30px,5vw,58px)}
+.admin-heading{align-items:flex-end}
+.admin-heading h1{line-height:1.1}
+.admin-stats,.admin-stats-wide{gap:14px}
+.admin-stats article,.admin-stats-wide article{
+  border:1px solid #e4ded3;border-radius:2px;
+  background:linear-gradient(145deg,#fffefa,#f0ede5);
+}
+.admin-stats article b,.admin-stats-wide article b{font-variant-numeric:tabular-nums}
+.admin-tabs{
+  gap:4px;overflow-x:auto;scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+}
+.admin-tabs button{white-space:nowrap;min-height:45px}
+.admin-tabs button:hover:not(.active){color:#a65c3d;background:#f7f4ed}
+.admin-panel{
+  border-radius:3px;
+  background:#fffefa;
+  padding:clamp(17px,2.5vw,27px);
+}
+.admin-panel h2{line-height:1.2}
+.admin-panel-heading{align-items:center}
+.admin-action-grid button{
+  min-height:58px;border:1px solid #e4ded3;
+  background:#faf8f3;color:#39352e;
+}
+.admin-action-grid button:focus-visible{outline-offset:2px}
+.admin-list-tools{gap:10px}
+.admin-list-tools input,.admin-list-tools select{
+  min-width:0;width:100%;border-radius:2px;padding:10px 12px;
+}
+.admin-record{
+  padding:18px 0;
+  border-top:1px solid #ebe6dc;
+}
+.admin-record-top{align-items:flex-start}
+.admin-record-top b{line-height:1.5}
+.admin-record p{max-width:850px}
+.admin-record select{border-radius:2px;min-height:39px}
+.admin-detail-panel{
+  border-radius:2px;padding:18px;
+}
+.admin-detail-toggle,.admin-text-action{
+  transition:color .18s ease,background .18s ease;
+}
+.admin-detail-toggle:hover,.admin-text-action:hover{color:#a65c3d}
+.admin-product-form{gap:16px}
+.admin-product-form label{font-weight:600}
+.admin-product-form input,.admin-product-form select,.admin-product-form textarea{
+  min-height:44px;border-radius:2px;
+}
+.admin-product-form textarea{line-height:1.6}
+.admin-form-actions{flex-wrap:wrap}
+.admin-product-row{gap:12px}
+.admin-product-row>div:first-child{min-width:0}
+.admin-product-row b{line-height:1.5}
+.admin-product-row button{transition:background .18s ease,color .18s ease,border-color .18s ease}
+.admin-product-row button:hover{background:#292a24;color:#fff;border-color:#292a24}
+.admin-image-preview{border-radius:2px}
+.admin-alert{border-left:3px solid #a65c3d;line-height:1.6}
+.admin-empty{background:#faf8f3;border:1px dashed #e2dbcf;line-height:1.7}
+.admin-footer{line-height:1.7}
+
+@media(max-width:760px){
+  .auth-page{padding:22px 14px}
+  .auth-card{margin:0 auto;padding:25px 20px}
+  .account-orders,.account-service-requests{padding:17px}
+  .shop-section .section-head{display:block}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drawer{width:100%;max-width:480px;padding:20px}
+  .cart-item{gap:12px}
+  .cart-item .shoe-art{width:94px;height:78px}
+  .modal-overlay{padding:10px}
+  .modal{max-height:calc(100svh - 20px);padding:21px 17px}
+  .order-confirmation,.service-confirmation{margin:16px 5%;padding:22px 17px}
+  .tracking-section{padding:48px 6%}
+  .tracking-result{min-width:0}
+  .admin-top{padding:12px 5%;min-height:70px}
+  .admin-top>div{gap:8px}
+  .admin-view-shop{font-size:10px}
+  .admin-main{padding:28px 14px 48px}
+  .admin-heading{align-items:flex-start}
+  .admin-heading h1{font-size:clamp(30px,8vw,38px)}
+  .admin-stats,.admin-stats-wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-panel{padding:17px}
+  .admin-form-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .auth-card h1{font-size:30px}
+  .auth-role-tabs button,.auth-mode-tabs button{font-size:10px;padding:10px 5px}
+  .account-orders-head{align-items:flex-start}
+  .product-grid{gap:22px 10px}
+  .product-image{height:145px}
+  .product-title{min-height:82px}
+  .cart-item .shoe-art{width:78px;height:68px}
+  .cart-info>b{font-size:15px}
+  .tracking-result-foot{grid-template-columns:1fr}
+  .admin-stats,.admin-stats-wide{gap:8px}
+  .admin-stats article,.admin-stats-wide article{padding:13px}
+  .admin-product-row{align-items:flex-start;flex-direction:column}
+  .admin-product-row>div:last-child{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.admin-primary,.admin-secondary,.admin-refresh,.admin-logout,
+  .product-card,.quick-add,.quantity button,.admin-product-row button{transition:none}
+}
