@@ -931,3 +931,48 @@ main section[id]{scroll-margin-top:88px}
   .bag-label{font-size:8px}
   .bag-count{min-width:18px;height:18px;font-size:8px}
 }
+
+
+/* Customer account settings refinement — existing account controls only */
+.account-settings{
+  display:grid;
+  gap:18px;
+  padding:clamp(18px,3vw,28px);
+  background:linear-gradient(145deg,#fffefa 0%,#f8f6f0 100%);
+  border:1px solid #e5e0d6;
+  box-shadow:0 12px 35px rgba(47,40,30,.04);
+}
+.account-settings .account-orders-head{
+  align-items:center;
+  padding-bottom:13px;
+  border-bottom:1px solid #e8e3d9;
+}
+.account-settings .account-orders-head h2{
+  margin:0;
+  color:#292821;
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(19px,2vw,23px);
+  font-weight:500;
+}
+.account-settings .account-orders-head span{
+  color:#8b8174;
+  font-size:9px;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.account-settings .auth-form{max-width:100%;gap:13px}
+.account-settings .auth-form label{display:grid;gap:7px}
+.account-settings .auth-form input[readonly]{
+  color:#777267;
+  background:#f0ede6;
+  border-color:#e5e0d6;
+  cursor:not-allowed;
+}
+.account-settings .auth-form small{line-height:1.65;color:#817b70}
+.account-settings .admin-primary{justify-self:start;min-width:190px}
+.account-settings>.admin-alert{margin:0}
+@media(max-width:520px){
+  .account-settings{padding:18px 15px;gap:15px}
+  .account-settings .account-orders-head{align-items:flex-start;flex-direction:column;gap:5px}
+  .account-settings .admin-primary{width:100%}
+}
