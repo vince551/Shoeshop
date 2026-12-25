@@ -233,3 +233,5 @@
 .account-order-history small{color:#8b8479;text-transform:none;text-align:right}
 
 /* Service request history shares the order timeline styling. */
+
+.auth-recovery-link{margin:10px 0 0;text-align:right;font-size:11px}.auth-recovery-link a{color:#986044;text-decoration:underline;text-underline-offset:3px}.account-service-requests{margin-top:22px}.account-service-requests .account-order>p{font-size:.84rem;line-height:1.55;color:#655f56}
