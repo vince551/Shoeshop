@@ -174,3 +174,15 @@
 .admin-list-tools input,.admin-list-tools select{width:100%;min-width:0;padding:11px 12px;border:1px solid #ded9ce;background:#fff;color:#292a24;font-size:11px}
 .admin-result-count{font-size:10px;color:#888;white-space:nowrap}
 @media(max-width:620px){.admin-list-tools{grid-template-columns:1fr}.admin-result-count{white-space:normal}}
+
+/* Expanded order and workshop request details */
+.admin-detail-toggle{align-self:flex-start;border:1px solid #d8d1c5;background:#f8f6f0;color:#8e5138;padding:9px 12px;font-size:10px;font-weight:600}
+.admin-detail-toggle:hover{background:#eee9df}
+.admin-detail-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;background:#f8f6f0;border:1px solid #e8e2d8}
+.admin-detail-panel>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-detail-panel span{font-size:9px;color:#898276;text-transform:uppercase;letter-spacing:.7px}
+.admin-detail-panel b,.admin-detail-panel a{font-size:11px;color:#39352e;overflow-wrap:anywhere}
+.admin-detail-panel a,.admin-contact-link{color:#986044;text-decoration:none}
+.admin-detail-items{grid-column:1/-1;padding-top:10px;border-top:1px solid #e5dfd4}
+.admin-detail-items p{margin:5px 0;color:#5f594f;font-size:11px;line-height:1.6}
+@media(max-width:620px){.admin-detail-panel{grid-template-columns:1fr}.admin-detail-items{grid-column:1}}
