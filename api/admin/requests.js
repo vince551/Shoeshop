@@ -1,7 +1,7 @@
 import { sql } from '../../lib/db.js';
 import { requireAdmin } from '../../lib/adminAuth.js';
 
-const statuses = ['new','contacted','quoted','in_progress','completed'];
+const statuses = ['contacted','in_progress','completed'];
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -41,7 +41,6 @@ export default async function handler(req, res) {
         UPDATE service_requests SET status=${status},updated_at=NOW()
         WHERE id=${id} AND (
           (${status}='contacted' AND service_requests.status IN ('new','contacted') AND customer_decision='pending') OR
-          (${status}='quoted' AND service_requests.status IN ('new','contacted','quoted') AND customer_decision='pending') OR
           (${status}='in_progress' AND service_requests.status IN ('accepted','in_progress') AND customer_decision='accepted') OR
           (${status}='completed' AND service_requests.status IN ('in_progress','completed') AND customer_decision='accepted')
         )
