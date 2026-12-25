@@ -55,7 +55,7 @@ export default async function handler(req, res) {
     }
 
     const [order] = await sql`
-      SELECT o.order_number, o.status, o.subtotal_kes, o.created_at, o.updated_at,
+      SELECT o.order_number, o.status, o.subtotal_kes, o.payment_status, o.payment_method, o.created_at, o.updated_at,
         COALESCE(
           json_agg(json_build_object('name', i.product_name, 'quantity', i.quantity))
           FILTER (WHERE i.id IS NOT NULL), '[]'::json
