@@ -28,7 +28,18 @@ export default async function handler(req, res) {
         ORDER BY o.created_at DESC
         LIMIT 100
       `;
-      return res.status(200).json({ orders });
+      const requests = await sql`
+        SELECT sr.request_number,sr.request_type,sr.status,sr.created_at,sr.updated_at,
+          sr.quote_amount_kes,sr.quote_note,sr.quote_sent_at,sr.customer_decision,sr.customer_decided_at,
+          sr.service_type,sr.shoe_style,sr.shoe_size,
+          COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC)
+            FROM service_request_status_history h WHERE h.service_request_id=sr.id),'[]'::json) AS status_history
+        FROM service_requests sr
+        WHERE sr.customer_user_id=${userId}
+        ORDER BY sr.created_at DESC
+        LIMIT 100
+      `;
+      return res.status(200).json({ orders, requests });
     } catch (error) {
       if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
       console.error('Customer order history error:', error);
