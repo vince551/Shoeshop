@@ -67,12 +67,7 @@ function AuthPage(){
   if(cleanName.length<2)throw new Error('Enter your full name.');
   const{error:updateError}=await authClient.updateUser({name:cleanName});
   if(updateError)throw new Error(updateError.message||'Could not update your name.');
-  const cleanEmail=profileEmail.trim().toLowerCase();
-  if(cleanEmail!==String(session.user.email||'').toLowerCase()){
-   const{error:emailError}=await authClient.changeEmail({newEmail:cleanEmail,callbackURL:window.location.origin+'/account'});
-   if(emailError)throw new Error(emailError.message||'Could not start the email change.');
-   setProfileMessage('Your name was saved. Check your new email inbox to confirm the email-address change.');
-  }else setProfileMessage('Your account details have been updated.');
+  setProfileMessage('Your account details have been updated.');
   const{data}=await authClient.getSession();if(data?.user)setSession(data);
  }catch(error){setProfileMessage(error.message||'Could not update account details.')}finally{setBusy(false)}};
 
@@ -103,8 +98,8 @@ function AuthPage(){
     <div className="account-orders-head"><h2>Account details</h2><span>Personal information</span></div>
     <form className="auth-form" onSubmit={saveProfile}>
      <label>Full name<input required minLength="2" autoComplete="name" value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Your full name"/></label>
-     <label>Email address<input required type="email" autoComplete="email" value={profileEmail} onChange={e=>setProfileEmail(e.target.value)} placeholder="you@example.com"/></label>
-     <small>Changing your email address requires confirmation through your new inbox.</small>
+     <label>Account email<input type="email" value={session.user.email||''} readOnly aria-readonly="true"/></label>
+     <small>Your email is your sign-in identity. Contact the shop owner if it needs correcting.</small>
      <button className="admin-primary" disabled={busy}>{busy?'Saving…':'Save account details'} <ShieldCheck size={15}/></button>
     </form>
     {profileMessage&&<p className="admin-alert" role="status">{profileMessage}</p>}
