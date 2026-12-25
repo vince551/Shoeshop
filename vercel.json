@@ -3,6 +3,10 @@
     {
       "source": "/api/settings",
       "destination": "/api/products?resource=settings"
+    },
+    {
+      "source": "/api/account/orders",
+      "destination": "/api/orders?resource=account"
     }
   ]
 }
