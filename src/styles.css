@@ -1449,3 +1449,42 @@ button:focus-visible,a:focus-visible{
   .product-card:hover,.account-order:hover{transform:none}
   .admin-dashboard-grid>.admin-panel:hover{box-shadow:none}
 }
+
+
+/* Restore the original charcoal-and-cream owner administration colours */
+.admin-shell,
+.admin-login-wrap{
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(166,92,61,.12),transparent 34%),
+    #292a24;
+}
+.admin-top{background:#fff}
+.admin-panel{
+  background:#fff;
+  border-color:#e7e3da;
+}
+.admin-stats article{
+  background:#eae7de;
+  border-color:#e2ddd2;
+}
+.admin-action-grid button{
+  background:#faf9f6;
+  border-color:#e8e3d9;
+  color:#292a24;
+}
+.admin-detail-panel{
+  background:#f8f6f0;
+  border-color:#e8e2d8;
+}
+.admin-login{
+  background:#f5f3ed;
+  color:#292a24;
+  border-top:3px solid #a65c3d;
+  border-left:0;border-right:0;border-bottom:0;
+}
+.admin-login:before{display:none}
+.admin-login input{
+  background:#fbfaf6;
+  border-color:#d9d5ca;
+}
+.admin-record:hover{background:transparent}
