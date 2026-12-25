@@ -70,3 +70,29 @@
 @media(max-width:620px){.admin-image-preview{flex-direction:column}.admin-image-preview img{width:100%;height:190px}}
 
 .quick-add:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}.admin-settings-help{font-size:11px;line-height:1.7;color:#777;margin:-8px 0 20px}
+
+
+/* Customer order tracking */
+.tracking-section{padding:82px 9%;background:#f1eee6;display:grid;grid-template-columns:1fr 1fr;gap:35px 9%;align-items:start}
+.tracking-intro h2{font:500 clamp(34px,4vw,52px) 'Playfair Display',serif;margin:8px 0 15px;color:#292a24}
+.tracking-intro h2 em{color:#a65c3d;font-weight:400}
+.tracking-intro>p:last-child{max-width:430px;color:#777;font-size:12px;line-height:1.8}
+.tracking-form{display:flex;flex-direction:column;gap:13px}
+.tracking-form label{display:flex;flex-direction:column;gap:7px;font-size:10px;letter-spacing:.5px;color:#68645c}
+.tracking-form input{width:100%;padding:14px;border:1px solid #d8d2c6;background:#fbfaf6;font:12px inherit;color:#292a24;min-width:0}
+.tracking-form .btn{align-self:flex-start}
+.tracking-error{color:#9b3f2d;font-size:11px;line-height:1.6}
+.tracking-result{grid-column:2;background:#fff;border:1px solid #e2ded4;padding:22px}
+.tracking-result-head,.tracking-result-foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tracking-result-head>div{display:flex;flex-direction:column;gap:6px}
+.tracking-result-head span{font-size:8px;letter-spacing:1.5px;color:#888}
+.tracking-result-head b{font-size:13px;letter-spacing:1px}
+.tracking-status{font-size:9px;text-transform:uppercase;letter-spacing:.7px;padding:8px 10px;background:#eeeae1;color:#514c42}
+.tracking-status.completed,.tracking-status.ready{background:#e4eee4;color:#315a37}
+.tracking-status.cancelled{background:#f5e5e0;color:#8d422f}
+.tracking-items{border-top:1px solid #eeeae1;border-bottom:1px solid #eeeae1;margin:17px 0;padding:12px 0}
+.tracking-items p{font-size:11px;color:#68645c;margin:5px 0}
+.tracking-result-foot{font-size:10px;color:#777;flex-wrap:wrap}
+.tracking-result-foot b{color:#292a24;margin-left:6px}
+.tracking-note{font-size:10px;line-height:1.7;color:#888;margin:16px 0 0}
+@media(max-width:760px){.tracking-section{grid-template-columns:1fr;padding:65px 8%;gap:24px}.tracking-result{grid-column:1}.tracking-form .btn{width:100%;justify-content:center}}
