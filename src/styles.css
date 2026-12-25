@@ -131,3 +131,33 @@
 .account-order-items p{margin:5px 0;font-size:.85rem;color:#655f56}
 .account-order-foot{padding-top:10px;border-top:1px solid #e8e2d9}
 .account-order-foot>b{font-size:.9rem;color:#302c27}
+
+/* Owner dashboard overview */
+.admin-stats-wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+.admin-stats-wide article{min-height:112px;align-content:start}
+.admin-stats-wide article>small{grid-column:2;font-size:9px;line-height:1.5;color:#888}
+.admin-stat-mark{font:600 12px 'DM Sans',sans-serif;color:#a65c3d;letter-spacing:-.5px}
+.admin-dashboard-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
+.admin-dashboard-grid>.admin-panel{min-width:0}
+.admin-overview-panel,.admin-recent-panel{grid-column:1/-1}
+.admin-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.admin-panel-heading h2{margin:0}
+.admin-panel-heading .eyebrow{margin:0 0 7px;font-size:8px}
+.admin-live-note{font-size:9px;color:#8b857a;white-space:nowrap}
+.admin-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-action-grid button{display:flex;align-items:center;gap:11px;text-align:left;min-width:0;padding:15px 12px;border:1px solid #e8e3d9;background:#faf9f6;color:#292a24}
+.admin-action-grid button>svg{width:19px;flex:none;color:#a65c3d}
+.admin-action-grid button>span{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.admin-action-grid button b,.admin-watch-row b,.admin-recent-row b{font-size:11px}
+.admin-action-grid button small,.admin-watch-row small,.admin-recent-row small{font-size:9px;line-height:1.5;color:#89847a}
+.admin-action-grid button strong,.admin-text-action{font-size:9px;color:#a65c3d;white-space:nowrap}
+.admin-text-action{border:0;background:none;padding:5px}
+.admin-watch-row,.admin-recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #eeeae2}
+.admin-watch-row>span,.admin-recent-row>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.admin-watch-row>strong{font-size:10px;color:#a65c3d;white-space:nowrap}
+.admin-job-status{font-size:9px!important;color:#6e685e!important;text-transform:capitalize}
+.admin-recent-value{align-items:flex-end}
+.admin-status-pill{font-size:8px!important;letter-spacing:.3px;text-transform:capitalize;padding:4px 7px;background:#eeeae1;color:#625b50}
+.admin-status-pill.completed,.admin-status-pill.ready{background:#e4eee4;color:#315a37}
+.admin-status-pill.cancelled{background:#f5e5e0;color:#8d422f}
+@media(max-width:760px){.admin-stats-wide{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard-grid{grid-template-columns:1fr}.admin-overview-panel,.admin-recent-panel{grid-column:1}.admin-action-grid{grid-template-columns:1fr}.admin-action-grid button{padding:13px}.admin-panel-heading{align-items:flex-start}.admin-live-note{white-space:normal;text-align:right}}
