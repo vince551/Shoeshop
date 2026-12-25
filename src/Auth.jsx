@@ -5,7 +5,7 @@ import{authClient}from'./authClient.js';
 import'./styles.css';
 
 function AuthPage(){
- const[mode,setMode]=useState(window.location.pathname==='/register'?'register':window.location.pathname==='/account'?'account':'login');
+ const[mode,setMode]=useState(window.location.pathname==='/register'?'register':window.location.pathname==='/account'?'account':window.location.pathname==='/forgot-password'?'forgot':window.location.pathname==='/reset-password'?'reset':'login');
  const[showPassword,setShowPassword]=useState(false);
  const[role,setRole]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
