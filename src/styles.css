@@ -161,3 +161,9 @@
 .admin-status-pill.completed,.admin-status-pill.ready{background:#e4eee4;color:#315a37}
 .admin-status-pill.cancelled{background:#f5e5e0;color:#8d422f}
 @media(max-width:760px){.admin-stats-wide{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard-grid{grid-template-columns:1fr}.admin-overview-panel,.admin-recent-panel{grid-column:1}.admin-action-grid{grid-template-columns:1fr}.admin-action-grid button{padding:13px}.admin-panel-heading{align-items:flex-start}.admin-live-note{white-space:normal;text-align:right}}
+
+.auth-password-field{position:relative;display:flex;align-items:center;width:100%}
+.auth-password-field input{width:100%;padding-right:48px}
+.auth-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:4px;background:transparent;color:#756e62;cursor:pointer}
+.auth-password-toggle:hover{background:#eeeae2;color:#a65c3d}
+.auth-password-toggle:focus-visible{outline:2px solid #a65c3d;outline-offset:2px}
