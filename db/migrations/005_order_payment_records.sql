@@ -94,3 +94,46 @@ BEGIN
   'paymentRecordedAt',v_order.payment_recorded_at,'paymentNote',v_order.payment_note);
 END
 $function$;
+
+
+-- Final order-state guardrails: monotonic progress, completed is terminal,
+-- paid orders must be refunded before cancellation, and stock is released once.
+CREATE OR REPLACE FUNCTION public.set_shop_order_status(p_order_id bigint, p_status text)
+RETURNS jsonb
+LANGUAGE plpgsql
+AS $function$
+DECLARE v_order RECORD; v_current_rank integer; v_next_rank integer;
+BEGIN
+ IF p_status NOT IN ('pending','confirmed','processing','ready','completed','cancelled') THEN
+  RAISE EXCEPTION 'Invalid order status.' USING ERRCODE = '22023';
+ END IF;
+ SELECT id,order_number,status,payment_status,stock_reserved,stock_released
+ INTO v_order FROM orders WHERE id=p_order_id FOR UPDATE;
+ IF NOT FOUND THEN RETURN NULL; END IF;
+ IF v_order.status='cancelled' AND p_status<>'cancelled' THEN
+  RAISE EXCEPTION 'A cancelled order cannot be reopened. Create a new order instead.' USING ERRCODE = '22023';
+ END IF;
+ IF v_order.status='completed' AND p_status<>'completed' THEN
+  RAISE EXCEPTION 'A completed order is final and cannot be changed.' USING ERRCODE = '22023';
+ END IF;
+ IF p_status='cancelled' AND v_order.payment_status='paid' THEN
+  RAISE EXCEPTION 'Record the payment refund before cancelling this paid order.' USING ERRCODE = '22023';
+ END IF;
+ v_current_rank := CASE v_order.status WHEN 'pending' THEN 1 WHEN 'confirmed' THEN 2 WHEN 'processing' THEN 3 WHEN 'ready' THEN 4 WHEN 'completed' THEN 5 ELSE 0 END;
+ v_next_rank := CASE p_status WHEN 'pending' THEN 1 WHEN 'confirmed' THEN 2 WHEN 'processing' THEN 3 WHEN 'ready' THEN 4 WHEN 'completed' THEN 5 ELSE 0 END;
+ IF p_status<>'cancelled' AND v_next_rank<v_current_rank THEN
+  RAISE EXCEPTION 'Order progress cannot move backwards.' USING ERRCODE = '22023';
+ END IF;
+ IF p_status='completed' AND (v_order.status<>'ready' OR v_order.payment_status<>'paid') THEN
+  RAISE EXCEPTION 'An order can only be completed after it is ready and payment is recorded as paid.' USING ERRCODE = '22023';
+ END IF;
+ IF p_status='cancelled' AND v_order.stock_reserved AND NOT v_order.stock_released THEN
+  UPDATE products p SET stock_quantity=p.stock_quantity+oi.quantity,updated_at=NOW()
+  FROM order_items oi WHERE oi.order_id=v_order.id AND oi.product_id=p.id AND p.stock_quantity IS NOT NULL;
+  UPDATE orders SET stock_released=TRUE WHERE id=v_order.id;
+ END IF;
+ UPDATE orders SET status=p_status,updated_at=NOW() WHERE id=v_order.id
+ RETURNING id,order_number,status,payment_status INTO v_order;
+ RETURN jsonb_build_object('id',v_order.id,'orderNumber',v_order.order_number,'status',v_order.status,'paymentStatus',v_order.payment_status);
+END
+$function$;
