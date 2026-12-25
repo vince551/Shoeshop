@@ -69,4 +69,4 @@ function App(){
   </div></div>}
  </div>
 }
-if (window.location.pathname.startsWith('/admin')) { import('./Admin.jsx'); } else if (['/login','/register','/account'].includes(window.location.pathname)) { import('./Auth.jsx'); } else { createRoot(document.getElementById('root')).render(<App/>); }
+if (window.location.pathname.startsWith('/admin')) { import('./Admin.jsx'); } else if (['/login','/register','/account','/forgot-password','/reset-password'].includes(window.location.pathname)) { import('./Auth.jsx'); } else { createRoot(document.getElementById('root')).render(<App/>); }
