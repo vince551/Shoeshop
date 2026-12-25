@@ -2,6 +2,7 @@ import { sql } from '../lib/db.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 
 const clean = (value, max = 240) => String(value ?? '').trim().slice(0, max);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -46,6 +47,10 @@ export default async function handler(req, res) {
     const phone = clean(customer.phone, 40);
     const deliveryLocation = clean(customer.location, 180);
     const items = Array.isArray(body.items) ? body.items : [];
+    const idempotencyKey = clean(req.headers['idempotency-key'], 36);
+    if (!UUID_PATTERN.test(idempotencyKey)) {
+      return res.status(400).json({ error: 'Your checkout session is missing a valid request key. Refresh the page and try again.' });
+    }
 
     if (!customerName || !phone || !deliveryLocation) {
       return res.status(400).json({ error: 'Name, phone number and delivery location are required.' });
@@ -64,19 +69,12 @@ export default async function handler(req, res) {
     }
 
     const userId = await getCustomerUserId(req);
-    const [result] = userId
-      ? await sql`
-          SELECT place_shop_order(
-            ${customerName},${phone},${deliveryLocation},
-            ${JSON.stringify(normalized)}::jsonb,${userId}::uuid
-          ) AS order
-        `
-      : await sql`
-          SELECT place_shop_order(
-            ${customerName},${phone},${deliveryLocation},
-            ${JSON.stringify(normalized)}::jsonb
-          ) AS order
-        `;
+    const [result] = await sql`
+      SELECT place_shop_order(
+        ${customerName},${phone},${deliveryLocation},
+        ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid
+      ) AS order
+    `;
 
     return res.status(201).json({
       message: 'Your order has been received and the available stock has been reserved. The workshop will contact you to confirm delivery and payment.',
