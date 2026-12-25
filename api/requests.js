@@ -1,11 +1,12 @@
+import { createHash } from 'node:crypto';
 import { sql } from '../lib/db.js';
 
 const clean = (value, max = 1200) => String(value ?? '').trim().slice(0, max);
 const makeRequestNumber = () => `SR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
@@ -13,6 +14,10 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body || {};
+    const idempotencyKey = String(req.headers['idempotency-key'] || '').trim();
+    if (!UUID_PATTERN.test(idempotencyKey)) {
+      return res.status(400).json({ error: 'A valid request key is required. Please refresh the page and try again.' });
+    }
     const requestType = body.type === 'repair' ? 'repair' : body.type === 'custom_shoe' ? 'custom_shoe' : null;
     const customerName = clean(body.customerName, 120);
     const phone = clean(body.phone, 40);
@@ -28,20 +33,35 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Please select the repair service you need.' });
     }
 
+    const fingerprint = createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const requestNumber = makeRequestNumber();
-    await sql`
+    const [created] = await sql`
       INSERT INTO service_requests
-        (request_number, request_type, customer_name, phone, shoe_style, shoe_size, service_type, details)
+        (request_number, request_type, customer_name, phone, shoe_style, shoe_size, service_type, details, idempotency_key, idempotency_fingerprint)
       VALUES
         (${requestNumber}, ${requestType}, ${customerName}, ${phone},
-         ${shoeStyle || null}, ${shoeSize || null}, ${serviceType || null}, ${details || null})
+         ${shoeStyle || null}, ${shoeSize || null}, ${serviceType || null}, ${details || null},
+         ${idempotencyKey}::uuid, ${fingerprint}
+        )
+      ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+      RETURNING request_number
     `;
 
-    return res.status(201).json({
+    let finalRequestNumber = created?.request_number;
+    if (!finalRequestNumber) {
+      const [existing] = await sql`SELECT request_number,idempotency_fingerprint FROM service_requests WHERE idempotency_key=${idempotencyKey}::uuid LIMIT 1`;
+      if (!existing) throw new Error('Idempotent request could not be recovered.');
+      if (existing.idempotency_fingerprint !== fingerprint) {
+        return res.status(409).json({ error: 'This request key was already used for different details. Please submit again.' });
+      }
+      finalRequestNumber = existing.request_number;
+    }
+
+    return res.status(created ? 201 : 200).json({
       message: requestType === 'repair'
         ? 'Your repair request has been received. The workshop will contact you shortly.'
         : 'Your custom shoe enquiry has been received. The workshop will contact you to discuss your design.',
-      requestNumber
+      requestNumber: finalRequestNumber
     });
   } catch (error) {
     console.error('Service request submission error:', error);
