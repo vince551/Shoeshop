@@ -235,3 +235,161 @@
 /* Service request history shares the order timeline styling. */
 
 .auth-recovery-link{margin:10px 0 0;text-align:right;font-size:11px}.auth-recovery-link a{color:#986044;text-decoration:underline;text-underline-offset:3px}.account-service-requests{margin-top:22px}.account-service-requests .account-order>p{font-size:.84rem;line-height:1.55;color:#655f56}
+
+
+/* Visual refinement — storefront, customer flows and workshop dashboard */
+:root{
+  --ink:#24241f;--cream:#f5f3ed;--rust:#a65c3d;--line:#dedbd2;
+  --muted:#77746b;--paper:#fbfaf6;--forest:#34352e;
+}
+::selection{background:#c99578;color:#211f1a}
+:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
+button:disabled{opacity:.58;cursor:not-allowed}
+.header{backdrop-filter:blur(14px);background:rgba(245,243,237,.96)}
+.brand{transition:opacity .2s ease}
+.brand:hover{opacity:.78}
+.nav button{position:relative;padding:9px 0}
+.nav button:after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--rust);transition:right .22s ease}
+.nav button:hover:after{right:0}
+.bag-btn{transition:background .2s ease,color .2s ease,border-color .2s ease}
+.bag-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn,.quick-add,.filter,.admin-primary,.admin-secondary,.admin-refresh,.admin-logout{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn-dark:hover:not(:disabled),.admin-primary:hover:not(:disabled){background:#45463d}
+.btn-light:hover:not(:disabled){background:#e5dfd2}
+.hero{position:relative}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 45%,rgba(255,255,255,.025) 100%)}
+.hero-copy,.hero-visual{position:relative;z-index:1}
+.hero h1{line-height:1.04}
+.hero-desc{max-width:420px}
+.hero-visual:before,.hero-visual:after,.product-image:after,.custom-art:before{pointer-events:none}
+.product-card{transition:transform .25s ease}
+.product-card:hover{transform:translateY(-4px)}
+.product-image{isolation:isolate}
+.product-image .product-photo{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.product-card:hover .product-photo{transform:scale(1.045)}
+.quick-add{transition:background .2s ease,transform .2s ease}
+.quick-add:hover:not(:disabled){background:var(--rust);transform:translateY(-2px)}
+.filter{transition:all .18s ease}
+.filter:not(.active):hover{border-color:#a65c3d;color:#8e5138;background:#f0ece3}
+.product-title h3{line-height:1.2}
+.product-title strong{color:#8f563d}
+.custom-section,.repair-section,.story-section,.contact-section{position:relative}
+.repair-list>div{transition:padding .2s ease,border-color .2s ease}
+.repair-list>div:hover{padding-left:8px;border-color:#a66a4c}
+.contact-details a{transition:color .2s ease,border-color .2s ease}
+.contact-details a:hover{color:var(--rust);border-color:var(--rust)}
+.tracking-section{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.tracking-form input,.modal input,.modal textarea,.modal select,.auth-form input,.admin-login input,.admin-product-form input,.admin-product-form select,.admin-product-form textarea,.admin-list-tools input,.admin-list-tools select{
+  border-radius:2px;transition:border-color .18s ease,box-shadow .18s ease;background:#fffefa
+}
+.tracking-form input:focus,.modal input:focus,.modal textarea:focus,.modal select:focus,.auth-form input:focus,.admin-login input:focus,.admin-product-form input:focus,.admin-product-form select:focus,.admin-product-form textarea:focus,.admin-list-tools input:focus,.admin-list-tools select:focus{
+  border-color:#a66a4c;outline:0;box-shadow:0 0 0 3px rgba(166,92,61,.11)
+}
+.tracking-result{box-shadow:0 12px 34px rgba(43,39,31,.045)}
+.tracking-status{border-radius:2px}
+.tracking-status.confirmed,.tracking-status.paid{background:#e7eee5;color:#365b3a}
+.tracking-status.processing,.tracking-status.quoted,.tracking-status.contacted{background:#f2eadf;color:#875537}
+.tracking-status.in_progress{background:#e9e8f0;color:#555071}
+.tracking-form .btn{min-width:185px}
+.order-confirmation{margin:28px auto;max-width:760px}
+.drawer{box-shadow:-18px 0 55px rgba(0,0,0,.14)}
+.drawer-head{gap:16px}
+.cart-item .shoe-art{border-radius:2px}
+.quantity button{transition:background .15s ease,color .15s ease}
+.quantity button:hover{background:var(--ink);color:#fff}
+.modal{box-shadow:0 24px 90px rgba(0,0,0,.22)}
+.modal .eyebrow{margin-bottom:9px}
+.toast{border-left:3px solid #bd805f}
+footer{gap:20px}
+footer .brand{flex:none}
+
+/* More deliberate admin and account surfaces */
+.admin-shell,.admin-login-wrap,.auth-page{background:
+  radial-gradient(ellipse at 15% 0%,rgba(166,92,61,.12),transparent 34%),
+  #292a24}
+.admin-top{position:sticky;top:0;z-index:15;box-shadow:0 5px 18px rgba(30,28,22,.035)}
+.admin-panel{box-shadow:0 8px 28px rgba(38,34,27,.035)}
+.admin-stats article{border:1px solid #e2ddd2;transition:transform .2s ease,box-shadow .2s ease}
+.admin-stats article:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(38,34,27,.06)}
+.admin-tabs button{white-space:nowrap}
+.admin-tabs button:hover:not(.active){color:#a65c3d}
+.admin-record{gap:13px}
+.admin-record-top b{line-height:1.5}
+.admin-login,.auth-card{border-top:3px solid #a65c3d;box-shadow:0 25px 80px rgba(0,0,0,.2)}
+.admin-primary,.admin-secondary,.admin-refresh,.admin-logout{border-radius:2px}
+.admin-product-row{gap:12px}
+.admin-product-row button{transition:all .18s ease}
+.admin-product-row button:hover{background:#292a24;color:#fff;border-color:#292a24}
+.admin-whatsapp-update{border-radius:2px}
+.account-order{border-radius:2px;box-shadow:0 4px 14px rgba(38,34,27,.025)}
+.auth-card{gap:17px}
+.auth-link:hover,.auth-recovery-link a:hover{text-decoration-thickness:2px}
+.auth-role-tabs button,.auth-mode-tabs button{transition:all .18s ease}
+.auth-role-tabs button:hover:not(.active),.auth-mode-tabs button:hover:not(.active){border-color:#a65c3d;color:#8e5138}
+
+/* Small-screen spacing and tap targets */
+@media(max-width:850px){
+  .nav{gap:13px}
+  .nav button{font-size:10px}
+  .tracking-section{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+  .header{box-shadow:0 4px 16px rgba(35,32,25,.035)}
+  .nav{box-shadow:0 14px 22px rgba(35,32,25,.09)}
+  .nav button{min-height:42px}
+  .hero{position:relative}
+  .hero-copy{max-width:100%}
+  .hero h1{font-size:clamp(43px,12vw,52px)}
+  .hero-desc{font-size:12px}
+  .hero-actions{align-items:flex-start;flex-wrap:wrap;gap:14px}
+  .hero-actions .btn{min-height:48px}
+  .hero-visual{min-height:260px}
+  .trust-strip{row-gap:18px}
+  .section-head{margin-bottom:30px}
+  .product-grid{gap:25px 11px}
+  .product-image{border-radius:2px}
+  .product-title{min-height:76px}
+  .product-title p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .product-meta{font-size:7px;letter-spacing:.8px;gap:4px}
+  .product-meta span:nth-child(2){text-align:center}
+  .custom-copy,.repair-copy{max-width:560px}
+  .story-stats{gap:12px}
+  .story-stats span{text-align:center;max-width:90px;line-height:1.5}
+  .contact-details a{min-height:36px}
+  .tracking-section{grid-template-columns:1fr;gap:20px;padding:55px 6%}
+  .tracking-form{gap:12px}
+  .tracking-form input{min-height:46px}
+  .tracking-result{grid-column:1;padding:17px}
+  .tracking-result-head{align-items:flex-start}
+  .tracking-result-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tracking-form .btn{width:100%}
+  .order-confirmation{margin:18px 6%}
+  .drawer{padding:20px}
+  .cart-bottom .btn{min-height:48px}
+  .modal{max-height:calc(100dvh - 28px);padding:22px 18px}
+  .modal input,.modal select{min-height:45px}
+  .modal .btn{min-height:47px}
+  .admin-main{padding-top:28px}
+  .admin-stats article{min-height:100px}
+  .admin-panel{box-shadow:0 5px 18px rgba(38,34,27,.03)}
+  .admin-action-grid button{min-height:66px}
+  .admin-record{padding:16px 0}
+  .admin-login,.auth-card{box-shadow:0 18px 55px rgba(0,0,0,.18)}
+}
+@media(max-width:380px){
+  .brand{font-size:17px}
+  .bag-btn{gap:6px;padding:8px}
+  .hero h1{font-size:42px}
+  .product-image{height:140px}
+  .product-title h3{font-size:15px}
+  .product-title strong{font-size:9px}
+  .tracking-result-foot{grid-template-columns:1fr}
+}
+@media(hover:none){
+  .product-card:hover{transform:none}
+  .product-card:hover .product-photo{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
