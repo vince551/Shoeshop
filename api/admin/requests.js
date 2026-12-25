@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return;
   try {
     if (req.method === 'GET') {
-      const requests = await sql`SELECT id,request_number,request_type,customer_name,phone,shoe_style,shoe_size,service_type,details,status,created_at,quote_amount_kes,quote_note,quote_sent_at,customer_decision,customer_decided_at FROM service_requests ORDER BY created_at DESC LIMIT 300`;
+      const requests = await sql`SELECT sr.id,sr.request_number,sr.request_type,sr.customer_name,sr.phone,sr.shoe_style,sr.shoe_size,sr.service_type,sr.details,sr.status,sr.created_at,sr.quote_amount_kes,sr.quote_note,sr.quote_sent_at,sr.customer_decision,sr.customer_decided_at,
+          COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC) FROM service_request_status_history h WHERE h.service_request_id=sr.id),'[]'::json) AS status_history
+        FROM service_requests sr ORDER BY sr.created_at DESC LIMIT 300`;
       return res.status(200).json({ requests });
     }
     if (req.method === 'PATCH') {
