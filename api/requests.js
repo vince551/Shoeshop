@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sql } from '../lib/db.js';
+import { getCustomerUserId } from '../lib/customerAuth.js';
 
 const clean = (value, max = 1200) => String(value ?? '').trim().slice(0, max);
 const makeRequestNumber = () => `SR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -33,15 +34,16 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Please select the repair service you need.' });
     }
 
+    const customerUserId = await getCustomerUserId(req);
     const fingerprint = createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const requestNumber = makeRequestNumber();
     const [created] = await sql`
       INSERT INTO service_requests
-        (request_number, request_type, customer_name, phone, shoe_style, shoe_size, service_type, details, idempotency_key, idempotency_fingerprint)
+        (request_number, request_type, customer_name, phone, shoe_style, shoe_size, service_type, details, customer_user_id, idempotency_key, idempotency_fingerprint)
       VALUES
         (${requestNumber}, ${requestType}, ${customerName}, ${phone},
          ${shoeStyle || null}, ${shoeSize || null}, ${serviceType || null}, ${details || null},
-         ${idempotencyKey}::uuid, ${fingerprint}
+         ${customerUserId}::uuid, ${idempotencyKey}::uuid, ${fingerprint}
         )
       ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
       RETURNING request_number
