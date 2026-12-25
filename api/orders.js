@@ -1,9 +1,38 @@
 import { sql } from '../lib/db.js';
+import { getCustomerUserId } from '../lib/customerAuth.js';
 
 const clean = (value, max = 240) => String(value ?? '').trim().slice(0, max);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+
+  if (req.query?.resource === 'account') {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return res.status(405).json({ error: 'Method not allowed.' });
+    }
+    try {
+      const userId = await getCustomerUserId(req);
+      if (!userId) return res.status(401).json({ error: 'Please sign in to view your orders.' });
+      const orders = await sql`
+        SELECT o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
+          COALESCE(json_agg(json_build_object(
+            'name',i.product_name,'quantity',i.quantity,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes
+          )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items
+        FROM orders o
+        LEFT JOIN order_items i ON i.order_id=o.id
+        WHERE o.customer_user_id=${userId}
+        GROUP BY o.id
+        ORDER BY o.created_at DESC
+        LIMIT 100
+      `;
+      return res.status(200).json({ orders });
+    } catch (error) {
+      if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
+      console.error('Customer order history error:', error);
+      return res.status(500).json({ error: 'Unable to load your order history right now.' });
+    }
+  }
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -34,20 +63,27 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'One or more cart items are invalid.' });
     }
 
-    const [result] = await sql`
-      SELECT place_shop_order(
-        ${customerName},
-        ${phone},
-        ${deliveryLocation},
-        ${JSON.stringify(normalized)}::jsonb
-      ) AS order
-    `;
+    const userId = await getCustomerUserId(req);
+    const [result] = userId
+      ? await sql`
+          SELECT place_shop_order(
+            ${customerName},${phone},${deliveryLocation},
+            ${JSON.stringify(normalized)}::jsonb,${userId}::uuid
+          ) AS order
+        `
+      : await sql`
+          SELECT place_shop_order(
+            ${customerName},${phone},${deliveryLocation},
+            ${JSON.stringify(normalized)}::jsonb
+          ) AS order
+        `;
 
     return res.status(201).json({
       message: 'Your order has been received and the available stock has been reserved. The workshop will contact you to confirm delivery and payment.',
       order: result.order
     });
   } catch (error) {
+    if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
     console.error('Order submission error:', error);
     const clientErrors = ['22023', 'P0001', 'P0002'];
     if (clientErrors.includes(error.code)) {
