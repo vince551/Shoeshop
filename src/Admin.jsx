@@ -11,7 +11,7 @@ function Admin(){
  const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[products,setProducts]=useState([]),[product,setProduct]=useState(empty),[shopSettings,setShopSettings]=useState(emptySettings),[editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[message,setMessage]=useState('');
  const api=async(url,opts={})=>{const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d};
  const refresh=async()=>{setBusy(true);try{const[o,q,p,s]=await Promise.all([api('/api/admin/orders'),api('/api/admin/requests'),api('/api/admin/products'),api('/api/admin/settings')]);setOrders(o.orders||[]);setRequests(q.requests||[]);setProducts(p.products||[]);setShopSettings({...emptySettings,...(s.settings||{})})}catch(e){setMessage(e.message)}finally{setBusy(false)}};
- useEffect(()=>{api('/api/admin/me').then(d=>{setAuth(d.authenticated);if(d.authenticated)refresh()}).catch(()=>{}).finally(()=>setChecking(false))},[]);
+ useEffect(()=>{api('/api/admin/me').then(d=>{setAuth(d.authenticated);if(d.authenticated)refresh()}).catch(()=>{}).finally(()=>setChecking(false))},[]);useEffect(()=>{if(!checking&&!auth)window.location.replace('/login?owner=1')},[checking,auth]);
  const login=async e=>{e.preventDefault();setBusy(true);try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password})});setAuth(true);setPassword('');await refresh()}catch(e){setMessage(e.message)}finally{setBusy(false)}};
  const logout=async()=>{await api('/api/admin/logout',{method:'POST',body:'{}'});setAuth(false);setOrders([]);setRequests([]);setProducts([])};
  const status=async(kind,id,value,field='status')=>{try{await api('/api/admin/'+kind,{method:'PATCH',body:JSON.stringify({id,[field]:value})});await refresh();setMessage('Status updated.')}catch(e){setMessage(e.message)}};
@@ -21,7 +21,7 @@ function Admin(){
  const edit=p=>{setProduct({...p,price_kes:String(p.price_kes),stock_quantity:p.stock_quantity==null?'':String(p.stock_quantity)});setEditing(true);window.scrollTo(0,0)};
  const archive=async p=>{if(!window.confirm('Archive '+p.name+'?'))return;try{await api('/api/admin/products',{method:'DELETE',body:JSON.stringify({id:p.id})});await refresh()}catch(e){setMessage(e.message)}};
  if(checking)return <div className="admin-loading">Opening workshop dashboard…</div>;
- if(!auth){window.location.replace('/login?owner=1');return null;}
+ if(!auth)return <div className="admin-loading">Redirecting to secure owner sign-in…</div>;
  return <div className="admin-shell"><header className="admin-top"><a className="brand" href="/">SHOE<span>SHOP</span><small>WORKSHOP MANAGEMENT</small></a><div><a href="/" className="admin-view-shop">View shop</a><button className="admin-secondary" onClick={logout}><LogOut size={15}/> Sign out</button></div></header>
  <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">PRIVATE WORKSPACE</p><h1>Workshop dashboard</h1><p>Manage inventory, customer orders and workshop jobs.</p></div><button className="admin-secondary" onClick={refresh} disabled={busy}><RefreshCw size={15}/> Refresh</button></div>
  {message&&<div className="admin-alert">{message}</div>}
