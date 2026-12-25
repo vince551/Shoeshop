@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       const paymentNote = req.body?.payment_note == null ? null : String(req.body.payment_note).trim().slice(0,500);
       const paymentMethods = ['manual_later','cash','bank_transfer','mpesa_manual'];
       const paymentStatuses = ['not_started','pending','paid','failed','cancelled','refunded'];
-      if (!Number.isSafeInteger(id) || id < 1 || (status == null && paymentStatus == null) ||
+      if (!Number.isSafeInteger(id) || id < 1 || (status == null && paymentStatus == null) || (status != null && paymentStatus != null) ||
           (status != null && !statuses.includes(status)) ||
           (paymentStatus != null && !paymentStatuses.includes(paymentStatus)) ||
           (paymentMethod != null && !paymentMethods.includes(paymentMethod))) {
@@ -33,45 +33,19 @@ export default async function handler(req, res) {
       }
 
       let order;
-      if (status === 'completed') {
-        const [current] = await sql`SELECT status,payment_status FROM orders WHERE id=${id}`;
-        if (!current) return res.status(404).json({ error: 'Order not found.' });
-        if (current.status !== 'ready' || current.payment_status !== 'paid') {
-          return res.status(409).json({ error: 'An order can only be completed after it is marked ready and payment is recorded as paid.' });
-        }
-      }
       if (status !== null) {
         const [result] = await sql`SELECT set_shop_order_status(${id}, ${status}) AS order`;
         order = result.order;
         if (!order) return res.status(404).json({ error: 'Order not found.' });
-      }
-
-      if (paymentStatus !== null) {
-        if (paymentStatus === 'paid' && (!paymentMethod || paymentMethod === 'manual_later')) {
-          return res.status(400).json({ error: 'Select how the customer paid before recording payment.' });
-        }
-        if (paymentStatus === 'refunded') {
-          const [updated] = await sql`
-            UPDATE orders SET payment_status='refunded', updated_at=NOW()
-            WHERE id=${id} AND payment_status='paid'
-            RETURNING id,order_number,status,payment_status,payment_method,payment_reference,payment_recorded_at,payment_note
-          `;
-          if (!updated) return res.status(409).json({ error: 'Only a paid order can be marked as refunded.' });
-          order = updated;
-        } else {
-          const [updated] = await sql`
-            UPDATE orders SET payment_status=${paymentStatus},
-              payment_method=COALESCE(${paymentMethod},payment_method),
-              payment_reference=CASE WHEN ${paymentStatus}='paid' THEN NULLIF(${paymentReference},'') ELSE payment_reference END,
-              payment_recorded_at=CASE WHEN ${paymentStatus}='paid' THEN NOW() ELSE payment_recorded_at END,
-              payment_note=CASE WHEN ${paymentStatus}='paid' THEN NULLIF(${paymentNote},'') ELSE payment_note END,
-              updated_at=NOW()
-            WHERE id=${id} AND status <> 'cancelled' AND payment_status <> 'refunded'
-            RETURNING id,order_number,status,payment_status,payment_method,payment_reference,payment_recorded_at,payment_note
-          `;
-          if (!updated) return res.status(409).json({ error: 'Payment cannot be changed for a cancelled or refunded order.' });
-          order = updated;
-        }
+      } else {
+        const [result] = await sql`
+          SELECT set_shop_order_payment(
+            ${id}, ${paymentStatus}, ${paymentMethod},
+            ${paymentReference}, ${paymentNote}
+          ) AS order
+        `;
+        order = result.order;
+        if (!order) return res.status(404).json({ error: 'Order not found.' });
       }
 
       return res.status(200).json({ order });
