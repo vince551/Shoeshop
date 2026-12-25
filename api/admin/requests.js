@@ -8,13 +8,33 @@ export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return;
   try {
     if (req.method === 'GET') {
-      const requests = await sql`SELECT id,request_number,request_type,customer_name,phone,shoe_style,shoe_size,service_type,details,status,created_at FROM service_requests ORDER BY created_at DESC LIMIT 300`;
+      const requests = await sql`SELECT id,request_number,request_type,customer_name,phone,shoe_style,shoe_size,service_type,details,status,created_at,quote_amount_kes,quote_note,quote_sent_at,customer_decision,customer_decided_at FROM service_requests ORDER BY created_at DESC LIMIT 300`;
       return res.status(200).json({ requests });
     }
     if (req.method === 'PATCH') {
       const id = Number(req.body?.id);
+      if (!Number.isSafeInteger(id)) return res.status(400).json({ error: 'Invalid request.' });
+
+      if (Object.prototype.hasOwnProperty.call(req.body || {}, 'quote_amount_kes')) {
+        const amount = Number(req.body.quote_amount_kes);
+        const note = String(req.body.quote_note || '').trim().slice(0, 1200);
+        if (!Number.isSafeInteger(amount) || amount < 0) {
+          return res.status(400).json({ error: 'Enter a valid quotation amount in KSh.' });
+        }
+        const [request] = await sql`
+          UPDATE service_requests
+          SET quote_amount_kes=${amount}, quote_note=${note || null},
+              quote_sent_at=NOW(), customer_decision='pending',
+              customer_decided_at=NULL, status='quoted', updated_at=NOW()
+          WHERE id=${id}
+          RETURNING id,request_number,status,quote_amount_kes,quote_note,quote_sent_at,customer_decision
+        `;
+        if (!request) return res.status(404).json({ error: 'Request not found.' });
+        return res.status(200).json({ request, message: 'Quotation saved. Share the request reference and phone number with the customer so they can review it.' });
+      }
+
       const status = String(req.body?.status || '');
-      if (!Number.isSafeInteger(id) || !statuses.includes(status)) return res.status(400).json({ error: 'Invalid request or status.' });
+      if (!statuses.includes(status)) return res.status(400).json({ error: 'Invalid request or status.' });
       const [request] = await sql`UPDATE service_requests SET status=${status},updated_at=NOW() WHERE id=${id} RETURNING id,request_number,status`;
       if (!request) return res.status(404).json({ error: 'Request not found.' });
       return res.status(200).json({ request });
