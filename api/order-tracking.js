@@ -59,7 +59,11 @@ export default async function handler(req, res) {
         COALESCE(
           json_agg(json_build_object('name', i.product_name, 'quantity', i.quantity))
           FILTER (WHERE i.id IS NOT NULL), '[]'::json
-        ) AS items
+        ) AS items,
+        COALESCE((
+          SELECT json_agg(json_build_object('status', h.status, 'changed_at', h.changed_at) ORDER BY h.changed_at ASC, h.id ASC)
+          FROM order_status_history h WHERE h.order_id = o.id
+        ), '[]'::json) AS status_history
       FROM orders o
       LEFT JOIN order_items i ON i.order_id = o.id
       WHERE o.order_number = ${orderNumber}
