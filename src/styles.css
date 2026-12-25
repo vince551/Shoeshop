@@ -231,3 +231,5 @@
 .account-order-history>b{display:block;margin-bottom:8px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#986044}
 .account-order-history p{display:flex;justify-content:space-between;gap:10px;margin:6px 0;font-size:10px;color:#49443c;text-transform:capitalize}
 .account-order-history small{color:#8b8479;text-transform:none;text-align:right}
+
+/* Service request history shares the order timeline styling. */
