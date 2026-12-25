@@ -39,7 +39,8 @@ export default async function handler(req, res) {
 
       const [request] = await sql`
         SELECT request_number,request_type,status,quote_amount_kes,quote_note,quote_sent_at,
-          customer_decision,created_at
+          customer_decision,created_at,
+          COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC) FROM service_request_status_history h WHERE h.service_request_id=service_requests.id),'[]'::json) AS status_history
         FROM service_requests
         WHERE request_number=${requestNumber}
           AND regexp_replace(phone, '[^0-9]', '', 'g')=${phone}
