@@ -808,3 +808,126 @@ main section[id]{scroll-margin-top:88px}
   .tracking-form input,.auth-form input,.admin-stats-wide article,
   .admin-action-grid button,.account-order,.admin-product-row{transition:none}
 }
+
+
+/* Final navigation and bag refinement — existing controls only */
+.header{
+  min-height:82px;
+  isolation:isolate;
+}
+.header>.brand{
+  letter-spacing:2.2px;
+}
+.nav{
+  gap:clamp(10px,1.35vw,20px);
+}
+.nav button{
+  position:relative;
+  padding:11px 0;
+  color:#49463e;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.015em;
+}
+.nav button:hover{
+  color:var(--rust);
+}
+.nav button:focus-visible,
+.header-actions button:focus-visible{
+  outline:2px solid var(--rust);
+  outline-offset:4px;
+}
+.header-actions{
+  gap:12px;
+}
+.bag-btn{
+  min-height:42px;
+  padding:8px 12px 8px 13px;
+  gap:9px;
+  border-color:#b9aa9b;
+  color:var(--ink);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.055em;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.bag-btn svg{
+  width:17px;
+  height:17px;
+  stroke-width:1.8;
+}
+.bag-label{
+  text-transform:uppercase;
+}
+.bag-count{
+  display:inline-grid;
+  place-items:center;
+  min-width:21px;
+  height:21px;
+  padding:0 5px;
+  border-radius:50px;
+  background:#e8e1d6;
+  color:#5c4537;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:0;
+  transition:background .2s ease,color .2s ease;
+}
+.bag-btn:hover{
+  background:var(--ink);
+  color:#fff;
+  border-color:var(--ink);
+  transform:translateY(-1px);
+}
+.bag-btn:hover .bag-count{
+  background:#bd805f;
+  color:#fff;
+}
+.mobile-menu{
+  color:var(--ink);
+}
+@media(max-width:1050px) and (min-width:761px){
+  .header{gap:10px}
+  .nav{gap:8px}
+  .nav button{font-size:9px;letter-spacing:0}
+  .header-actions{gap:6px}
+  .bag-btn{padding:8px 9px;gap:6px}
+}
+@media(max-width:760px){
+  .header{min-height:70px}
+  .nav{
+    padding-top:10px;
+    padding-bottom:16px;
+  }
+  .nav button{
+    min-height:48px;
+    padding:13px 3px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  .nav button:active{
+    color:var(--rust);
+    padding-left:7px;
+  }
+  .header-actions{gap:7px}
+  .bag-btn{
+    min-height:40px;
+    padding:7px 9px;
+    gap:7px;
+    font-size:9px;
+  }
+  .bag-count{min-width:20px;height:20px}
+  .mobile-menu{
+    width:40px;
+    height:40px;
+    border:1px solid #ded8cc;
+  }
+}
+@media(max-width:380px){
+  .header{gap:5px}
+  .bag-btn{min-height:37px;padding:6px 7px;gap:5px}
+  .bag-btn svg{width:15px;height:15px}
+  .bag-label{font-size:8px}
+  .bag-count{min-width:18px;height:18px;font-size:8px}
+}
