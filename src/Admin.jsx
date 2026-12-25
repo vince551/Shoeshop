@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,LogOut,RefreshCw,Package,ShoppingCart,Wrench,Pencil,Archive}from'lucide-react';
+import{ArrowLeft,LogOut,RefreshCw,Package,ShoppingCart,Wrench,Pencil,Archive,BarChart3,Users,TrendingUp,CreditCard}from'lucide-react';
 import'./styles.css';
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 const when=v=>new Date(v).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
@@ -13,7 +13,7 @@ function Admin(){
  const[auth,setAuth]=useState(false),[checking,setChecking]=useState(true),[password,setPassword]=useState(''),[tab,setTab]=useState('dashboard');
  const[orderQuery,setOrderQuery]=useState(''),[orderFilter,setOrderFilter]=useState('all'),[requestQuery,setRequestQuery]=useState(''),[requestFilter,setRequestFilter]=useState('all');
  const[expandedOrder,setExpandedOrder]=useState(null),[expandedRequest,setExpandedRequest]=useState(null);
- const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[products,setProducts]=useState([]),[product,setProduct]=useState(empty),[shopSettings,setShopSettings]=useState(emptySettings),[editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[message,setMessage]=useState(''),[paymentDrafts,setPaymentDrafts]=useState({});
+ const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[products,setProducts]=useState([]),[analytics,setAnalytics]=useState(null),[product,setProduct]=useState(empty),[shopSettings,setShopSettings]=useState(emptySettings),[editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[message,setMessage]=useState(''),[paymentDrafts,setPaymentDrafts]=useState({});
  const paidSales=orders.filter(o=>o.payment_status==='paid').reduce((sum,o)=>sum+Number(o.subtotal_kes||0),0);
  const pendingOrders=orders.filter(o=>['pending','confirmed','processing'].includes(o.status));
  const lowStock=products.filter(p=>p.active&&p.stock_quantity!==null&&p.stock_quantity!==undefined&&Number(p.stock_quantity)<=5);
@@ -22,7 +22,7 @@ function Admin(){
  const visibleOrders=orders.filter(o=>{const q=orderQuery.trim().toLowerCase();const matches=!q||[o.order_number,o.customer_name,o.phone,o.delivery_location].some(v=>String(v||'').toLowerCase().includes(q));return matches&&(orderFilter==='all'||(orderFilter==='unpaid'?o.payment_status!=='paid':orderFilter==='paid'?o.payment_status==='paid':o.status===orderFilter));});
  const visibleRequests=requests.filter(r=>{const q=requestQuery.trim().toLowerCase();const matches=!q||[r.request_number,r.customer_name,r.phone,r.details,r.service_type,r.shoe_style].some(v=>String(v||'').toLowerCase().includes(q));return matches&&(requestFilter==='all'||r.status===requestFilter);});
  const api=async(url,opts={})=>{const r=await fetch(url,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d};
- const refresh=async()=>{setBusy(true);try{const[o,q,p,s]=await Promise.all([api('/api/admin/orders'),api('/api/admin/requests'),api('/api/admin/products'),api('/api/admin/settings')]);setOrders(o.orders||[]);setRequests(q.requests||[]);setProducts(p.products||[]);setShopSettings({...emptySettings,...(s.settings||{})})}catch(e){setMessage(e.message)}finally{setBusy(false)}};
+ const refresh=async()=>{setBusy(true);try{const[o,q,p,s,a]=await Promise.all([api('/api/admin/orders'),api('/api/admin/requests'),api('/api/admin/products'),api('/api/admin/settings'),api('/api/admin/analytics').catch(()=>null)]);setOrders(o.orders||[]);setRequests(q.requests||[]);setProducts(p.products||[]);setAnalytics(a);setShopSettings({...emptySettings,...(s.settings||{})})}catch(e){setMessage(e.message)}finally{setBusy(false)}};
  useEffect(()=>{api('/api/admin/me').then(d=>{setAuth(d.authenticated);if(d.authenticated)refresh()}).catch(()=>{}).finally(()=>setChecking(false))},[]);useEffect(()=>{if(!checking&&!auth)window.location.replace('/login?owner=1')},[checking,auth]);
  const login=async e=>{e.preventDefault();setBusy(true);try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password})});setAuth(true);setPassword('');await refresh()}catch(e){setMessage(e.message)}finally{setBusy(false)}};
  const logout=async()=>{await api('/api/admin/logout',{method:'POST',body:'{}'});setAuth(false);setOrders([]);setRequests([]);setProducts([])};
@@ -40,7 +40,35 @@ function Admin(){
  <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">PRIVATE WORKSPACE</p><h1>Workshop dashboard</h1><p>Manage inventory, customer orders and workshop jobs.</p></div><button className="admin-secondary" onClick={refresh} disabled={busy}><RefreshCw size={15}/> Refresh</button></div>
  {message&&<div className="admin-alert">{message}</div>}
  <section className="admin-stats admin-stats-wide"><article><ShoppingCart/><span>Orders loaded</span><b>{orders.length}</b><small>Latest 200 orders</small></article><article><Wrench/><span>Active workshop jobs</span><b>{activeJobs.length}</b><small>Custom shoes & repairs</small></article><article><Package/><span>Active products</span><b>{products.filter(p=>p.active).length}</b><small>Published catalogue</small></article><article><span className="admin-stat-mark">KSh</span><span>Paid sales</span><b>{money(paidSales)}</b><small>From loaded orders marked paid</small></article></section>
- <nav className="admin-tabs"><button className={tab==='dashboard'?'active':''} onClick={()=>setTab('dashboard')}>Overview</button><button className={tab==='orders'?'active':''} onClick={()=>setTab('orders')}>Orders</button><button className={tab==='requests'?'active':''} onClick={()=>setTab('requests')}>Custom & repairs</button><button className={tab==='products'?'active':''} onClick={()=>setTab('products')}>Products</button><button className={tab==='settings'?'active':''} onClick={()=>setTab('settings')}>Shop details</button></nav>
+ <nav className="admin-tabs"><button className={tab==='dashboard'?'active':''} onClick={()=>setTab('dashboard')}>Overview</button><button className={tab==='analytics'?'active':''} onClick={()=>setTab('analytics')}><BarChart3 size={14}/> Analytics</button><button className={tab==='orders'?'active':''} onClick={()=>setTab('orders')}>Orders</button><button className={tab==='requests'?'active':''} onClick={()=>setTab('requests')}>Custom & repairs</button><button className={tab==='products'?'active':''} onClick={()=>setTab('products')}>Products</button><button className={tab==='settings'?'active':''} onClick={()=>setTab('settings')}>Shop details</button></nav>
+ {tab==='analytics'&&<section className="admin-analytics">
+ <div className="admin-panel admin-analytics-intro"><div><p className="eyebrow">BUSINESS PERFORMANCE</p><h2>Analytics & insights</h2><p>Live totals calculated from all recorded orders and workshop requests.</p></div><span className="admin-live-note"><span className="admin-live-dot"/> Database totals</span></div>
+ {!analytics?<div className="admin-panel"><p className="admin-empty">Analytics could not be loaded. Check your connection and refresh the dashboard.</p></div>:<>
+ <div className="admin-analytics-stats">
+  <article><span><ShoppingCart size={17}/> Total orders</span><b>{analytics.summary.totalOrders.toLocaleString('en-KE')}</b><small>{analytics.summary.openOrders} currently open</small></article>
+  <article><span><CreditCard size={17}/> Confirmed revenue</span><b>{money(analytics.summary.paidRevenue)}</b><small>{analytics.summary.paidOrders} paid orders · excludes unpaid orders</small></article>
+  <article><span><Users size={17}/> Customer contacts</span><b>{analytics.summary.customerContacts.toLocaleString('en-KE')}</b><small>Distinct phone numbers recorded</small></article>
+  <article><span><Wrench size={17}/> Workshop requests</span><b>{analytics.summary.totalRequests.toLocaleString('en-KE')}</b><small>{analytics.summary.activeRequests} active requests</small></article>
+ </div>
+ <div className="admin-analytics-grid">
+  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">LAST 12 MONTHS</p><h2>Paid revenue trend</h2></div><TrendingUp size={19}/></div>
+   {analytics.monthly.length===0?<p className="admin-empty">No orders have been recorded in this period.</p>:<div className="admin-month-chart">{analytics.monthly.map(row=>{const max=Math.max(1,...analytics.monthly.map(x=>x.paidRevenue));const height=Math.max(row.paidRevenue>0?5:2,Math.round(row.paidRevenue/max*100));return <div className="admin-month-column" key={row.month}><strong>{money(row.paidRevenue)}</strong><div className="admin-month-track"><span style={{height:height+'%'}}/></div><small>{new Date(row.month+'-01T00:00:00').toLocaleDateString('en-KE',{month:'short',year:'2-digit'})}</small></div>})}</div>}
+   <p className="admin-chart-note">Only orders marked as paid contribute to revenue. Months without recorded orders are omitted.</p>
+  </div>
+  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">FULFILMENT</p><h2>Order status</h2></div><Package size={19}/></div>
+   {analytics.orderStatuses.length===0?<p className="admin-empty">No orders to break down yet.</p>:<div className="admin-breakdown">{analytics.orderStatuses.map(row=><div className="admin-breakdown-row" key={row.status}><div><span>{String(row.status).replaceAll('_',' ')}</span><b>{row.count}</b></div><div className="admin-breakdown-track"><span style={{width:(row.count/Math.max(1,analytics.summary.totalOrders)*100)+'%'}}/></div></div>)}</div>}
+   <div className="admin-analytics-mini"><span>Paid orders <b>{analytics.summary.paidOrders}</b></span><span>Unpaid / other <b>{analytics.summary.unpaidOrders}</b></span><span>Completed <b>{analytics.summary.completedOrders}</b></span></div>
+  </div>
+  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">PRODUCT PERFORMANCE</p><h2>Best-selling shoes</h2></div><ShoppingCart size={19}/></div>
+   {analytics.topProducts.length===0?<p className="admin-empty">Product sales will appear after orders are placed.</p>:<div className="admin-top-products">{analytics.topProducts.map((row,index)=><div className="admin-top-product" key={row.name}><div><span>{index+1}. {row.name}</span><b>{row.units} units</b></div><small>{money(row.orderValue)} order value</small></div>)}</div>}
+  </div>
+  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">WORKSHOP SERVICES</p><h2>Custom & repair activity</h2></div><Wrench size={19}/></div>
+   <div className="admin-service-metrics"><div><span>Custom shoe enquiries</span><b>{analytics.summary.customShoeRequests}</b></div><div><span>Repair requests</span><b>{analytics.summary.repairRequests}</b></div><div><span>Active workshop jobs</span><b>{analytics.summary.activeRequests}</b></div></div>
+   <p className="admin-chart-note">Request totals include all recorded customer service enquiries.</p>
+  </div>
+ </div>
+ </>}
+ </section>}
  {tab==='dashboard'&&<section className="admin-dashboard-grid">
  <div className="admin-panel admin-overview-panel"><div className="admin-panel-heading"><div><p className="eyebrow">DAILY OPERATIONS</p><h2>Workshop at a glance</h2></div><span className="admin-live-note">Live workspace data</span></div>
  <div className="admin-action-grid"><button onClick={()=>setTab('orders')}><ShoppingCart/><span><b>{pendingOrders.length} orders</b><small>Awaiting fulfilment or completion</small></span><strong>Open</strong></button><button onClick={()=>setTab('requests')}><Wrench/><span><b>{activeJobs.length} active jobs</b><small>Custom shoe and repair requests</small></span><strong>Open</strong></button><button onClick={()=>setTab('products')}><Package/><span><b>{lowStock.length} low-stock items</b><small>Five or fewer units remaining</small></span><strong>Review</strong></button></div>
