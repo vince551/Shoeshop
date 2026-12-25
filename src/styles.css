@@ -223,3 +223,6 @@
 .tracking-history-row b{font-size:10px;color:#38352f;text-transform:capitalize}
 .tracking-history-row small{font-size:9px;color:#8b8479}
 .tracking-history>p:not(.order-progress-title){font-size:10px;color:#81796e}
+
+.admin-whatsapp-update{display:inline-flex;align-items:center;justify-content:center;width:fit-content;margin:10px 0 4px;padding:10px 13px;border:1px solid #b7c8b3;border-radius:7px;background:#eef4eb;color:#355a39;text-decoration:none;font-size:11px;font-weight:700}
+.admin-whatsapp-update:hover{background:#e2ecdf}
