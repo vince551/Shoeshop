@@ -5,16 +5,51 @@ const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
   try {
-    const orderNumber = clean(req.body?.orderNumber, 40).toUpperCase();
     const phone = digits(req.body?.phone);
 
+    if (req.body?.kind === 'service') {
+      const requestNumber = clean(req.body?.requestNumber, 50).toUpperCase();
+      if (!/^SR-[A-Z0-9]+-[A-Z0-9]{4}$/.test(requestNumber) || phone.length < 7) {
+        return res.status(400).json({ error: 'Enter a valid service request reference and the phone number used when submitting it.' });
+      }
+
+      if (['accept', 'decline'].includes(req.body?.decision)) {
+        const decision = req.body.decision === 'accept' ? 'accepted' : 'declined';
+        const [request] = await sql`
+          UPDATE service_requests
+          SET customer_decision=${decision}, customer_decided_at=NOW(),
+              status=${decision}, updated_at=NOW()
+          WHERE request_number=${requestNumber}
+            AND regexp_replace(phone, '[^0-9]', '', 'g')=${phone}
+            AND quote_amount_kes IS NOT NULL
+            AND customer_decision='pending'
+          RETURNING request_number,status,quote_amount_kes,quote_note,quote_sent_at,customer_decision,customer_decided_at
+        `;
+        if (!request) {
+          return res.status(409).json({ error: 'This quotation could not be updated. Check the reference and phone number, or contact the workshop if you have already responded.' });
+        }
+        return res.status(200).json({ request, message: decision === 'accepted' ? 'Quotation accepted. The workshop will contact you about the next steps.' : 'Quotation declined. The workshop has been notified.' });
+      }
+
+      const [request] = await sql`
+        SELECT request_number,request_type,status,quote_amount_kes,quote_note,quote_sent_at,
+          customer_decision,created_at
+        FROM service_requests
+        WHERE request_number=${requestNumber}
+          AND regexp_replace(phone, '[^0-9]', '', 'g')=${phone}
+        LIMIT 1
+      `;
+      if (!request) return res.status(404).json({ error: 'We could not find a service request matching those details.' });
+      return res.status(200).json({ request });
+    }
+
+    const orderNumber = clean(req.body?.orderNumber, 40).toUpperCase();
     if (!/^SH-[A-F0-9]{12}$/.test(orderNumber) || phone.length < 7) {
       return res.status(400).json({ error: 'Enter a valid order reference and the phone number used at checkout.' });
     }
@@ -22,11 +57,8 @@ export default async function handler(req, res) {
     const [order] = await sql`
       SELECT o.order_number, o.status, o.subtotal_kes, o.created_at, o.updated_at,
         COALESCE(
-          json_agg(json_build_object(
-            'name', i.product_name,
-            'quantity', i.quantity
-          )) FILTER (WHERE i.id IS NOT NULL),
-          '[]'::json
+          json_agg(json_build_object('name', i.product_name, 'quantity', i.quantity))
+          FILTER (WHERE i.id IS NOT NULL), '[]'::json
         ) AS items
       FROM orders o
       LEFT JOIN order_items i ON i.order_id = o.id
@@ -35,14 +67,10 @@ export default async function handler(req, res) {
       GROUP BY o.id
       LIMIT 1
     `;
-
-    if (!order) {
-      return res.status(404).json({ error: 'We could not find an order matching those details. Check the reference and phone number.' });
-    }
-
+    if (!order) return res.status(404).json({ error: 'We could not find an order matching those details. Check the reference and phone number.' });
     return res.status(200).json({ order });
   } catch (error) {
-    console.error('Order tracking error:', error);
-    return res.status(500).json({ error: 'Order tracking is temporarily unavailable. Please try again.' });
+    console.error('Order or service tracking error:', error);
+    return res.status(500).json({ error: 'Tracking is temporarily unavailable. Please try again.' });
   }
 }
