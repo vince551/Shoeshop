@@ -167,3 +167,10 @@
 .auth-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:4px;background:transparent;color:#756e62;cursor:pointer}
 .auth-password-toggle:hover{background:#eeeae2;color:#a65c3d}
 .auth-password-toggle:focus-visible{outline:2px solid #a65c3d;outline-offset:2px}
+
+/* Admin order and service-request search tools */
+.admin-list-tools{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(180px,.7fr);gap:12px;padding:14px;margin:0 0 8px;background:#f7f5ef;border:1px solid #ebe7de}
+.admin-list-tools label{display:flex;flex-direction:column;gap:7px;font-size:10px;color:#6e6a60}
+.admin-list-tools input,.admin-list-tools select{width:100%;min-width:0;padding:11px 12px;border:1px solid #ded9ce;background:#fff;color:#292a24;font-size:11px}
+.admin-result-count{font-size:10px;color:#888;white-space:nowrap}
+@media(max-width:620px){.admin-list-tools{grid-template-columns:1fr}.admin-result-count{white-space:normal}}
