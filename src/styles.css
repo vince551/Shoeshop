@@ -1278,3 +1278,174 @@ button:focus-visible,a:focus-visible{
   .btn,.admin-primary,.admin-secondary,.admin-refresh,.admin-logout,
   .product-card,.quick-add,.quantity button,.admin-product-row button{transition:none}
 }
+
+
+/* Card finish — visual polish for the existing customer and owner surfaces */
+.auth-card,
+.admin-login{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(117,99,75,.18);
+  box-shadow:0 22px 65px rgba(24,22,17,.13),0 3px 10px rgba(24,22,17,.05);
+}
+.auth-card:before,
+.admin-login:before{
+  content:'';
+  position:absolute;
+  inset:0 0 auto;
+  height:3px;
+  background:linear-gradient(90deg,#70442f,#b87955,#d0a17b);
+}
+.auth-card .auth-icon{
+  width:52px;height:52px;
+  display:grid;place-items:center;
+  border:1px solid #e4d8c9;
+  border-radius:50%;
+  background:#f3eee5;
+  color:#9c6245;
+}
+.auth-card .auth-form input,
+.auth-card .auth-form select,
+.auth-card .auth-form textarea{
+  min-height:47px;
+  border:1px solid #ded8cd;
+  background:#fffefa;
+  border-radius:3px;
+  padding:12px 13px;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.auth-card .auth-form input:focus,
+.auth-card .auth-form select:focus,
+.auth-card .auth-form textarea:focus{
+  border-color:#a66a4c;
+  box-shadow:0 0 0 3px rgba(166,106,76,.11);
+  background:#fff;
+  outline:0;
+}
+.auth-mode-tabs{
+  padding:4px;
+  gap:4px;
+  background:#eeeae1;
+  border:1px solid #e2ddd3;
+}
+.auth-mode-tabs button{
+  border-radius:2px;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.auth-mode-tabs button.active{
+  background:#fffefa;
+  box-shadow:0 2px 8px rgba(36,31,23,.08);
+}
+.auth-password-field{position:relative}
+.auth-password-toggle{
+  border:1px solid #e4ded4;
+  border-radius:2px;
+  background:#f7f4ed;
+}
+.auth-recovery-link{color:#92583d;text-underline-offset:3px}
+.auth-footnote{line-height:1.7;color:#888174}
+
+.product-card{
+  padding:0 0 13px;
+  border:1px solid transparent;
+  border-radius:3px;
+}
+.product-card:hover{
+  transform:translateY(-3px);
+  border-color:#e8e1d6;
+  box-shadow:0 12px 28px rgba(48,39,27,.07);
+}
+.product-card .product-image{border-radius:2px}
+.product-card .product-meta,
+.product-card .product-title{padding-left:12px;padding-right:12px}
+.product-card .product-title{padding-bottom:5px}
+
+.account-orders,
+.account-service-requests{
+  border-radius:4px;
+  box-shadow:0 8px 24px rgba(49,41,29,.045);
+}
+.account-order{
+  margin-top:12px;
+  border:1px solid #e9e3d9;
+  box-shadow:0 3px 12px rgba(49,41,29,.035);
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.account-order:hover{
+  border-color:#d2b7a4;
+  box-shadow:0 8px 20px rgba(49,41,29,.07);
+  transform:translateY(-1px);
+}
+.account-order-history{
+  border:1px solid #e9e3d9;
+  padding:14px;
+}
+.account-order-foot{gap:10px;flex-wrap:wrap}
+.account-order-foot .btn,
+.account-order-foot button{min-height:38px}
+
+.tracking-form,
+.tracking-result,
+.order-confirmation,
+.service-confirmation{
+  border:1px solid #e5ded2;
+  box-shadow:0 12px 32px rgba(49,41,29,.065);
+}
+.tracking-form{
+  padding:clamp(20px,3vw,30px);
+  background:linear-gradient(145deg,#fffefa,#f6f2e9);
+}
+.tracking-result,
+.order-confirmation,
+.service-confirmation{
+  border-radius:4px;
+}
+.tracking-result-head{
+  padding-bottom:15px;
+  border-bottom:1px solid #ebe5db;
+}
+.tracking-items{
+  padding:14px 0;
+}
+.order-progress,
+.tracking-history{
+  border-radius:3px;
+}
+.order-progress{box-shadow:inset 0 1px 0 #fff}
+.tracking-history{padding:17px}
+
+.admin-login{box-shadow:0 24px 70px rgba(0,0,0,.22)}
+.admin-panel{
+  box-shadow:0 5px 20px rgba(45,38,28,.035);
+  transition:box-shadow .2s ease,border-color .2s ease;
+}
+.admin-dashboard-grid>.admin-panel:hover{
+  border-color:#dcd3c5;
+  box-shadow:0 10px 26px rgba(45,38,28,.065);
+}
+.admin-stats article{
+  border-radius:3px;
+  box-shadow:0 4px 13px rgba(45,38,28,.035);
+}
+.admin-record{
+  transition:background .18s ease;
+}
+.admin-record:hover{background:linear-gradient(90deg,#faf8f3,transparent 90%)}
+.admin-detail-panel{
+  border:1px solid #e9e3d9;
+  background:#f9f7f1;
+}
+.admin-action-grid button{
+  border-radius:3px;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.admin-action-grid button:hover{
+  transform:translateY(-2px);
+  border-color:#d1b29d;
+  box-shadow:0 7px 18px rgba(45,38,28,.06);
+}
+@media(max-width:620px){
+  .auth-card{box-shadow:0 12px 36px rgba(24,22,17,.10)}
+  .product-card:hover,.account-order:hover{transform:none}
+  .admin-dashboard-grid>.admin-panel:hover{box-shadow:none}
+}
