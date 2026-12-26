@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/admin/:path*",
+      "destination": "/api/admin?resource=:path*"
+    },
+    {
       "source": "/api/settings",
       "destination": "/api/products?resource=settings"
     },
