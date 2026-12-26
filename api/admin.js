@@ -11,7 +11,7 @@ import upload from '../lib/admin/upload.js';
 const handlers = { analytics, login, logout, me, orders, products, requests, settings, upload };
 
 export default async function handler(req, res) {
-  const resource = String(req.query?.resource || '').replace(/^\\/+|\\/+$/g, '');
+  const resource = String(req.query?.resource || '');
   const selected = handlers[resource];
   if (!selected) {
     res.setHeader('Cache-Control', 'no-store');
