@@ -1773,3 +1773,136 @@ footer{gap:24px}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Clearer workshop dashboard, angled hero footwear and a more useful shopping bag */
+.hero-visual{
+  min-height:420px;
+  isolation:isolate;
+}
+.hero-visual:before{
+  width:min(78vw,390px);height:min(78vw,390px);
+  border-color:#777468;
+}
+.hero-visual:after{
+  width:min(62vw,310px);height:min(62vw,310px);
+  border-color:#625f54;
+}
+.hero-photo{
+  width:min(108%,520px);
+  height:clamp(280px,36vw,390px);
+  object-fit:contain;
+  transform:rotate(-11deg) scale(1.04);
+  transform-origin:center;
+  filter:drop-shadow(0 25px 20px #0005);
+}
+.hero-caption{z-index:2}
+@media(max-width:620px){
+  .hero-visual{min-height:270px}
+  .hero-photo{height:260px;width:100%;transform:rotate(-10deg) scale(1.02)}
+}
+
+/* Workshop dashboard: stronger text contrast and simple, consistent colours */
+.admin-shell{color:#292a24;background:#f5f3ed}
+.admin-top{color:#292a24}
+.admin-top a,.admin-view-shop{color:#514b42}
+.admin-heading h1,.admin-heading h2,.admin-panel h2,.admin-panel h3{color:#292a24}
+.admin-heading p,.admin-login p{color:#5f5a50}
+.admin-tabs{border-bottom-color:#d4cfc3}
+.admin-tabs button{color:#514b42;font-weight:600}
+.admin-tabs button:hover{color:#292a24;background:#eeeae1}
+.admin-tabs button.active{color:#292a24;background:#eeeae1;border-color:#a65c3d}
+.admin-panel{color:#292a24;background:#fff;border-color:#ded9ce}
+.admin-panel p,.admin-record p{color:#514b42}
+.admin-empty{color:#625d53}
+.admin-stats article,.admin-analytics-stats article{background:#eeeae1;border-color:#dcd6ca}
+.admin-stats span,.admin-analytics-stats article>span{color:#514b42}
+.admin-stats b,.admin-analytics-stats article>b{color:#292a24}
+.admin-action-grid button{background:#fff;border-color:#ded9ce;color:#292a24}
+.admin-action-grid button:hover{background:#f5f3ed;border-color:#c8b9a8}
+.admin-action-grid button b,.admin-watch-row b,.admin-recent-row b{color:#292a24}
+.admin-action-grid button small,.admin-watch-row small,.admin-recent-row small{color:#5f5a50}
+.admin-action-grid button strong,.admin-text-action{color:#8b4c32}
+.admin-live-note,.admin-result-count{color:#5f5a50}
+.admin-watch-row,.admin-recent-row,.admin-record{border-color:#e3ded4}
+.admin-watch-row>strong,.admin-job-status{color:#75432f!important}
+.admin-record-top small,.admin-record small{color:#5f5a50}
+.admin-order-items{color:#514b42}
+.admin-record label,.admin-product-form label,.admin-list-tools label{color:#514b42;font-weight:600}
+.admin-record select,.admin-product-form input,.admin-product-form select,.admin-product-form textarea,.admin-list-tools input,.admin-list-tools select{
+  color:#292a24;background:#fff;border-color:#cfc8bb;
+}
+.admin-detail-panel{background:#f5f3ed;border-color:#dcd6ca}
+.admin-detail-panel span,.admin-detail-panel b,.admin-detail-panel a{color:#514b42}
+.admin-detail-items p{color:#514b42}
+.admin-status-pill{background:#eeeae1;color:#514b42}
+.admin-status-pill.completed,.admin-status-pill.ready{background:#e4eee4;color:#285332}
+.admin-status-pill.cancelled{background:#f5e5e0;color:#873e2d}
+.admin-primary,.admin-logout{background:#292a24;color:#fff}
+.admin-secondary,.admin-refresh{background:#e9e6dd;color:#292a24}
+.admin-login{background:#fff;color:#292a24}
+.admin-login label{color:#514b42}
+.admin-login input{color:#292a24;background:#fff;border-color:#cfc8bb}
+.admin-login small{color:#5f5a50}
+.admin-login input::placeholder,.admin-product-form input::placeholder{color:#777166;opacity:1}
+.admin-contact-link,.admin-detail-toggle{color:#8b4c32}
+.admin-primary:focus-visible,.admin-secondary:focus-visible,.admin-refresh:focus-visible,
+.admin-tabs button:focus-visible,.admin-action-grid button:focus-visible{
+  outline:2px solid #a65c3d;outline-offset:3px;
+}
+
+/* Shopping bag: clear item cards, visible quantity controls and stronger totals */
+.drawer{
+  background:#fbfaf6;
+  color:#292a24;
+  box-shadow:-12px 0 34px #0002;
+}
+.drawer-head{border-color:#ded9ce}
+.drawer-head h2{color:#292a24}
+.drawer-head h2 span{color:#625d53}
+.cart-items{padding:4px 2px 12px}
+.cart-item{
+  align-items:center;
+  gap:15px;
+  margin:0;
+  padding:18px 0;
+  border-bottom:1px solid #e3ded4;
+}
+.cart-item .cart-product-photo{
+  width:112px;height:104px;
+  padding:8px;
+  border-radius:3px;
+  background:#eeeae1;
+}
+.cart-info{flex:1;min-width:0;gap:8px;color:#292a24}
+.cart-info>b{font-size:13px;line-height:1.4;color:#292a24}
+.cart-info>span{font-size:12px;font-weight:700;color:#8b4c32}
+.quantity{gap:8px;margin-top:3px}
+.quantity button{
+  width:32px;height:32px;
+  border:1px solid #cfc8bb;
+  background:#fff;color:#292a24;
+  border-radius:2px;
+}
+.quantity button:hover{background:#eeeae1}
+.quantity .remove{margin-left:auto;border:0;background:transparent;color:#8b4c32}
+.cart-bottom{
+  padding:20px 0 max(8px,env(safe-area-inset-bottom));
+  border-top:1px solid #d8d1c5;
+  background:#fbfaf6;
+}
+.cart-bottom>div{align-items:center;font-size:14px;color:#514b42}
+.cart-bottom>div b{font-size:20px;color:#292a24;font-variant-numeric:tabular-nums}
+.cart-bottom small{font-size:11px;line-height:1.55;color:#625d53;margin:10px 0 18px}
+.cart-bottom .btn{min-height:48px}
+.empty-cart{color:#292a24}
+.empty-cart svg{color:#a65c3d}
+.empty-cart h3{color:#292a24}
+.empty-cart p{color:#625d53}
+@media(max-width:620px){
+  .drawer{padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  .cart-item{gap:12px;padding:15px 0}
+  .cart-item .cart-product-photo{width:96px;height:92px}
+  .cart-info>b{font-size:12px}
+  .cart-bottom{padding-top:16px}
+}
