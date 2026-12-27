@@ -56,7 +56,7 @@ CREATE OR REPLACE FUNCTION public.place_shop_order(
   p_customer_user_id uuid,p_idempotency_key uuid
 ) RETURNS jsonb LANGUAGE plpgsql AS $function$
 DECLARE
-  v_item record; v_product record; v_variant record; v_existing record;
+  v_item record; v_product record; v_variant_id bigint; v_variant_stock integer; v_existing record;
   v_order_id bigint; v_order_number text; v_subtotal bigint:=0; v_count integer:=0;
 BEGIN
   IF p_idempotency_key IS NOT NULL THEN
@@ -90,18 +90,19 @@ BEGIN
       IF NULLIF(trim(v_item.size),'') IS NULL OR NULLIF(trim(v_item.color),'') IS NULL THEN
         RAISE EXCEPTION 'Choose a size and colour for %.',v_product.name USING ERRCODE='22023';
       END IF;
-      SELECT id,stock_quantity INTO v_variant FROM public.product_variants
+      SELECT id,stock_quantity INTO v_variant_id,v_variant_stock FROM public.product_variants
         WHERE product_id=v_product.id AND size=v_item.size AND color=v_item.color FOR UPDATE;
       IF NOT FOUND THEN RAISE EXCEPTION 'That size and colour combination is not available for %.',v_product.name USING ERRCODE='P0001'; END IF;
-      IF v_variant.stock_quantity<v_item.quantity THEN
-        RAISE EXCEPTION 'Only % unit(s) of % (% / %) are currently available.',v_variant.stock_quantity,v_product.name,v_item.size,v_item.color USING ERRCODE='P0001';
+      IF v_variant_stock<v_item.quantity THEN
+        RAISE EXCEPTION 'Only % unit(s) of % (% / %) are currently available.',v_variant_stock,v_product.name,v_item.size,v_item.color USING ERRCODE='P0001';
       END IF;
-      UPDATE public.product_variants SET stock_quantity=stock_quantity-v_item.quantity,updated_at=now() WHERE id=v_variant.id;
+      UPDATE public.product_variants SET stock_quantity=stock_quantity-v_item.quantity,updated_at=now() WHERE id=v_variant_id;
     ELSE
       IF NULLIF(trim(v_item.size),'') IS NOT NULL OR NULLIF(trim(v_item.color),'') IS NOT NULL THEN
         RAISE EXCEPTION 'Refresh the catalogue before ordering this product.' USING ERRCODE='22023';
       END IF;
-      v_variant.id:=NULL;
+      v_variant_id:=NULL;
+      v_variant_stock:=NULL;
       IF v_product.stock_quantity IS NOT NULL AND v_product.stock_quantity<v_item.quantity THEN
         IF v_product.stock_quantity=0 THEN RAISE EXCEPTION '% is currently out of stock.',v_product.name USING ERRCODE='P0001';
         ELSE RAISE EXCEPTION 'Only % unit(s) of % are currently available.',v_product.stock_quantity,v_product.name USING ERRCODE='P0001'; END IF;
@@ -127,14 +128,14 @@ BEGIN
     GROUP BY slug,size,color ORDER BY slug,size,color
   LOOP
     SELECT id,name,price_kes,stock_quantity INTO v_product FROM public.products WHERE slug=v_item.slug AND active=true;
-    SELECT id INTO v_variant FROM public.product_variants
+    SELECT id INTO v_variant_id FROM public.product_variants
       WHERE product_id=v_product.id AND size=v_item.size AND color=v_item.color;
     INSERT INTO public.order_items(order_id,product_id,product_name,unit_price_kes,quantity,line_total_kes,
       reserved_stock_quantity,variant_id,variant_size,variant_color)
     VALUES(v_order_id,v_product.id,v_product.name,v_product.price_kes,v_item.quantity,
       v_product.price_kes*v_item.quantity,
-      CASE WHEN v_variant.id IS NOT NULL OR v_product.stock_quantity IS NOT NULL THEN v_item.quantity ELSE 0 END,
-      v_variant.id,v_item.size,v_item.color);
+      CASE WHEN v_variant_id IS NOT NULL OR v_product.stock_quantity IS NOT NULL THEN v_item.quantity ELSE 0 END,
+      v_variant_id,v_item.size,v_item.color);
   END LOOP;
   RETURN jsonb_build_object('id',v_order_id,'orderNumber',v_order_number,'subtotalKes',v_subtotal,
     'status','pending','paymentStatus','not_started');
