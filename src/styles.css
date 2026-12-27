@@ -3629,3 +3629,18 @@ img,svg,video{max-width:100%}
 .admin-restock-order-print{margin:0 0 8px;font-size:10px;padding:8px 10px}
 @media(max-width:640px){.admin-restock-order-print{width:100%}}
 @media print{.admin-restock-order-print{display:none}}
+
+
+/* Supplier contact directory */
+.admin-supplier-directory{margin:14px 0;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fffdf9}
+.admin-supplier-contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.admin-supplier-contact-form label{display:grid;gap:5px;color:#62594e;font-size:10px;font-weight:600}
+.admin-supplier-contact-form input,.admin-supplier-contact-form textarea{width:100%;min-width:0;padding:10px;border:1px solid #e4ddd2;border-radius:6px;background:#fff;color:#39352e;font:inherit;font-size:12px}
+.admin-supplier-contact-wide{grid-column:1/-1}
+.admin-supplier-contact-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.admin-supplier-contact-list article{min-width:0;padding:10px;border:1px solid #eee7dc;border-radius:7px;background:#fff}
+.admin-supplier-contact-list article>div{display:grid;gap:4px}
+.admin-supplier-contact-list b{color:#39352e;font-size:11px;overflow-wrap:anywhere}
+.admin-supplier-contact-list small{color:#81796d;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:640px){.admin-supplier-directory{padding:11px}.admin-supplier-contact-form,.admin-supplier-contact-list{grid-template-columns:1fr}.admin-supplier-contact-wide{grid-column:auto}}
+@media print{.admin-supplier-directory{display:none}}
