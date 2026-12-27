@@ -26,6 +26,23 @@ const paymentStatusHelp=value=>({
  failed:'The payment was not completed. Contact the shop before trying another payment method.',
  refunded:'A refund has been recorded for this order.'
 }[String(value||'').toLowerCase()]||'Payment updates are handled separately from order preparation.');
+const requestStatusHelp=value=>({
+ new:'Your request has been received. The workshop will review the details and contact you.',
+ pending:'Your request is awaiting workshop review. We will update you when it has been assessed.',
+ contacted:'The workshop has contacted you about this request. Check your messages for the latest details.',
+ in_progress:'Work on your request is underway. The workshop will share another update when its status changes.',
+ completed:'The workshop has marked this request as completed. Contact the shop if you need any follow-up.',
+ accepted:'You accepted the quotation. The workshop can now proceed with the agreed work.',
+ declined:'You declined the quotation. Contact the shop if you would like to discuss another option.'
+}[String(value||'').toLowerCase()]||'The workshop will update this request as it progresses.');
+const decisionLabel=value=>({
+ pending:'Awaiting your decision',accepted:'Quotation accepted',declined:'Quotation declined'
+}[String(value||'pending').toLowerCase()]||String(value||'Awaiting your decision').replaceAll('_',' '));
+const decisionHelp=value=>({
+ pending:'Review the quotation and respond using the customer quotation page.',
+ accepted:'You accepted this quotation. The workshop can proceed with the agreed work.',
+ declined:'You declined this quotation. Contact the shop if you would like to discuss alternatives.'
+}[String(value||'pending').toLowerCase()]||'Contact the shop if you need help with this quotation.');
 const statusLabel=value=>({
  pending:'Order received',confirmed:'Order confirmed',processing:'Being prepared',
  ready:'Ready for delivery',completed:'Completed',cancelled:'Cancelled',
@@ -157,13 +174,18 @@ function AuthPage(){
      <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
     </article>)}
    </div>
-   <div className="account-orders account-service-requests"><div className="account-orders-head"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div>
-    {ordersLoading?<p>Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order" key={request.request_number}>
-     <div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+request.status}>{String(request.status).replaceAll('_',' ')}</span></div>
-     <p>{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>
-     {request.quote_amount_kes!=null&&<p><b>Quotation: KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b> · {request.customer_decision||'pending'}</p>}
-     {request.quote_note&&<p>{request.quote_note}</p>}
-     {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+   <div className="account-orders account-service-requests"><div className="account-orders-head"><div className="account-orders-title"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div></div>
+    {ordersLoading?<p role="status" aria-live="polite">Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order account-request-card" key={request.request_number}>
+     <div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+String(request.status||'new').toLowerCase()}>{statusLabel(request.status||'new')}</span></div>
+     <p className="account-request-kind">{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>
+     <p className="account-request-status-help" role="status">{requestStatusHelp(request.status)}</p>
+     {request.quote_amount_kes!=null&&<section className="account-request-quote" aria-label="Quotation details">
+      <div className="account-request-quote-head"><span>Workshop quotation</span><b>KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b></div>
+      <span className={'account-request-decision '+String(request.customer_decision||'pending').toLowerCase()}>{decisionLabel(request.customer_decision)}</span>
+      <p>{decisionHelp(request.customer_decision)}</p>
+      {request.quote_note&&<div className="account-request-quote-note"><b>Workshop notes</b><span>{request.quote_note}</span></div>}
+     </section>}
+     {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
      <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
     </article>)}
    </div>
