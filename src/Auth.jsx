@@ -4,6 +4,20 @@ import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff}from'lucide-
 import{authClient}from'./authClient.js';
 import'./styles.css';
 
+const ORDER_STAGES=[
+ {status:'pending',label:'Order received'},
+ {status:'confirmed',label:'Order confirmed'},
+ {status:'processing',label:'Being prepared'},
+ {status:'ready',label:'Ready for delivery'},
+ {status:'completed',label:'Completed'}
+];
+const statusLabel=value=>({
+ pending:'Order received',confirmed:'Order confirmed',processing:'Being prepared',
+ ready:'Ready for delivery',completed:'Completed',cancelled:'Cancelled',
+ not_started:'Not yet paid',pending_payment:'Payment pending',paid:'Paid',
+ failed:'Payment failed',refunded:'Refunded'
+}[String(value||'').toLowerCase()]||String(value||'').replaceAll('_',' '));
+
 function AuthPage(){
  const path=window.location.pathname;
  const[mode,setMode]=useState(path==='/register'?'register':path==='/account'?'account':path==='/forgot-password'?'forgot':path==='/reset-password'?'reset':'login');
@@ -116,9 +130,11 @@ function AuthPage(){
    </div>
    <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
     {ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
-     <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{String(order.status).replaceAll('_',' ')}</span></div>
+     <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
      <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
-     {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+     {order.status==='cancelled'?<div className="account-order-cancelled"><b>This order was cancelled.</b><span>Contact the workshop if you need help with payment or refund information.</span></div>:<div className="account-order-progress" aria-label="Order progress">{ORDER_STAGES.map((stage,index)=>{const current=ORDER_STAGES.findIndex(item=>item.status===order.status);const done=current>=0&&index<current;const active=index===current;return <div className={'account-order-progress-step'+(done?' done':'')+(active?' active':'')} key={stage.status}><span>{done?'✓':index+1}</span><small>{stage.label}</small></div>})}</div>}
+     <div className="account-order-payment"><span>Payment: <b>{statusLabel(order.payment_status)}</b></span></div>
+     {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
      <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
     </article>)}
    </div>
