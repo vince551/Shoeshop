@@ -2179,3 +2179,21 @@ footer{gap:24px}
  .account-order-progress-step>span{width:22px;height:22px;font-size:9px}
  .account-order-progress-step small{font-size:8px;overflow-wrap:anywhere}
 }
+
+/* Clear payment state in order tracking */
+.tracking-payment{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.payment-state{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:#eeeae1;color:#514c42;font-size:9px;font-weight:700;text-transform:capitalize}
+.payment-state.paid{background:#e4eee4;color:#315a37}
+.payment-state.refunded{background:#f5e5e0;color:#8d422f}
+.payment-state.failed{background:#f5e5e0;color:#8d422f}
+.payment-state.pending_payment{background:#f7efdc;color:#84652b}
+.tracking-result-head .tracking-status{border-radius:999px}
+.tracking-history-row b{text-transform:none}
+.tracking-history-row small{line-height:1.5}
+@media(max-width:480px){
+ .tracking-result{padding:17px 14px}
+ .tracking-result-head{align-items:flex-start;flex-wrap:wrap}
+ .tracking-result-foot{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+ .tracking-result-foot>span{min-width:0;overflow-wrap:anywhere}
+ .tracking-payment{align-items:flex-start}
+}
