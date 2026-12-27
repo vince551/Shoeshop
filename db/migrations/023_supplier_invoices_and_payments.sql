@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.supplier_invoices (
  invoice_date date NOT NULL,
  due_date date,
  amount_kes integer NOT NULL CHECK (amount_kes > 0),
+ amount_paid_kes integer NOT NULL DEFAULT 0 CHECK (amount_paid_kes >= 0 AND amount_paid_kes <= amount_kes),
  notes text NOT NULL DEFAULT '' CHECK (length(notes) <= 1000),
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now(),
