@@ -3644,3 +3644,21 @@ img,svg,video{max-width:100%}
 .admin-supplier-contact-list small{color:#81796d;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:640px){.admin-supplier-directory{padding:11px}.admin-supplier-contact-form,.admin-supplier-contact-list{grid-template-columns:1fr}.admin-supplier-contact-wide{grid-column:auto}}
 @media print{.admin-supplier-directory{display:none}}
+
+
+/* Supplier quotation tracking */
+.admin-quotation-panel{margin:22px 0;padding:20px;border:1px solid #ded6c9;border-radius:14px;background:#fbf9f5}
+.admin-quotation-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:16px 0}
+.admin-quotation-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#514a40}
+.admin-quotation-form input,.admin-quotation-form select,.admin-quotation-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #d8d0c4;border-radius:7px;background:#fffdfa;color:#302d28;font:inherit}
+.admin-quotation-wide{grid-column:1/-1}
+.admin-quotation-form .admin-restock-submit{grid-column:1/-1}
+.admin-quotation-comparisons,.admin-quotation-list{display:grid;gap:9px;margin-top:14px}
+.admin-quotation-comparisons article,.admin-quotation-list article{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 14px;border:1px solid #e2dbd0;border-radius:9px;background:#fffdfa}
+.admin-quotation-comparisons article>div,.admin-quotation-list article>div{display:grid;gap:4px;min-width:0}
+.admin-quotation-comparisons article strong,.admin-quotation-list article strong{color:#815039}
+.admin-quotation-comparisons small,.admin-quotation-list small{font-size:12px;color:#777065}
+.admin-quotation-list{padding-top:12px;border-top:1px solid #ded6c9}
+@media(max-width:760px){.admin-quotation-form{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-quotation-comparisons article,.admin-quotation-list article{align-items:flex-start;flex-direction:column;gap:7px}}
+@media(max-width:460px){.admin-quotation-form{grid-template-columns:1fr}.admin-quotation-wide,.admin-quotation-form .admin-restock-submit{grid-column:auto}.admin-quotation-panel{padding:14px}}
+@media print{.admin-quotation-form{display:none}.admin-quotation-panel{break-inside:avoid}.admin-quotation-comparisons article,.admin-quotation-list article{break-inside:avoid}}
