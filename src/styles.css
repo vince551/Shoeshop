@@ -3567,3 +3567,18 @@ img,svg,video{max-width:100%}
 @media(max-width:620px){.admin-weekly-forecast-summary{grid-template-columns:1fr}.admin-weekly-forecast-summary>article{grid-template-columns:1fr auto;align-items:center}.admin-weekly-forecast-summary>article>small{grid-column:1/-1}}
 @media(max-width:480px){.admin-weekly-forecast-row{align-items:flex-start;flex-direction:column;gap:6px}.admin-weekly-forecast-row>div:last-child{text-align:left}}
 @media print{.admin-weekly-forecast-summary>article,.admin-weekly-forecast-row{background:#fff;border-color:#bbb}.admin-weekly-forecast-summary>article>b,.admin-weekly-forecast-row>div>b,.admin-weekly-forecast-row>div>strong{color:#111}.admin-weekly-forecast-summary>article>span,.admin-weekly-forecast-summary>article>small,.admin-weekly-forecast-row>div>small{color:#333}}
+
+/* Supplier price comparison */
+.admin-restock-price-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-restock-price-card{min-width:0;padding:13px;border:1px solid #e9e1d5;border-radius:8px;background:#fffdf9}
+.admin-restock-price-title{display:grid;gap:4px;margin-bottom:9px}
+.admin-restock-price-title>b{color:#39352e;font-size:11px;overflow-wrap:anywhere}
+.admin-restock-price-title>small,.admin-restock-price-row small{color:#81796d;font-size:9px}
+.admin-restock-price-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eee7dc}
+.admin-restock-price-row>span{display:grid;gap:3px;color:#514a40;font-size:10px;min-width:0}
+.admin-restock-price-row em{width:max-content;padding:2px 5px;border-radius:3px;background:#f3e8dc;color:#98573b;font-size:8px;font-style:normal}
+.admin-restock-price-row>strong{flex-shrink:0;color:#39352e;font-size:11px}
+.admin-restock-price-row>strong>small{font-size:9px;font-weight:400}
+.admin-restock-price-saving{margin:8px 0 0;color:#98573b;font-size:9px;line-height:1.5}
+@media(max-width:640px){.admin-restock-price-list{grid-template-columns:1fr}}
+@media print{.admin-restock-price-card{background:#fff;border-color:#bbb}.admin-restock-price-title>b,.admin-restock-price-row>span,.admin-restock-price-row>strong{color:#111}.admin-restock-price-title>small,.admin-restock-price-row small{color:#333}}
