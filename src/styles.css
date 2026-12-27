@@ -3401,3 +3401,31 @@ img,svg,video{max-width:100%}
  .admin-supplier-restocks .admin-restock-main>small,
  .admin-supplier-restocks .admin-restock-progress>span{color:#333!important}
 }
+
+
+/* Supplier-wise purchasing totals */
+.admin-restock-suppliers{margin:18px 0 8px;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fbf9f4}
+.admin-restock-suppliers-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.admin-restock-suppliers-heading>b{color:#39352e;font-size:12px}
+.admin-restock-suppliers-heading>span{color:#928879;font-size:9px}
+.admin-restock-supplier-list{display:grid}
+.admin-restock-supplier-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.7fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #e9e1d5}
+.admin-restock-supplier-name,.admin-restock-supplier-values{display:grid;gap:5px;min-width:0}
+.admin-restock-supplier-name>b{color:#39352e;font-size:11px;overflow-wrap:anywhere}
+.admin-restock-supplier-name>small,.admin-restock-supplier-values>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-restock-supplier-values>strong{color:#98573b;font-size:12px}
+@media(max-width:520px){
+ .admin-restock-suppliers{padding:11px}
+ .admin-restock-suppliers-heading{align-items:flex-start;flex-direction:column;gap:3px}
+ .admin-restock-supplier-row{grid-template-columns:1fr;gap:6px}
+}
+@media print{
+ .admin-supplier-restocks .admin-restock-suppliers{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}
+ .admin-supplier-restocks .admin-restock-suppliers-heading>b,
+ .admin-supplier-restocks .admin-restock-supplier-name>b{color:#111}
+ .admin-supplier-restocks .admin-restock-suppliers-heading>span,
+ .admin-supplier-restocks .admin-restock-supplier-name>small,
+ .admin-supplier-restocks .admin-restock-supplier-values>small{color:#333}
+ .admin-supplier-restocks .admin-restock-supplier-row{grid-template-columns:1fr .7fr;padding:6px 0;border-color:#ddd}
+ .admin-supplier-restocks .admin-restock-supplier-values>strong{color:#111}
+}
