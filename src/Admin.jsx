@@ -145,6 +145,20 @@ function Admin(){
   const prices=Object.values(group.suppliers).sort((a,b)=>a.cost-b.cost||a.name.localeCompare(b.name));
   return {...group,prices,cheapest:prices[0],highest:prices[prices.length-1],supplierCount:prices.length,saving:prices.length>1?prices[prices.length-1].cost-prices[0].cost:0};
  }).filter(group=>group.supplierCount>=2).sort((a,b)=>b.saving-a.saving||a.product.localeCompare(b.product));
+
+ const supplierLeadTimes=Object.values(restocks.reduce((groups,row)=>{
+  if(!row.ordered_at||!row.fully_received_at)return groups;
+  const orderedDate=new Date(row.ordered_at),receivedDate=new Date(row.fully_received_at);
+  if(Number.isNaN(orderedDate.getTime())||Number.isNaN(receivedDate.getTime()))return groups;
+  const localDay=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);return parts.find(part=>part.type==='year').value+'-'+parts.find(part=>part.type==='month').value+'-'+parts.find(part=>part.type==='day').value;};
+  const days=Math.round((Date.parse(localDay(receivedDate)+'T00:00:00Z')-Date.parse(localDay(orderedDate)+'T00:00:00Z'))/86400000);
+  if(!Number.isFinite(days)||days<0)return groups;
+  const supplier=String(row.supplier_name||'Supplier not specified').trim()||'Supplier not specified';
+  const key=supplier.toLowerCase();
+  const group=groups[key]||(groups[key]={name:supplier,days:[]});
+  group.days.push(days);
+  return groups;
+ },{})).map(group=>{const sorted=[...group.days].sort((x,y)=>x-y);const middle=Math.floor(sorted.length/2);const median=sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2;return {...group,measured:sorted.length,average:Math.round(sorted.reduce((sum,value)=>sum+value,0)/sorted.length*10)/10,median:Math.round(median*10)/10};}).sort((x,y)=>x.average-y.average||y.measured-x.measured||x.name.localeCompare(y.name));
  const supplierScorecards=Object.values(restocks.reduce((groups,row)=>{
   const name=String(row.supplier_name||'Supplier not specified').trim()||'Supplier not specified';
   const key=name.toLowerCase();
@@ -164,19 +178,6 @@ function Admin(){
   },{comparisons:0,premiumTotal:0,lowest:0});
   return {...supplier,reliability,leadTime,priceStats,averagePremium:priceStats.comparisons?priceStats.premiumTotal/priceStats.comparisons:null};
  }).sort((a,b)=>a.name.localeCompare(b.name));
- const supplierLeadTimes=Object.values(restocks.reduce((groups,row)=>{
-  if(!row.ordered_at||!row.fully_received_at)return groups;
-  const orderedDate=new Date(row.ordered_at),receivedDate=new Date(row.fully_received_at);
-  if(Number.isNaN(orderedDate.getTime())||Number.isNaN(receivedDate.getTime()))return groups;
-  const localDay=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Nairobi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value);return parts.find(part=>part.type==='year').value+'-'+parts.find(part=>part.type==='month').value+'-'+parts.find(part=>part.type==='day').value;};
-  const days=Math.round((Date.parse(localDay(receivedDate)+'T00:00:00Z')-Date.parse(localDay(orderedDate)+'T00:00:00Z'))/86400000);
-  if(!Number.isFinite(days)||days<0)return groups;
-  const supplier=String(row.supplier_name||'Supplier not specified').trim()||'Supplier not specified';
-  const key=supplier.toLowerCase();
-  const group=groups[key]||(groups[key]={name:supplier,days:[]});
-  group.days.push(days);
-  return groups;
- },{})).map(group=>{const sorted=[...group.days].sort((x,y)=>x-y);const middle=Math.floor(sorted.length/2);const median=sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2;return {...group,measured:sorted.length,average:Math.round(sorted.reduce((sum,value)=>sum+value,0)/sorted.length*10)/10,median:Math.round(median*10)/10};}).sort((x,y)=>x.average-y.average||y.measured-x.measured||x.name.localeCompare(y.name));
  const establishedSupplierLeadTimes=supplierLeadTimes.filter(supplier=>supplier.measured>=3);
  const fastestSupplier=establishedSupplierLeadTimes[0]||null;
  const establishedSupplierReliability=supplierReliability.filter(supplier=>supplier.measured>=3).sort((a,b)=>b.onTimeRate-a.onTimeRate||b.measured-a.measured||a.name.localeCompare(b.name));
