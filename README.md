@@ -36,7 +36,7 @@ Before a production migration:
 4. Review each unapplied migration and run it in order using a direct (non-pooled) database connection.
 5. Verify product variants, order and service-request history, supplier restocks, invoice/payment ledgers, and inventory movements before opening the storefront.
 
-Migrations 025–026 introduce the supplier receipt inventory ledger and allow a full receipt reversal back to zero. Migration 027 adds persistent per-IP request limits for public checkout, workshop submissions and tracking lookups; apply it before enabling the corresponding rate-limited endpoints in production. The recent supplier-receipt QA was performed on an isolated QA branch; it does not mean these migrations have been applied to production. Never run migrations against production without an explicit release approval.
+Migrations 025–026 introduce the supplier receipt inventory ledger and allow a full receipt reversal back to zero. Migration 027 adds persistent per-IP request limits for public checkout, workshop submissions and tracking lookups; apply it before enabling the corresponding rate-limited endpoints in production. Migrations 025–027 have been applied and tested on the isolated `shoeshop-product-variants-qa` branch; this does not mean they have been applied to production. Never run migrations against production without an explicit release approval.
 
 ## API and hosting constraints
 
