@@ -3710,3 +3710,5 @@ img,svg,video{max-width:100%}
 @media(max-width:620px){.admin-supplier-ageing-summary{grid-template-columns:1fr}.admin-supplier-statements{padding:.75rem}.admin-supplier-ageing-bands{display:grid;grid-template-columns:1fr 1fr}}
 
 .admin-supplier-invoice-limit{margin:.75rem 0;padding:.7rem .85rem;border-left:3px solid #a46a3d;background:rgba(164,106,61,.09);color:var(--ink,#29241f);font-size:.84rem;line-height:1.5}
+
+.admin-supplier-data-warning{margin:.75rem 0;padding:.8rem .95rem;border-left:3px solid #a64e35;background:rgba(166,78,53,.1);color:var(--ink,#29241f);font-size:.86rem;line-height:1.55;overflow-wrap:anywhere}
