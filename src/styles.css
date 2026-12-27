@@ -3708,3 +3708,5 @@ img,svg,video{max-width:100%}
 .admin-supplier-ageing-bands>span{display:flex;gap:.35rem;align-items:center;padding:.4rem .6rem;border-radius:8px;background:rgba(85,68,50,.055);font-size:.78rem;color:var(--muted,#756b60)}
 .admin-supplier-ageing-bands b{color:var(--ink,#29241f)}
 @media(max-width:620px){.admin-supplier-ageing-summary{grid-template-columns:1fr}.admin-supplier-statements{padding:.75rem}.admin-supplier-ageing-bands{display:grid;grid-template-columns:1fr 1fr}}
+
+.admin-supplier-invoice-limit{margin:.75rem 0;padding:.7rem .85rem;border-left:3px solid #a46a3d;background:rgba(164,106,61,.09);color:var(--ink,#29241f);font-size:.84rem;line-height:1.5}
