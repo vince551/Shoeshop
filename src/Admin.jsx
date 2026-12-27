@@ -175,8 +175,8 @@ function Admin(){
    const onHandCoverDays=dailySales>0?entry.quantity/dailySales:null;
    const openMatchingRestocks=restocks.filter(row=>String(row.product_id||'')===String(p.id)&&(entry.variant?String(row.variant_id||'')===String(entry.variant.id):row.variant_id==null)&&Math.max(0,Number(row.quantity_ordered||0)-Number(row.quantity_received||0))>0);
    const today=new Date();today.setHours(0,0,0,0);
-   const datedDeliveries=openMatchingRestocks.filter(row=>row.expected_delivery_at).map(row=>({row,date:new Date(String(row.expected_delivery_at).slice(0,10)+'T00:00:00')})).filter(item=>!Number.isNaN(item.date.getTime())&&item.date>=today).sort((x,y)=>x.date-y.date);
-   const nextDeliveryDays=datedDeliveries.length?Math.ceil((datedDeliveries[0].date-today)/86400000):null;
+   const datedDeliveries=openMatchingRestocks.filter(row=>row.expected_delivery_at).map(row=>({row,date:new Date(String(row.expected_delivery_at).slice(0,10)+'T00:00:00')})).filter(item=>!Number.isNaN(item.date.getTime())).sort((x,y)=>x.date-y.date);
+   const nextDeliveryDays=datedDeliveries.length?Math.max(0,Math.ceil((datedDeliveries[0].date-today)/86400000)):null;
    const riskHorizonDays=nextDeliveryDays!==null?nextDeliveryDays:leadTimeDays;
    const stockOutRisk=riskHorizonDays!==null&&onHandCoverDays!==null&&onHandCoverDays<=riskHorizonDays;
    const stockRiskLevel=stockOutRisk?(onHandCoverDays<=Math.min(2,riskHorizonDays)?'High':'At risk'):riskHorizonDays===null?'Unassessed':'Covered';
