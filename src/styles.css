@@ -2152,3 +2152,8 @@ footer{gap:24px}
 .admin-variant-row input{width:100%;min-width:0;min-height:40px;padding:8px;border:1px solid var(--line,#ded8ce);border-radius:7px;background:#fff;color:inherit;font:inherit}
 .admin-variant-row input[type=color]{padding:4px;height:40px}
 @media(max-width:620px){.admin-variant-row{grid-template-columns:1fr 1fr}.admin-variant-row button{grid-column:1/-1}.admin-variant-editor{padding:13px}.variant-selectors{gap:9px}}
+
+.variant-colors{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.variant-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9b0a4;cursor:pointer}
+.variant-swatch.selected{box-shadow:0 0 0 2px #292622}
+.variant-swatch:focus-visible{outline:2px solid #292622;outline-offset:3px}
