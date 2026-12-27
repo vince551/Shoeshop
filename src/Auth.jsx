@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff}from'lucide-react';
+import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,RefreshCw}from'lucide-react';
 import{authClient}from'./authClient.js';
 import'./styles.css';
 
@@ -147,7 +147,7 @@ function AuthPage(){
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
-   <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
+   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div><button type="button" className="admin-secondary account-refresh" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading} aria-label="Refresh order history">{ordersLoading?<><RefreshCw size={14} className="account-refresh-spinning"/> Refreshing…</>:<><RefreshCw size={14}/> Refresh</>}</button></div>
     {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
      <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
      <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
