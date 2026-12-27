@@ -27,7 +27,7 @@ https://shoeshop-rosy.vercel.app
 
 ## Database migrations
 
-The repository contains ordered migrations `001_shop_settings.sql` through `026_supplier_receipt_zero_reversal.sql`. A fresh production database must be reviewed against the complete migration history, then brought forward in numerical order. Do not apply only migration 013: later storefront, customer-account, service-quotation, supplier, invoice, and inventory-ledger features depend on earlier migrations.
+The repository contains ordered migrations `001_shop_settings.sql` through `027_public_endpoint_rate_limits.sql`. A fresh production database must be reviewed against the complete migration history, then brought forward in numerical order. Do not apply only migration 013: later storefront, customer-account, service-quotation, supplier, invoice, and inventory-ledger features depend on earlier migrations.
 
 Before a production migration:
 1. Confirm the target is the Shoeshop production Neon project and branch.
@@ -36,7 +36,7 @@ Before a production migration:
 4. Review each unapplied migration and run it in order using a direct (non-pooled) database connection.
 5. Verify product variants, order and service-request history, supplier restocks, invoice/payment ledgers, and inventory movements before opening the storefront.
 
-Migrations 025–026 introduce the supplier receipt inventory ledger and allow a full receipt reversal back to zero. The recent supplier-receipt QA was performed on an isolated QA branch; it does not mean these migrations have been applied to production. Never run migrations against production without an explicit release approval.
+Migrations 025–026 introduce the supplier receipt inventory ledger and allow a full receipt reversal back to zero. Migration 027 adds persistent per-IP request limits for public checkout, workshop submissions and tracking lookups; apply it before enabling the corresponding rate-limited endpoints in production. The recent supplier-receipt QA was performed on an isolated QA branch; it does not mean these migrations have been applied to production. Never run migrations against production without an explicit release approval.
 
 ## API and hosting constraints
 
@@ -44,6 +44,7 @@ Migrations 025–026 introduce the supplier receipt inventory ledger and allow a
 - The GitHub Actions build workflow verifies the Vite production build. It is not an end-to-end checkout, authentication, database migration, or live deployment test.
 - Customer order history requires a valid Neon Auth customer session. Guest order and service-request tracking uses the matching reference and phone number.
 - Checkout and service-request submissions use idempotency keys. Order stock reservation and pricing are enforced server-side.
+- Public checkout and workshop submissions are limited to 10 attempts per IP per 15-minute window; public tracking lookups are limited to 30. Limits are persisted in Postgres and keyed with an HMAC using `ADMIN_SESSION_SECRET`.
 - M-Pesa / Daraja payment collection is intentionally deferred. Orders are pending enquiries and no online payment is collected in this release.
 
 ## Local development
