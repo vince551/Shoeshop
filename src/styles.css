@@ -2493,3 +2493,24 @@ footer{gap:24px}
 @media(prefers-reduced-motion:reduce){
   .header .nav button:after{transition:none}
 }
+
+
+/* Checkout review — make the order contents and contact fields clear before submission */
+.checkout-form{display:grid;gap:17px}
+.checkout-review{padding:15px;border:1px solid #e5ded2;border-radius:12px;background:#f8f5ee}
+.checkout-review-heading,.checkout-review-item,.checkout-review-total{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.checkout-review-heading{padding-bottom:10px;border-bottom:1px solid #e6dfd3;color:#76533f;font-size:10px;letter-spacing:.12em}
+.checkout-review-heading span{color:#81796e;font-size:11px;letter-spacing:0}
+.checkout-review-item{padding:11px 0;border-bottom:1px solid #e9e3d9}
+.checkout-review-item>div{display:grid;gap:4px;min-width:0}
+.checkout-review-item b{color:#302e28;font-size:12px;font-weight:600}
+.checkout-review-item small{color:#81796e;font-size:10px;line-height:1.5}
+.checkout-review-item strong{flex-shrink:0;color:#76513c;font-size:11px;font-variant-numeric:tabular-nums}
+.checkout-review-total{padding-top:12px;color:#302e28;font-size:12px}
+.checkout-review-total b{color:#76513c;font-size:15px;font-variant-numeric:tabular-nums}
+.checkout-review-note{display:block;margin-top:9px;color:#81796e;font-size:10px;line-height:1.55}
+.checkout-fields{display:grid;gap:12px}
+.checkout-fields label{display:grid;gap:6px;color:#514b42;font-size:11px;font-weight:600}
+.checkout-fields input{width:100%;min-width:0;min-height:46px;padding:11px 12px;border:1px solid #ded7ca;border-radius:8px;background:#fffdfa;color:#302e28;font:400 13px 'DM Sans',sans-serif}
+.checkout-fields input:focus-visible{outline:2px solid #a65c3d;outline-offset:2px;border-color:#a65c3d}
+@media(max-width:520px){.checkout-review{padding:12px}.checkout-review-item{gap:9px}.checkout-fields input{min-height:48px}}
