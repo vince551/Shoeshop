@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+<title id="title">Black and navy sneaker with orange accents</title>
+<desc id="desc">A clean, isolated three-quarter view illustration of a modern handcrafted sneaker.</desc>
+<defs>
+ <linearGradient id="upper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#46546a"/><stop offset=".42" stop-color="#17283e"/><stop offset="1" stop-color="#080f1b"/></linearGradient>
+ <linearGradient id="toe" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#637187"/><stop offset=".5" stop-color="#26364c"/><stop offset="1" stop-color="#111b2a"/></linearGradient>
+ <linearGradient id="sole" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf6"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#8d969e"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad62"/><stop offset="1" stop-color="#d95727"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="17"/></filter>
+</defs>
+<ellipse cx="464" cy="438" rx="310" ry="35" fill="#000" opacity=".34" filter="url(#shadow)"/>
+<g transform="rotate(-8 450 280)">
+ <!-- outsole -->
+ <path d="M115 356 Q145 388 223 398 L672 411 Q753 414 794 381 Q813 366 793 351 L758 338 Q707 353 649 346 L282 323 Q208 312 165 326Z" fill="url(#sole)" stroke="#737d87" stroke-width="7"/>
+ <path d="M132 369 Q240 397 372 388 L735 397" fill="none" stroke="#fff" stroke-width="7" opacity=".7"/>
+ <path d="M186 405 Q410 427 681 417" fill="none" stroke="#69737d" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+ <!-- body -->
+ <path d="M116 332 Q152 297 198 264 L307 190 Q344 163 379 169 L508 218 Q561 238 603 269 L704 312 Q754 332 790 349 Q807 359 795 377 Q777 396 731 396 L232 382 Q166 379 128 361 Q104 350 116 332Z" fill="url(#upper)" stroke="#080e18" stroke-width="10"/>
+ <!-- toe overlay -->
+ <path d="M117 333 Q153 294 207 264 L293 215 Q317 201 345 207 Q369 213 394 235 L430 279 Q375 319 318 348 Q242 384 157 363 Q116 353 117 333Z" fill="url(#toe)" stroke="#111b29" stroke-width="7"/>
+ <!-- side quarter panel -->
+ <path d="M330 204 Q360 180 385 190 L510 235 Q560 254 598 286 L665 336 Q594 344 522 329 L385 290 Q350 280 321 252Z" fill="#25364d" stroke="#0b1421" stroke-width="8"/>
+ <path d="M389 194 Q427 204 481 229 L562 268" fill="none" stroke="#718096" stroke-width="5" opacity=".65"/>
+ <!-- heel counter -->
+ <path d="M604 276 Q664 299 724 326 L766 347 Q744 366 704 363 L646 342 L587 301Z" fill="#111c2b" stroke="#0a111c" stroke-width="7"/>
+ <path d="M642 295 L704 327 L685 350 L625 325Z" fill="url(#orange)"/>
+ <!-- side stripe -->
+ <path d="M353 290 Q427 304 486 325 Q545 346 610 339 L654 356 Q579 376 500 350 Q420 323 342 320Z" fill="url(#orange)" stroke="#a94725" stroke-width="4"/>
+ <path d="M365 300 Q438 317 495 337 Q552 357 604 350" fill="none" stroke="#ffd0a1" stroke-width="5" opacity=".8"/>
+ <!-- tongue -->
+ <path d="M337 208 Q350 155 390 135 Q422 128 454 151 L503 228 L435 273 Q390 251 337 208Z" fill="#101b2a" stroke="#080e18" stroke-width="8"/>
+ <path d="M375 165 Q408 145 432 169 L468 221" fill="none" stroke="#68788e" stroke-width="6"/>
+ <!-- lace facing -->
+ <path d="M343 207 Q379 192 415 211 L468 250 L440 292 Q391 267 348 244Z" fill="#31435a" stroke="#101a28" stroke-width="6"/>
+ <!-- eyelets and laces -->
+ <g fill="#d5dbe0" stroke="#0a1421" stroke-width="4">
+  <circle cx="369" cy="211" r="7"/><circle cx="400" cy="222" r="7"/><circle cx="431" cy="239" r="7"/><circle cx="455" cy="260" r="7"/>
+  <circle cx="351" cy="235" r="7"/><circle cx="382" cy="249" r="7"/><circle cx="414" cy="265" r="7"/><circle cx="440" cy="282" r="7"/>
+ </g>
+ <g fill="none" stroke="#e8e8e4" stroke-width="7" stroke-linecap="round">
+  <path d="M369 211 L382 249 L400 222 L414 265 L431 239 L440 282 L455 260"/>
+  <path d="M351 235 L400 222 M382 249 L431 239 M414 265 L455 260"/>
+ </g>
+ <!-- seams and stitching -->
+ <path d="M145 342 Q195 367 260 355 Q319 345 364 310" fill="none" stroke="#8e9bad" stroke-width="4" opacity=".65"/>
+ <path d="M510 249 Q558 273 601 311" fill="none" stroke="#8190a3" stroke-width="4" opacity=".55"/>
+ <path d="M177 370 Q365 392 553 383" fill="none" stroke="#f4f0e8" stroke-width="3" opacity=".65"/>
+ <path d="M747 351 Q772 359 783 369" fill="none" stroke="#ffb16c" stroke-width="8" stroke-linecap="round"/>
+ <path d="M212 277 Q252 247 292 230" fill="none" stroke="#8a98aa" stroke-width="4" opacity=".5"/>
+</g>
+</svg>
