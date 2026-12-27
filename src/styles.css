@@ -2643,3 +2643,13 @@ footer{gap:24px}
 .admin-catalogue-empty{padding:18px 10px;text-align:center}
 @media(max-width:760px){.admin-catalogue-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-catalogue-search{grid-column:1/-1}.admin-catalogue-filters .admin-clear-filters{width:100%}}
 @media(max-width:420px){.admin-catalogue-toolbar{padding:10px}.admin-catalogue-filters{grid-template-columns:1fr}.admin-catalogue-search{grid-column:auto}.admin-catalogue-toolbar-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Admin order fulfilment priorities */
+.admin-order-priority-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0;padding:12px;border:1px solid #e7ded0;border-radius:10px;background:#faf7f1}
+.admin-order-priority-summary>div{display:grid;gap:4px;min-width:0;padding:3px 8px;border-right:1px solid #e7ded0}
+.admin-order-priority-summary>div:last-child{border-right:0}
+.admin-order-priority-summary b{color:#a45c3e;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+.admin-order-priority-summary span{color:#71675b;font-size:10px;line-height:1.4}
+.admin-order-tools{grid-template-columns:minmax(200px,2fr) repeat(2,minmax(145px,1fr))}
+@media(max-width:620px){.admin-order-priority-summary{gap:4px;padding:9px}.admin-order-priority-summary>div{padding:3px 5px}.admin-order-priority-summary b{font-size:17px}.admin-order-priority-summary span{font-size:9px}.admin-order-tools{grid-template-columns:1fr}}
