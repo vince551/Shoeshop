@@ -187,7 +187,7 @@ function AuthPage(){
       {request.quote_note&&<div className="account-request-quote-note"><b>Workshop notes</b><span>{request.quote_note}</span></div>}
      </section>}
      {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
-     <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
+     <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span><a className="admin-secondary account-track-link" href={'/?request='+encodeURIComponent(request.request_number)+'#service-quote'}>Review request <ArrowRight size={14}/></a></div>
     </article>)}
    </div>
    <small>Only requests submitted while signed in are linked to this account. Guest requests remain available through reference and phone tracking.</small>
