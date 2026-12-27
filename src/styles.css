@@ -3682,3 +3682,16 @@ img,svg,video{max-width:100%}
 .admin-restock-audit small{color:#777064;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:640px){.admin-restock-audit{padding:9px}.admin-restock-cancel{width:100%}}
 @media print{.admin-restock-cancel{display:none}.admin-restock-audit{break-inside:avoid}}
+
+
+.admin-supplier-invoices{margin:1.5rem 0;padding:1.25rem;border:1px solid rgba(74,58,43,.14);border-radius:16px;background:rgba(255,252,246,.72)}
+.admin-supplier-invoice-list{display:grid;gap:.8rem;margin-top:1rem}
+.admin-supplier-invoice-list>article{display:grid;gap:.8rem;padding:1rem;border:1px solid rgba(74,58,43,.12);border-radius:12px;background:#fffdf8}
+.admin-supplier-invoice-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.admin-supplier-invoice-heading>div{display:grid;gap:.25rem}
+.admin-supplier-invoice-heading small{color:var(--muted,#756b60);line-height:1.5}
+.admin-supplier-invoice-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.admin-supplier-invoice-values>span{display:grid;gap:.25rem;padding:.65rem .75rem;border-radius:9px;background:rgba(85,68,50,.055);font-size:.82rem}
+.admin-supplier-invoice-values b{font-size:.96rem;color:var(--ink,#29241f)}
+.admin-supplier-invoice-list .admin-restock-audit{margin-top:.1rem}
+@media(max-width:620px){.admin-supplier-invoices{padding:.9rem}.admin-supplier-invoice-values{grid-template-columns:1fr}.admin-supplier-invoice-heading{flex-direction:column}}
