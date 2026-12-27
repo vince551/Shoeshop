@@ -2004,3 +2004,49 @@ footer{gap:24px}
   .auth-mode-tabs button{font-size:10px}
   .auth-card .admin-mark{font-size:8px;letter-spacing:1.4px}
 }
+
+/* Consistent rounded corners across card surfaces */
+:is(
+  .product-card,
+  .measure-card,
+  .admin-panel,
+  .admin-stats article,
+  .admin-stats-wide article,
+  .admin-analytics-stats article,
+  .admin-record,
+  .admin-product-row,
+  .admin-detail-panel,
+  .admin-action-grid button,
+  .admin-watch-row,
+  .admin-recent-row,
+  .auth-card,
+  .account-order,
+  .account-orders,
+  .account-service-requests,
+  .tracking-result,
+  .tracking-status,
+  .order-confirmation,
+  .order-progress,
+  .modal,
+  .drawer,
+  .cart-item,
+  .empty-cart,
+  .custom-art,
+  .story-stats
+){
+  border-radius:10px;
+}
+.product-card{overflow:hidden}
+.product-image{border-radius:10px 10px 0 0}
+.admin-stats article,
+.admin-stats-wide article,
+.admin-analytics-stats article,
+.admin-action-grid button,
+.admin-record,
+.admin-product-row,
+.account-order,
+.tracking-result,
+.measure-card{padding:clamp(14px,2vw,20px)}
+@media(max-width:620px){
+  :is(.product-card,.admin-panel,.admin-record,.admin-product-row,.account-order,.tracking-result,.measure-card,.auth-card){border-radius:9px}
+}
