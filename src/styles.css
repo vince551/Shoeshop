@@ -2705,3 +2705,28 @@ footer{gap:24px}
 @keyframes account-refresh-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.account-refresh-spinning{animation:none}}
 @media(max-width:420px){.account-orders-head{align-items:flex-start}.account-refresh{min-height:40px;padding:8px 10px}.account-orders-title{gap:5px}}
+
+
+/* Customer workshop request progress and quotation clarity */
+.account-request-card{display:grid;gap:12px}
+.account-request-kind{margin:0;color:#655d52;font-size:11px;line-height:1.55}
+.account-request-status-help{margin:0;padding:10px 12px;border:1px solid #eadfd2;border-left:3px solid #a65c3d;border-radius:8px;background:#f8f4ed;color:#62584d;font-size:11px;line-height:1.6}
+.account-request-quote{display:grid;gap:9px;padding:13px;border:1px solid #e4d9c9;border-radius:10px;background:#faf7f1}
+.account-request-quote-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.account-request-quote-head>span{color:#71675b;font-size:10px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+.account-request-quote-head>b{color:#76513c;font-size:16px;font-variant-numeric:tabular-nums}
+.account-request-decision{justify-self:start;display:inline-flex;align-items:center;min-height:26px;padding:5px 9px;border:1px solid #e2d8c9;border-radius:999px;background:#f1ece2;color:#685b49;font-size:10px;font-weight:750}
+.account-request-decision.pending{background:#f5efdf;border-color:#e8dcc0;color:#916323}
+.account-request-decision.accepted{background:#eaf2e9;border-color:#d4e3d1;color:#365b39}
+.account-request-decision.declined{background:#f7ece8;border-color:#ead7cf;color:#8b4c36}
+.account-request-quote>p{margin:0;color:#71675b;font-size:10px;line-height:1.55}
+.account-request-quote-note{display:grid;gap:4px;padding-top:9px;border-top:1px solid #e8dfd2}
+.account-request-quote-note>b{color:#51483d;font-size:10px}
+.account-request-quote-note>span{color:#71675b;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.account-request-card .account-order-history{margin-top:0}
+@media(max-width:480px){
+ .account-request-status-help{padding:9px 10px;font-size:10px}
+ .account-request-quote{padding:11px}
+ .account-request-quote-head>b{font-size:15px}
+ .account-request-quote-head>span{font-size:9px}
+}
