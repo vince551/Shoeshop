@@ -8,8 +8,9 @@ import requests from '../lib/admin/requests.js';
 import settings from '../lib/admin/settings.js';
 import upload from '../lib/admin/upload.js';
 import restocks from '../lib/admin/restocks.js';
+import suppliers from '../lib/admin/suppliers.js';
 
-const handlers = { analytics, login, logout, me, orders, products, requests, restocks, settings, upload };
+const handlers = { analytics, login, logout, me, orders, products, requests, restocks, suppliers, settings, upload };
 
 export default async function handler(req, res) {
   const resource = String(req.query?.resource || '');
