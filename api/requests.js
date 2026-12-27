@@ -3,6 +3,7 @@ import { sql } from '../lib/db.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 
 const clean = (value, max = 1200) => String(value ?? '').trim().slice(0, max);
+const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
 const makeRequestNumber = () => `SR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -27,15 +28,18 @@ export default async function handler(req, res) {
     const serviceType = clean(body.serviceType, 120);
     const details = clean(body.details, 4000);
 
-    if (!requestType || !customerName || !phone) {
-      return res.status(400).json({ error: 'Request type, customer name and phone number are required.' });
+    if (!requestType || customerName.length < 2 || digits(phone).length < 7) {
+      return res.status(400).json({ error: 'Choose a request type, enter your full name and provide a valid phone number.' });
     }
-    if (requestType === 'repair' && !serviceType) {
-      return res.status(400).json({ error: 'Please select the repair service you need.' });
+    if (requestType === 'repair' && (!serviceType || !details)) {
+      return res.status(400).json({ error: 'Select the repair service and describe the shoe and the work required.' });
+    }
+    if (requestType === 'custom_shoe' && (!shoeStyle || !shoeSize || !details)) {
+      return res.status(400).json({ error: 'Provide the shoe style, size or measurements, and design details.' });
     }
 
     const customerUserId = await getCustomerUserId(req);
-    const fingerprint = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+    const fingerprint = createHash('sha256').update(JSON.stringify({ body, customerUserId })).digest('hex');
     const requestNumber = makeRequestNumber();
     const [created] = await sql`
       INSERT INTO service_requests
