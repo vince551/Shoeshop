@@ -3314,3 +3314,45 @@ img,svg,video{max-width:100%}
 .admin-reorder-quantity{text-align:right;flex:none}
 .admin-reorder-quantity>strong{font-size:12px;color:#98573b;white-space:nowrap}
 @media(max-width:420px){.admin-reorder-row{gap:8px}.admin-reorder-name>b,.admin-reorder-quantity>strong{font-size:11px}}
+
+
+/* Supplier restock register */
+.admin-supplier-restocks{grid-column:1/-1;min-width:0}
+.admin-restock-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #e9e1d5;border-radius:9px;background:#fbf9f4}
+.admin-restock-form>label{display:grid;gap:6px;min-width:0;color:#655d52;font-size:10px;font-weight:700}
+.admin-restock-form>label>span{display:inline;color:#94897b;font-weight:500}
+.admin-restock-form input,.admin-restock-form select,.admin-restock-form textarea,.admin-restock-receive input{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid #ded6c9;border-radius:7px;background:#fffdfa;color:#302d27;font:500 11px 'DM Sans',sans-serif}
+.admin-restock-form textarea{resize:vertical}
+.admin-restock-form input:focus-visible,.admin-restock-form select:focus-visible,.admin-restock-form textarea:focus-visible,.admin-restock-receive input:focus-visible{outline:2px solid #a65c3d;outline-offset:2px}
+.admin-restock-form .admin-restock-notes{grid-column:1/3}
+.admin-restock-submit{display:flex;align-items:end}
+.admin-restock-submit button{width:100%;min-height:43px}
+.admin-restock-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 8px;color:#39352e;font-size:12px}
+.admin-restock-list-heading span{color:#98573b;font-size:10px;font-weight:700}
+.admin-restock-list{display:grid}
+.admin-restock-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.6fr);gap:18px;padding:15px 0;border-top:1px solid #eee7dc}
+.admin-restock-main,.admin-restock-progress{display:grid;align-content:start;gap:5px;min-width:0}
+.admin-restock-main>b{color:#39352e;font-size:12px;overflow-wrap:anywhere}
+.admin-restock-main>span{color:#6f675b;font-size:10px}
+.admin-restock-main>small{color:#938879;font-size:9px;line-height:1.6;overflow-wrap:anywhere}
+.admin-restock-progress>strong{color:#51483d;font-size:11px}
+.admin-restock-progress>span{font-size:10px;font-weight:700}
+.admin-restock-progress .is-outstanding{color:#98573b}
+.admin-restock-progress .is-received{color:#66764e}
+.admin-restock-receive{display:flex;align-items:end;gap:8px;margin-top:3px}
+.admin-restock-receive label{display:grid;gap:4px;flex:1;min-width:0;color:#81796d;font-size:9px;font-weight:700}
+.admin-restock-receive input{min-height:36px}
+.admin-restock-receive button{flex:none;min-height:36px;padding:8px 11px}
+@media(max-width:760px){
+ .admin-restock-form{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+ .admin-restock-form .admin-restock-notes{grid-column:1/-1}
+ .admin-restock-submit{grid-column:1/-1}
+ .admin-restock-row{grid-template-columns:1fr;gap:10px}
+ .admin-restock-receive{max-width:360px}
+}
+@media(max-width:380px){
+ .admin-restock-form{grid-template-columns:1fr}
+ .admin-restock-form .admin-restock-notes,.admin-restock-submit{grid-column:auto}
+ .admin-restock-receive{align-items:stretch;flex-direction:column}
+ .admin-restock-receive button{width:100%}
+}
