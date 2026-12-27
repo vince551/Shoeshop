@@ -2557,3 +2557,12 @@ footer{gap:24px}
 .admin-order-state .payment-failed{background:#f8ece8;border-color:#ead7cf;color:#914b37}
 .admin-detail-toggle:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
 @media(max-width:620px){.admin-order-state{gap:6px}.admin-order-state .admin-status-pill{min-height:28px}}
+
+
+/* Inventory stock health indicators */
+.admin-variant-row label>small{display:block;margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.025em}
+.admin-variant-row .inventory-out{color:#a04435}
+.admin-variant-row .inventory-low{color:#9a682b}
+.admin-variant-row .inventory-healthy{color:#486b4c}
+.admin-product-row>div:first-child{min-width:0}
+.admin-product-row small{line-height:1.65}
