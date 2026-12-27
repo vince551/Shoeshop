@@ -39,6 +39,7 @@ export default async function handler(req, res) {
     }
 
     const customerUserId = await getCustomerUserId(req);
+    const legacyFingerprint = createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const fingerprint = createHash('sha256').update(JSON.stringify({ body, customerUserId })).digest('hex');
     const requestNumber = makeRequestNumber();
     const [created] = await sql`
@@ -55,9 +56,10 @@ export default async function handler(req, res) {
 
     let finalRequestNumber = created?.request_number;
     if (!finalRequestNumber) {
-      const [existing] = await sql`SELECT request_number,idempotency_fingerprint FROM service_requests WHERE idempotency_key=${idempotencyKey}::uuid LIMIT 1`;
+      const [existing] = await sql`SELECT request_number,idempotency_fingerprint,customer_user_id FROM service_requests WHERE idempotency_key=${idempotencyKey}::uuid LIMIT 1`;
       if (!existing) throw new Error('Idempotent request could not be recovered.');
-      if (existing.idempotency_fingerprint !== fingerprint) {
+      const sameLegacyAttempt = existing.customer_user_id === customerUserId && existing.idempotency_fingerprint === legacyFingerprint;
+      if (existing.idempotency_fingerprint !== fingerprint && !sameLegacyAttempt) {
         return res.status(409).json({ error: 'This request key was already used for different details. Please submit again.' });
       }
       finalRequestNumber = existing.request_number;
