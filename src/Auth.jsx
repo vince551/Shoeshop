@@ -72,7 +72,7 @@ function AuthPage(){
   (async()=>{setOrdersLoading(true);setOrdersError('');try{
    const{data,error}=await authClient.token();
    if(error||!data?.token)throw new Error(error?.message||'Could not verify your customer session. Sign in again.');
-   const response=await fetch('/api/account/orders',{headers:{Authorization:'Bearer '+data.token}});
+   const response=await fetch('/api/orders?resource=account',{headers:{Authorization:'Bearer '+data.token}});
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Unable to load account history.');
    if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
