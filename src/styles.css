@@ -2159,3 +2159,23 @@ footer{gap:24px}
 .variant-swatch:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(1);position:relative}
 .variant-swatch:disabled::after{content:'';position:absolute;left:50%;top:50%;width:135%;height:1px;background:#6f6258;transform:translate(-50%,-50%) rotate(-45deg)}
 .variant-swatch:focus-visible{outline:2px solid #292622;outline-offset:3px}
+
+/* Customer account order progress */
+.account-order-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:15px 0 12px}
+.account-order-progress-step{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;text-align:center;color:#9a9388}
+.account-order-progress-step>span{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d9d2c7;border-radius:50%;background:#fff;font-size:10px}
+.account-order-progress-step small{font-size:9px;line-height:1.35;color:#8b8479}
+.account-order-progress-step.done>span{background:#e6eee4;border-color:#b9cbb7;color:#315a37}
+.account-order-progress-step.done small{color:#62765e}
+.account-order-progress-step.active>span{background:#a65c3d;border-color:#a65c3d;color:#fff;box-shadow:0 0 0 4px #a65c3d18}
+.account-order-progress-step.active small{color:#292a24;font-weight:700}
+.account-order-payment{padding:9px 0;border-top:1px solid #e8e2d9;font-size:10px;color:#81796e}
+.account-order-payment b{color:#39352e;text-transform:capitalize}
+.account-order-cancelled{display:grid;gap:5px;margin:13px 0;padding:12px;background:#f7e8e2;border:1px solid #ecd2c9;color:#8d422f}
+.account-order-cancelled b{font-size:11px}
+.account-order-cancelled span{font-size:10px;line-height:1.5}
+@media(max-width:480px){
+ .account-order-progress{gap:3px}
+ .account-order-progress-step>span{width:22px;height:22px;font-size:9px}
+ .account-order-progress-step small{font-size:8px;overflow-wrap:anywhere}
+}
