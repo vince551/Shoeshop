@@ -3549,3 +3549,21 @@ img,svg,video{max-width:100%}
 .admin-stockout-row>strong.is-high{background:#f5dfd9;color:#9c3e2c}
 @media(max-width:520px){.admin-stockout-row{align-items:flex-start;flex-direction:column;gap:7px}}
 @media print{.admin-stockout-row>div>b,.admin-stockout-row>div>small,.admin-stockout-row>strong{color:#111!important;background:#fff;border:1px solid #bbb}}
+
+ 
+/* Weekly purchasing forecast */
+.admin-weekly-forecast-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.admin-weekly-forecast-summary>article{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid #e9e1d5;border-radius:8px;background:#fffdf9}
+.admin-weekly-forecast-summary>article>span{color:#81796d;font-size:9px}
+.admin-weekly-forecast-summary>article>b{color:#39352e;font-family:Georgia,serif;font-size:clamp(16px,2vw,21px);overflow-wrap:anywhere}
+.admin-weekly-forecast-summary>article>small{color:#928879;font-size:9px;line-height:1.45}
+.admin-weekly-forecast-list{display:grid}
+.admin-weekly-forecast-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #eee7dc}
+.admin-weekly-forecast-row>div{display:grid;gap:4px;min-width:0}
+.admin-weekly-forecast-row>div>b{color:#39352e;font-size:11px;overflow-wrap:anywhere}
+.admin-weekly-forecast-row>div>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-weekly-forecast-row>div:last-child{text-align:right;flex-shrink:0}
+.admin-weekly-forecast-row>div>strong{color:#98573b;font-size:11px}
+@media(max-width:620px){.admin-weekly-forecast-summary{grid-template-columns:1fr}.admin-weekly-forecast-summary>article{grid-template-columns:1fr auto;align-items:center}.admin-weekly-forecast-summary>article>small{grid-column:1/-1}}
+@media(max-width:480px){.admin-weekly-forecast-row{align-items:flex-start;flex-direction:column;gap:6px}.admin-weekly-forecast-row>div:last-child{text-align:left}}
+@media print{.admin-weekly-forecast-summary>article,.admin-weekly-forecast-row{background:#fff;border-color:#bbb}.admin-weekly-forecast-summary>article>b,.admin-weekly-forecast-row>div>b,.admin-weekly-forecast-row>div>strong{color:#111}.admin-weekly-forecast-summary>article>span,.admin-weekly-forecast-summary>article>small,.admin-weekly-forecast-row>div>small{color:#333}}
