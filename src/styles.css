@@ -3501,3 +3501,24 @@ img,svg,video{max-width:100%}
  
 /* Reorder planner incoming-stock context */
 .admin-reorder-quantity>small{line-height:1.55}
+
+ 
+/* Supplier purchase-order priorities */
+.admin-restock-purchase-summary{margin:14px 0;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fffdf9}
+.admin-restock-priority-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.admin-restock-priority-cards>article{display:grid;gap:5px;min-width:0;padding:11px;border:1px solid #eee7dc;border-radius:7px;background:#fff}
+.admin-restock-priority-cards>article>span{color:#81796d;font-size:9px}
+.admin-restock-priority-cards>article>strong{color:#51483d;font-size:21px;line-height:1.1}
+.admin-restock-priority-cards>article>small{color:#81796d;font-size:9px;line-height:1.45}
+.admin-restock-priority-list-heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 5px}
+.admin-restock-priority-list-heading>b{color:#51483d;font-size:10px}
+.admin-restock-priority-list-heading>span{color:#81796d;font-size:9px}
+.admin-restock-priority-list{display:grid}
+.admin-restock-priority-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee7dc}
+.admin-restock-priority-row>div{display:grid;gap:4px;min-width:0}
+.admin-restock-priority-row>div>b{color:#39352e;font-size:10px;overflow-wrap:anywhere}
+.admin-restock-priority-row>div>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-restock-priority-row>strong{flex-shrink:0;color:#51483d;font-size:13px;text-align:right}
+.admin-restock-priority-row>strong>small{font-size:9px;font-weight:500;color:#81796d}
+@media(max-width:520px){.admin-restock-purchase-summary{padding:11px}.admin-restock-priority-cards{grid-template-columns:1fr;gap:6px}.admin-restock-priority-cards>article{grid-template-columns:1fr auto;align-items:center}.admin-restock-priority-cards>article>small{grid-column:1/-1}.admin-restock-priority-list-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+@media print{.admin-supplier-restocks .admin-restock-purchase-summary{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-priority-cards>article{padding:6px;border-color:#ddd}.admin-supplier-restocks .admin-restock-priority-cards>article>span,.admin-supplier-restocks .admin-restock-priority-cards>article>small,.admin-supplier-restocks .admin-restock-priority-row>div>small,.admin-supplier-restocks .admin-restock-cost-note{color:#333}.admin-supplier-restocks .admin-restock-priority-cards>article>strong,.admin-supplier-restocks .admin-restock-priority-row>strong,.admin-supplier-restocks .admin-restock-priority-row>div>b{color:#111}}
