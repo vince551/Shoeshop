@@ -2594,3 +2594,20 @@ footer{gap:24px}
 .admin-variant-row .admin-remove-variant:hover{border-color:#c9a99b;background:#f8eeea;color:#914b37}
 .admin-variant-editor .admin-empty{padding:18px 12px;border:1px dashed #d9d1c4;border-radius:8px;background:#f7f4ed;color:#6e665b;line-height:1.6}
 @media(max-width:620px){.admin-variant-editor .admin-panel-heading{flex-direction:column}.admin-add-variant{width:100%}.admin-variant-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:13px 0}.admin-variant-row-heading{grid-column:1/-1}.admin-variant-row label{min-width:0}.admin-variant-row label:nth-of-type(3){grid-column:1}.admin-variant-row label:nth-of-type(4){grid-column:2}.admin-variant-row .admin-remove-variant{grid-column:1/-1;width:100%;min-height:42px}}
+
+
+/* Dashboard low-stock watch: exact size and colour rows */
+.admin-low-stock-panel .admin-panel-heading{align-items:center;gap:14px}
+.admin-low-stock-panel .admin-settings-help{margin:5px 0 0;max-width:520px;line-height:1.5}
+.admin-low-stock-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px;padding:10px 12px;border:1px solid #e7ded0;border-radius:9px;background:#f8f4ec;color:#62584c;font-size:11px}
+.admin-low-stock-summary span{color:#a04435;font-size:10px;font-weight:700}
+.admin-low-stock-list{display:grid;gap:0}
+.admin-low-stock-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line,#ded8ce)}
+.admin-low-stock-row:last-child{border-bottom:0}
+.admin-low-stock-product{min-width:0;color:var(--ink,#292622);font-size:12px;font-weight:700}
+.admin-low-stock-product small{display:block;margin-top:4px;color:#81776b;font-size:10px;font-weight:500}
+.admin-low-stock-quantity{flex-shrink:0;padding:6px 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.admin-low-stock-quantity.is-out{background:#f7e9e5;color:#a04435}
+.admin-low-stock-quantity.is-low{background:#f5efdf;color:#916323}
+.admin-low-stock-more{margin:10px 0 0;color:#776e62;font-size:10px;line-height:1.5}
+@media(max-width:620px){.admin-low-stock-panel .admin-panel-heading{align-items:flex-start;flex-direction:column}.admin-low-stock-panel .admin-panel-heading .admin-text-action{align-self:flex-start}.admin-low-stock-row{gap:8px}.admin-low-stock-product{font-size:11px}.admin-low-stock-quantity{font-size:9px;padding:6px 8px}}
