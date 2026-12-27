@@ -2539,3 +2539,11 @@ footer{gap:24px}
  .quantity{gap:7px}
  .quantity button{width:40px;height:40px;min-width:40px;min-height:40px}
 }
+
+
+/* Customer account history retry state */
+.account-load-error{display:grid;justify-items:start;gap:10px;margin-top:14px}
+.account-load-error .admin-alert{width:100%;margin:0}
+.account-retry{min-height:42px;padding:10px 16px;border:1px solid #ded7ca;border-radius:9px;background:#eeeae1;color:#39352e;font:600 11px 'DM Sans',sans-serif}
+.account-retry:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
+.account-retry:disabled{opacity:.55;cursor:wait}
