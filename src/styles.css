@@ -3669,3 +3669,16 @@ img,svg,video{max-width:100%}
 .admin-quotation-status{font-weight:700;color:#80543c!important}
 @media(max-width:760px){.admin-quotation-actions{width:100%}.admin-quotation-actions>div{width:100%}.admin-quotation-actions button{flex:1}}
 @media print{.admin-quotation-actions button{display:none}}
+
+
+/* Supplier order cancellation and audit history */
+.admin-restock-cancel{border-color:#a75c43!important;color:#8b4935!important}
+.admin-restock-cancellation-note{margin:8px 0;padding:9px 11px;border-left:3px solid #a75c43;background:#f8eee9;color:#754532;font-size:11px;line-height:1.5}
+.admin-restock-audit{margin-top:10px;padding:10px 12px;border:1px solid #e5ddd1;border-radius:8px;background:#fffdf9}
+.admin-restock-audit summary{cursor:pointer;color:#76523e;font-size:11px;font-weight:700}
+.admin-restock-audit>div{display:grid;gap:3px;padding:9px 0;border-top:1px solid #eee7dd}
+.admin-restock-audit>div:first-of-type{margin-top:8px}
+.admin-restock-audit b{color:#38332d;font-size:11px}
+.admin-restock-audit small{color:#777064;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:640px){.admin-restock-audit{padding:9px}.admin-restock-cancel{width:100%}}
+@media print{.admin-restock-cancel{display:none}.admin-restock-audit{break-inside:avoid}}
