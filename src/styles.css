@@ -3695,3 +3695,16 @@ img,svg,video{max-width:100%}
 .admin-supplier-invoice-values b{font-size:.96rem;color:var(--ink,#29241f)}
 .admin-supplier-invoice-list .admin-restock-audit{margin-top:.1rem}
 @media(max-width:620px){.admin-supplier-invoices{padding:.9rem}.admin-supplier-invoice-values{grid-template-columns:1fr}.admin-supplier-invoice-heading{flex-direction:column}}
+
+
+.admin-supplier-ageing-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:1rem 0}
+.admin-supplier-ageing-summary article{display:grid;gap:.3rem;padding:1rem;border:1px solid rgba(74,58,43,.12);border-radius:12px;background:#fffdf8}
+.admin-supplier-ageing-summary article>span,.admin-supplier-ageing-summary small{color:var(--muted,#756b60);font-size:.82rem}
+.admin-supplier-ageing-summary article>b{font-size:1.25rem;color:var(--ink,#29241f)}
+.admin-supplier-statements{margin:1rem 0;padding:1rem;border:1px solid rgba(74,58,43,.12);border-radius:14px;background:rgba(255,252,246,.58)}
+.admin-supplier-statement-list{display:grid;gap:.75rem;margin-top:.85rem}
+.admin-supplier-statement-list>article{display:grid;gap:.7rem;padding:.9rem;border:1px solid rgba(74,58,43,.12);border-radius:11px;background:#fffdf8}
+.admin-supplier-ageing-bands{display:flex;flex-wrap:wrap;gap:.5rem}
+.admin-supplier-ageing-bands>span{display:flex;gap:.35rem;align-items:center;padding:.4rem .6rem;border-radius:8px;background:rgba(85,68,50,.055);font-size:.78rem;color:var(--muted,#756b60)}
+.admin-supplier-ageing-bands b{color:var(--ink,#29241f)}
+@media(max-width:620px){.admin-supplier-ageing-summary{grid-template-columns:1fr}.admin-supplier-statements{padding:.75rem}.admin-supplier-ageing-bands{display:grid;grid-template-columns:1fr 1fr}}
