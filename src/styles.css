@@ -2451,3 +2451,45 @@ footer{gap:24px}
 @media(prefers-reduced-motion:reduce){
  .shop-section .product-card,.shop-section .filter{transition:none}
 }
+
+
+/* Storefront mobile navigation and accessible touch targets */
+.header .brand{flex-shrink:0}
+.header .nav{min-width:0}
+.header .nav button{min-height:44px;white-space:nowrap}
+.header .icon-btn,.header .bag-btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.header .mobile-menu{display:none}
+.header .nav button:focus-visible,.header .icon-btn:focus-visible,.header .bag-btn:focus-visible{
+  outline:2px solid var(--rust);outline-offset:3px;border-radius:7px
+}
+@media(max-width:760px){
+  .header{height:70px;padding-inline:5%;gap:12px}
+  .header-actions{gap:7px;flex-shrink:0}
+  .header .nav{
+    display:none;position:absolute;top:100%;left:0;right:0;z-index:25;
+    max-height:calc(100dvh - 101px);overflow-y:auto;overscroll-behavior:contain;
+    padding:10px 5% 18px;background:rgba(245,243,237,.985);
+    border-bottom:1px solid #e3ded3;box-shadow:0 14px 24px rgba(35,32,25,.12);
+    flex-direction:column;align-items:stretch;gap:0
+  }
+  .header .nav.open{display:flex}
+  .header .nav button{
+    width:100%;min-height:48px;padding:12px 4px;text-align:left;
+    border-bottom:1px solid #e8e3d9;font-size:13px
+  }
+  .header .nav button:last-child{border-bottom:0}
+  .header .nav button:after{display:none}
+  .header .mobile-menu{display:inline-flex}
+  .header .search-toggle{display:none}
+  .header .bag-btn{padding:8px 10px}
+}
+@media(max-width:380px){
+  .header{padding-inline:4%;gap:7px}
+  .header .brand{font-size:17px;letter-spacing:1.5px}
+  .header .brand small{font-size:6px;letter-spacing:2px}
+  .header .bag-btn{gap:5px;padding:7px}
+  .header .bag-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .header .nav button:after{transition:none}
+}
