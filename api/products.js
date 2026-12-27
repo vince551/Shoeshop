@@ -27,8 +27,10 @@ export default async function handler(req, res) {
 
   try {
     const products = await sql`
-      SELECT id, slug, name, category, description, price_kes, tag, tone, image_url, stock_quantity
-      FROM products
+      SELECT p.id, p.slug, p.name, p.category, p.description, p.price_kes, p.tag, p.tone, p.image_url, p.stock_quantity,
+        COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity) ORDER BY pv.size,pv.color)
+          FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
+      FROM products p
       WHERE active = TRUE
       ORDER BY id ASC
     `;

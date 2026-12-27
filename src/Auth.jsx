@@ -1,8 +1,54 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff}from'lucide-react';
+import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,RefreshCw}from'lucide-react';
 import{authClient}from'./authClient.js';
 import'./styles.css';
+
+const ORDER_STAGES=[
+ {status:'pending',label:'Order received'},
+ {status:'confirmed',label:'Order confirmed'},
+ {status:'processing',label:'Being prepared'},
+ {status:'ready',label:'Ready for delivery'},
+ {status:'completed',label:'Completed'}
+];
+const orderStatusHelp=value=>({
+ pending:'We have received your order. The workshop will review the details and confirm it shortly.',
+ confirmed:'Your order has been accepted and is waiting to be prepared.',
+ processing:'The workshop is preparing your shoes and checking the order before handover.',
+ ready:'Your order is ready. The shop will coordinate delivery or collection with you.',
+ completed:'This order has been marked as completed. Thank you for shopping with us!',
+ cancelled:'This order is cancelled. Contact the shop if you need help with a payment or refund.'
+}[String(value||'').toLowerCase()]||'The shop will update this order as it moves through fulfilment.');
+const paymentStatusHelp=value=>({
+ not_started:'No payment has been recorded yet.',
+ pending_payment:'Payment is still awaiting confirmation. Contact the shop if you have already paid.',
+ paid:'The shop has recorded this payment as received.',
+ failed:'The payment was not completed. Contact the shop before trying another payment method.',
+ refunded:'A refund has been recorded for this order.'
+}[String(value||'').toLowerCase()]||'Payment updates are handled separately from order preparation.');
+const requestStatusHelp=value=>({
+ new:'Your request has been received. The workshop will review the details and contact you.',
+ pending:'Your request is awaiting workshop review. We will update you when it has been assessed.',
+ contacted:'The workshop has contacted you about this request. Check your messages for the latest details.',
+ in_progress:'Work on your request is underway. The workshop will share another update when its status changes.',
+ completed:'The workshop has marked this request as completed. Contact the shop if you need any follow-up.',
+ accepted:'You accepted the quotation. The workshop can now proceed with the agreed work.',
+ declined:'You declined the quotation. Contact the shop if you would like to discuss another option.'
+}[String(value||'').toLowerCase()]||'The workshop will update this request as it progresses.');
+const decisionLabel=value=>({
+ pending:'Awaiting your decision',accepted:'Quotation accepted',declined:'Quotation declined'
+}[String(value||'pending').toLowerCase()]||String(value||'Awaiting your decision').replaceAll('_',' '));
+const decisionHelp=value=>({
+ pending:'Review the quotation and respond using the customer quotation page.',
+ accepted:'You accepted this quotation. The workshop can proceed with the agreed work.',
+ declined:'You declined this quotation. Contact the shop if you would like to discuss alternatives.'
+}[String(value||'pending').toLowerCase()]||'Contact the shop if you need help with this quotation.');
+const statusLabel=value=>({
+ pending:'Order received',confirmed:'Order confirmed',processing:'Being prepared',
+ ready:'Ready for delivery',completed:'Completed',cancelled:'Cancelled',
+ not_started:'Not yet paid',pending_payment:'Payment pending',paid:'Paid',
+ failed:'Payment failed',refunded:'Refunded'
+}[String(value||'').toLowerCase()]||String(value||'').replaceAll('_',' '));
 
 function AuthPage(){
  const path=window.location.pathname;
@@ -11,7 +57,7 @@ function AuthPage(){
  const[role]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState('');
+ const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0);
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
@@ -20,25 +66,30 @@ function AuthPage(){
 
  useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&path==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
  useEffect(()=>{if(session?.user){setProfileName(session.user.name||'');setProfileEmail(session.user.email||'')}},[session?.user?.id]);
+ useEffect(()=>{if(mode==='account'&&sessionChecked&&!session?.user)window.location.replace('/login')},[mode,sessionChecked,session?.user?.id]);
  useEffect(()=>{
   if(mode!=='account'||!session?.user)return;
   let live=true;
   (async()=>{setOrdersLoading(true);setOrdersError('');try{
    const{data,error}=await authClient.token();
    if(error||!data?.token)throw new Error(error?.message||'Could not verify your customer session. Sign in again.');
-   const response=await fetch('/api/account/orders',{headers:{Authorization:'Bearer '+data.token}});
+   const response=await fetch('/api/orders?resource=account',{headers:{Authorization:'Bearer '+data.token}});
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||'Unable to load account history.');
    if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
   }catch(error){if(live)setOrdersError(error.message||'Account history is unavailable.')}finally{if(live)setOrdersLoading(false)}})();
   return()=>{live=false};
- },[mode,session?.user?.id]);
+ },[mode,session?.user?.id,ordersReload]);
 
  const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
   if(mode==='register'){
    const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});
    if(error)throw new Error(error.message||'Registration failed.');
-   setSession(data?.user?{user:data.user}:null);window.location.href='/account';return;
+   const{data:sessionData}=await authClient.getSession();
+   if(sessionData?.user){setSession(sessionData);window.location.href='/account';return;}
+   setMode('login');setPassword('');
+   setMessage('Your account has been created. If email verification is required, check your inbox and verify your address before signing in.');
+   return;
   }
   const ownerResponse=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
   if(ownerResponse.ok){window.location.href='/admin';return;}
@@ -89,7 +140,7 @@ function AuthPage(){
 
  if(mode==='account'){
   if(!sessionChecked)return <main className="auth-page"><section className="auth-card"><h1>Loading account…</h1><p>Checking your secure sign-in session.</p></section></main>;
-  if(!session?.user){window.location.replace('/login');return null;}
+  if(!session?.user)return <main className="auth-page"><section className="auth-card"><h1>Returning to sign in…</h1><p>Your customer session is no longer active. Please sign in again to view account information.</p></section></main>;
   return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card">
    <span className="admin-mark">SHOESHOP / CUSTOMER ACCOUNT</span><div className="auth-icon"><UserRound/></div>
    <h1>Welcome{session.user.name?' back, '+session.user.name.split(' ')[0]:''}.</h1><p>You are signed in as <b>{session.user.email}</b>.</p>
@@ -114,22 +165,29 @@ function AuthPage(){
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
-   <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
-    {ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
-     <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{String(order.status).replaceAll('_',' ')}</span></div>
-     <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}</p>)}</div>
-     {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
-     <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
+   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div><button type="button" className="admin-secondary account-refresh" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading} aria-label="Refresh order history">{ordersLoading?<><RefreshCw size={14} className="account-refresh-spinning"/> Refreshing…</>:<><RefreshCw size={14}/> Refresh</>}</button></div>
+    {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
+     <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
+     <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
+     {order.status==='cancelled'?<div className="account-order-cancelled"><b>This order was cancelled.</b><span>{orderStatusHelp(order.status)}</span></div>:<><div className="account-order-progress" aria-label="Order progress">{ORDER_STAGES.map((stage,index)=>{const current=ORDER_STAGES.findIndex(item=>item.status===order.status);const done=current>=0&&index<current;const active=index===current;return <div className={'account-order-progress-step'+(done?' done':'')+(active?' active':'')} key={stage.status} aria-current={active?'step':undefined}><span>{done?'✓':index+1}</span><small>{stage.label}</small></div>})}</div><p className="account-order-status-help" role="status">{orderStatusHelp(order.status)}</p></>}
+     <div className="account-order-payment"><span>Payment: <b className={'account-payment-label '+String(order.payment_status||'').toLowerCase()}>{statusLabel(order.payment_status)}</b></span><small>{paymentStatusHelp(order.payment_status)}</small></div>
+     {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+     <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span><a className="admin-secondary account-track-link" href={'/?order='+encodeURIComponent(order.order_number)+'#track-order'}>Track order <ArrowRight size={14}/></a></div>
     </article>)}
    </div>
-   <div className="account-orders account-service-requests"><div className="account-orders-head"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div>
-    {ordersLoading?<p>Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order" key={request.request_number}>
-     <div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+request.status}>{String(request.status).replaceAll('_',' ')}</span></div>
-     <p>{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>
-     {request.quote_amount_kes!=null&&<p><b>Quotation: KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b> · {request.customer_decision||'pending'}</p>}
-     {request.quote_note&&<p>{request.quote_note}</p>}
-     {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
-     <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
+   <div className="account-orders account-service-requests"><div className="account-orders-head"><div className="account-orders-title"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div></div>
+    {ordersLoading?<p role="status" aria-live="polite">Loading your workshop requests…</p>:ordersError?null:requests.length===0?<p>Your signed-in repair and custom-shoe requests will appear here.</p>:requests.map(request=><article className="account-order account-request-card" key={request.request_number}>
+     <div className="account-order-top"><b>{request.request_number}</b><span className={'tracking-status '+String(request.status||'new').toLowerCase()}>{statusLabel(request.status||'new')}</span></div>
+     <p className="account-request-kind">{request.request_type==='repair'?'Repair request':'Custom shoe request'} · {request.service_type||request.shoe_style||'Workshop enquiry'}{request.shoe_size?' · Size '+request.shoe_size:''}</p>
+     <p className="account-request-status-help" role="status">{requestStatusHelp(request.status)}</p>
+     {request.quote_amount_kes!=null&&<section className="account-request-quote" aria-label="Quotation details">
+      <div className="account-request-quote-head"><span>Workshop quotation</span><b>KSh {Number(request.quote_amount_kes).toLocaleString('en-KE')}</b></div>
+      <span className={'account-request-decision '+String(request.customer_decision||'pending').toLowerCase()}>{decisionLabel(request.customer_decision)}</span>
+      <p>{decisionHelp(request.customer_decision)}</p>
+      {request.quote_note&&<div className="account-request-quote-note"><b>Workshop notes</b><span>{request.quote_note}</span></div>}
+     </section>}
+     {(request.status_history||[]).length>0&&<div className="account-order-history"><b>Workshop updates</b>{request.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
+     <div className="account-order-foot"><span>Submitted {new Date(request.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span><a className="admin-secondary account-track-link" href={'/?request='+encodeURIComponent(request.request_number)+'#service-quote'}>Review request <ArrowRight size={14}/></a></div>
     </article>)}
    </div>
    <small>Only requests submitted while signed in are linked to this account. Guest requests remain available through reference and phone tracking.</small>

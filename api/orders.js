@@ -1,7 +1,9 @@
 import { sql } from '../lib/db.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
+import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
 const clean = (value, max = 240) => String(value ?? '').trim().slice(0, max);
+const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
@@ -18,7 +20,7 @@ export default async function handler(req, res) {
       const orders = await sql`
         SELECT o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
           COALESCE(json_agg(json_build_object(
-            'name',i.product_name,'quantity',i.quantity,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes
+            'name',i.product_name,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes
           )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items,
           COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC) FROM order_status_history h WHERE h.order_id=o.id),'[]'::json) AS status_history
         FROM orders o
@@ -52,6 +54,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
+  if (!await limitPublicRequest(req, res, { scope: 'checkout', maxAttempts: 10 })) return;
+
   try {
     const body = req.body || {};
     const customer = body.customer || {};
@@ -64,8 +68,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Your checkout session is missing a valid request key. Refresh the page and try again.' });
     }
 
-    if (!customerName || !phone || !deliveryLocation) {
-      return res.status(400).json({ error: 'Name, phone number and delivery location are required.' });
+    if (customerName.length < 2 || digits(phone).length < 7 || deliveryLocation.length < 2) {
+      return res.status(400).json({ error: 'Enter your full name, a valid phone number and a delivery location.' });
     }
     if (items.length < 1 || items.length > 20) {
       return res.status(400).json({ error: 'Your bag must contain between 1 and 20 product types.' });
@@ -73,10 +77,12 @@ export default async function handler(req, res) {
 
     const normalized = items.map(item => ({
       slug: clean(item.slug, 100),
+      size: clean(item.size, 20) || null,
+      color: clean(item.color, 40) || null,
       quantity: Number(item.quantity)
     }));
 
-    if (normalized.some(item => !item.slug || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10)) {
+    if (normalized.some(item => !item.slug || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10 || (!!item.size !== !!item.color))) {
       return res.status(400).json({ error: 'One or more cart items are invalid.' });
     }
 
