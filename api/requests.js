@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { sql } from '../lib/db.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
+import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
 const clean = (value, max = 1200) => String(value ?? '').trim().slice(0, max);
 const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
@@ -13,6 +14,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
+
+  if (!await limitPublicRequest(req, res, { scope: 'service-request', maxAttempts: 10 })) return;
 
   try {
     const body = req.body || {};
