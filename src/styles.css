@@ -1920,3 +1920,7 @@ footer{gap:24px}
 .hero-visual .hero-photo{display:block;position:relative;z-index:1;width:min(112%,560px);height:auto;max-height:430px;object-fit:contain;transform:rotate(-9deg) scale(1.06);filter:drop-shadow(0 28px 24px #0008)}
 @media(max-width:850px){.hero-visual .hero-photo{width:min(115%,460px);max-height:350px}}
 @media(max-width:620px){.hero-visual .hero-photo{width:min(112%,390px);max-height:285px;transform:rotate(-8deg) scale(1.02)}}
+
+/* Transparent bespoke-footwear artwork */
+.custom-photo{mix-blend-mode:normal;max-height:430px;width:min(100%,650px);padding:22px;object-fit:contain;filter:drop-shadow(0 22px 20px rgba(58,39,24,.2))}
+@media(max-width:700px){.custom-photo{max-height:300px;padding:18px}}
