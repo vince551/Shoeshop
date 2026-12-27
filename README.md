@@ -32,7 +32,7 @@ The repository contains ordered migrations `001_shop_settings.sql` through `027_
 Before a production migration:
 1. Confirm the target is the Shoeshop production Neon project and branch.
 2. Take and verify a restorable database backup.
-3. Compare the production schema and migration history with migrations 001–026; do not blindly replay migrations already applied.
+3. Compare the production schema and migration history with migrations 001–027; do not blindly replay migrations already applied.
 4. Review each unapplied migration and run it in order using a direct (non-pooled) database connection.
 5. Verify product variants, order and service-request history, supplier restocks, invoice/payment ledgers, and inventory movements before opening the storefront.
 
