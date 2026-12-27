@@ -3230,3 +3230,25 @@ img,svg,video{max-width:100%}
 .order-next-step>small{display:block;margin-top:3px;padding-top:9px;border-top:1px solid #e8dfd3;color:#8c5439;font-size:9px;line-height:1.65}
 .order-next-step.is-cancelled{border-color:#ecd2c9;border-left-color:#a34e37;background:#f8ece7}
 .order-next-step.is-cancelled>b{color:#8d422f}
+
+
+/* Admin order fulfilment: make the next staff action scannable */
+.admin-order-next-action{
+  display:grid;
+  gap:5px;
+  margin:10px 0 12px;
+  padding:11px 13px;
+  border:1px solid #e7dfd3;
+  border-left:3px solid #a65c3d;
+  border-radius:7px;
+  background:#faf7f1;
+}
+.admin-order-next-action>b{font-size:11px;color:#39352e;line-height:1.4}
+.admin-order-next-action>span{font-size:10px;color:#766e62;line-height:1.6}
+.admin-order-next-action.priority-urgent{border-left-color:#a65c3d;background:#fbf1e9}
+.admin-order-next-action.priority-active{border-left-color:#8b9470;background:#f5f6ef}
+.admin-order-next-action.priority-closed{border-left-color:#a7a196;background:#f5f4f0}
+@media(max-width:520px){
+ .admin-order-next-action{padding:10px 11px}
+ .admin-order-next-action>b{font-size:10px}
+}
