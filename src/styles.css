@@ -2730,3 +2730,16 @@ footer{gap:24px}
  .account-request-quote-head>b{font-size:15px}
  .account-request-quote-head>span{font-size:9px}
 }
+
+
+/* Workshop quotation follow-up summary */
+.admin-request-quote-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.admin-request-quote-summary article{display:grid;gap:5px;min-width:0;padding:13px;border:1px solid var(--line,#e5ded2);border-radius:11px;background:#faf7f1}
+.admin-request-quote-summary article>span{color:#756b5e;font-size:10px;font-weight:700;line-height:1.4}
+.admin-request-quote-summary article>b{color:#332f29;font-size:23px;font-variant-numeric:tabular-nums}
+.admin-request-quote-summary article>small{color:#93897c;font-size:9px;line-height:1.45}
+.admin-request-quote-summary article:first-child{border-color:#e8dcc0;background:#fbf6e9}
+.admin-request-quote-summary article:nth-child(2){border-color:#d8e4d4;background:#f3f7f0}
+.admin-request-quote-summary article:nth-child(3){border-color:#ead7cf;background:#faf3f0}
+@media(max-width:760px){.admin-request-quote-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-request-quote-summary article{padding:11px}}
+@media(max-width:360px){.admin-request-quote-summary article>b{font-size:20px}.admin-request-quote-summary article>small{font-size:8px}}
