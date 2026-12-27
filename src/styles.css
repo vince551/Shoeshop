@@ -2671,3 +2671,23 @@ footer{gap:24px}
  .account-order-status-help{padding:9px 10px;font-size:10px}
  .account-order-payment>small{font-size:9px}
 }
+
+/* Guest order lookup clarity and mobile usability */
+.tracking-form-help{
+  grid-column:1/-1;margin:0;color:#777168;font-size:11px;line-height:1.55
+}
+.tracking-form label{min-width:0}
+.tracking-form input{width:100%;min-width:0}
+.tracking-form input:focus-visible{
+  outline:2px solid #a65c3d;outline-offset:2px;border-color:#a65c3d
+}
+.tracking-form button:disabled{opacity:.58;cursor:not-allowed}
+.tracking-result[aria-live="polite"]{overflow-wrap:anywhere}
+@media(max-width:620px){
+  .tracking-form-help{font-size:10px}
+  .tracking-form button{width:100%;min-height:46px}
+  .tracking-result{padding:16px}
+  .tracking-result-foot{gap:10px}
+  .tracking-history-row{align-items:flex-start}
+  .tracking-history-row small{text-align:left}
+}
