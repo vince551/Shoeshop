@@ -3533,3 +3533,7 @@ img,svg,video{max-width:100%}
 .admin-restock-lead-values>small{color:#81796d;font-size:9px}
 @media(max-width:520px){.admin-restock-lead-times{padding:11px}.admin-restock-lead-row{align-items:flex-start}}
 @media print{.admin-supplier-restocks .admin-restock-lead-times{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-lead-values>strong,.admin-supplier-restocks .admin-restock-lead-row .admin-restock-supplier-name>b{color:#111}.admin-supplier-restocks .admin-restock-lead-values>small,.admin-supplier-restocks .admin-restock-lead-row .admin-restock-supplier-name>small{color:#333}}
+
+ 
+.admin-reorder-timing{display:block;margin-top:3px;color:#8a573d!important;font-weight:600}
+@media print{.admin-reorder-timing{color:#333!important}}
