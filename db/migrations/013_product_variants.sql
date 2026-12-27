@@ -26,6 +26,12 @@ BEGIN
   IF jsonb_typeof(p_variants) <> 'array' OR jsonb_array_length(p_variants) > 100 THEN
     RAISE EXCEPTION 'Invalid product variants.' USING ERRCODE='22023';
   END IF;
+  IF EXISTS (
+    SELECT 1 FROM jsonb_to_recordset(p_variants) AS x(size text,color text,color_hex text,stock_quantity integer)
+    GROUP BY lower(trim(size)),lower(trim(color)) HAVING count(*)>1
+  ) THEN
+    RAISE EXCEPTION 'Each size and colour combination can only be entered once.' USING ERRCODE='22023';
+  END IF;
   -- Do not silently rewrite stock while existing orders still reference a variant.
   IF EXISTS (
     SELECT 1 FROM public.order_items oi
