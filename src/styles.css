@@ -3429,3 +3429,19 @@ img,svg,video{max-width:100%}
  .admin-supplier-restocks .admin-restock-supplier-row{grid-template-columns:1fr .7fr;padding:6px 0;border-color:#ddd}
  .admin-supplier-restocks .admin-restock-supplier-values>strong{color:#111}
 }
+
+
+/* Supplier delivery date and overdue tracking */
+.admin-restock-delivery-label{display:block;margin-top:4px;color:#81796d;font-size:9px}
+.admin-restock-overdue{display:block;margin-top:4px;color:#a33f32;font-size:9px;font-weight:700;letter-spacing:.04em}
+.admin-restock-delivery-edit{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.admin-restock-delivery-edit input{width:145px;min-height:32px;padding:6px 8px;border:1px solid #e2d9cc;border-radius:6px;background:#fffdf9;color:#39352e;font:inherit;font-size:10px}
+.admin-restock-delivery-edit button{min-height:32px;padding:6px 9px;font-size:9px}
+@media(max-width:520px){
+ .admin-restock-delivery-edit{align-items:stretch}
+ .admin-restock-delivery-edit input{flex:1;min-width:0;width:auto}
+}
+@media print{
+ .admin-supplier-restocks .admin-restock-delivery-edit{display:none!important}
+ .admin-supplier-restocks .admin-restock-overdue{color:#8a241b!important}
+}
