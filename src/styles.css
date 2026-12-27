@@ -2547,3 +2547,13 @@ footer{gap:24px}
 .account-retry{min-height:42px;padding:10px 16px;border:1px solid #ded7ca;border-radius:9px;background:#eeeae1;color:#39352e;font:600 11px 'DM Sans',sans-serif}
 .account-retry:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
 .account-retry:disabled{opacity:.55;cursor:wait}
+
+
+/* Admin order status at-a-glance */
+.admin-order-state{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.admin-order-state .admin-status-pill{display:inline-flex;align-items:center;min-height:25px;padding:5px 9px;border:1px solid #e3ded4;border-radius:999px;background:#f5f1e9;color:#514b42;font-size:9px;font-weight:700;letter-spacing:.035em;text-transform:capitalize}
+.admin-order-state .payment-paid{background:#eaf2e9;border-color:#d4e3d1;color:#365b39}
+.admin-order-state .payment-refunded,.admin-order-state .cancelled{background:#f7ece8;border-color:#ead7cf;color:#8b4c36}
+.admin-order-state .payment-failed{background:#f8ece8;border-color:#ead7cf;color:#914b37}
+.admin-detail-toggle:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
+@media(max-width:620px){.admin-order-state{gap:6px}.admin-order-state .admin-status-pill{min-height:28px}}
