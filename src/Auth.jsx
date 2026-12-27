@@ -25,7 +25,7 @@ function AuthPage(){
  const[role]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState('');
+ const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0);
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
@@ -46,7 +46,7 @@ function AuthPage(){
    if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
   }catch(error){if(live)setOrdersError(error.message||'Account history is unavailable.')}finally{if(live)setOrdersLoading(false)}})();
   return()=>{live=false};
- },[mode,session?.user?.id]);
+ },[mode,session?.user?.id,ordersReload]);
 
  const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
   if(mode==='register'){
@@ -133,7 +133,7 @@ function AuthPage(){
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
    <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
-    {ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
+    {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
      <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
      <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
      {order.status==='cancelled'?<div className="account-order-cancelled"><b>This order was cancelled.</b><span>Contact the workshop if you need help with payment or refund information.</span></div>:<div className="account-order-progress" aria-label="Order progress">{ORDER_STAGES.map((stage,index)=>{const current=ORDER_STAGES.findIndex(item=>item.status===order.status);const done=current>=0&&index<current;const active=index===current;return <div className={'account-order-progress-step'+(done?' done':'')+(active?' active':'')} key={stage.status}><span>{done?'✓':index+1}</span><small>{stage.label}</small></div>})}</div>}
