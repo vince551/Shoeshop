@@ -3156,3 +3156,10 @@ img,svg,video{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .product-detail-info .variant-swatch{transition:none}
 }
+
+/* Checkout-to-bag handoff */
+.checkout-edit-bag{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid #ded7ca;border-radius:8px;background:transparent;color:#76513c;font:600 11px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.checkout-edit-bag svg{transform:rotate(180deg)}
+.checkout-edit-bag:hover{background:#eee8dc;border-color:#bca994}
+.checkout-edit-bag:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
+@media(max-width:520px){.checkout-edit-bag{min-height:42px}}
