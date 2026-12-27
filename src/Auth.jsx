@@ -66,6 +66,7 @@ function AuthPage(){
 
  useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&path==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
  useEffect(()=>{if(session?.user){setProfileName(session.user.name||'');setProfileEmail(session.user.email||'')}},[session?.user?.id]);
+ useEffect(()=>{if(mode==='account'&&sessionChecked&&!session?.user)window.location.replace('/login')},[mode,sessionChecked,session?.user?.id]);
  useEffect(()=>{
   if(mode!=='account'||!session?.user)return;
   let live=true;
@@ -139,7 +140,7 @@ function AuthPage(){
 
  if(mode==='account'){
   if(!sessionChecked)return <main className="auth-page"><section className="auth-card"><h1>Loading account…</h1><p>Checking your secure sign-in session.</p></section></main>;
-  if(!session?.user){window.location.replace('/login');return null;}
+  if(!session?.user)return <main className="auth-page"><section className="auth-card"><h1>Returning to sign in…</h1><p>Your customer session is no longer active. Please sign in again to view account information.</p></section></main>;
   return <main className="auth-page"><a href="/" className="admin-back"><ArrowLeft size={16}/> Back to shop</a><section className="auth-card">
    <span className="admin-mark">SHOESHOP / CUSTOMER ACCOUNT</span><div className="auth-icon"><UserRound/></div>
    <h1>Welcome{session.user.name?' back, '+session.user.name.split(' ')[0]:''}.</h1><p>You are signed in as <b>{session.user.email}</b>.</p>
