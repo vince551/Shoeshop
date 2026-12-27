@@ -3290,3 +3290,15 @@ img,svg,video{max-width:100%}
 .admin-dashboard-product-info>small{color:#81796d;font-size:10px}
 .admin-dashboard-product-row>strong{flex:none;color:#51483d;font-size:11px;white-space:nowrap}
 @media(max-width:420px){.admin-dashboard-product-row{gap:9px}.admin-dashboard-product-info>b{font-size:11px}.admin-dashboard-product-row>strong{font-size:10px}}
+
+
+/* Popular products with low remaining stock */
+.admin-stock-sales-alerts{grid-column:1/-1;min-width:0}
+.admin-stock-sales-list{display:grid}
+.admin-stock-sales-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid #eee7dc}
+.admin-stock-sales-name,.admin-stock-sales-meta{display:grid;gap:4px;min-width:0}
+.admin-stock-sales-name>b{font-size:12px;color:#39352e;overflow-wrap:anywhere}
+.admin-stock-sales-name>small,.admin-stock-sales-meta>small{font-size:10px;color:#81796d}
+.admin-stock-sales-meta{text-align:right;flex:none}
+.admin-stock-sales-meta>strong{font-size:12px;color:#98573b}
+@media(max-width:420px){.admin-stock-sales-row{gap:8px}.admin-stock-sales-name>b,.admin-stock-sales-meta>strong{font-size:11px}}
