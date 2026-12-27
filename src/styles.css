@@ -3252,3 +3252,19 @@ img,svg,video{max-width:100%}
  .admin-order-next-action{padding:10px 11px}
  .admin-order-next-action>b{font-size:10px}
 }
+
+
+/* Dashboard customer follow-up queue */
+.admin-customer-followups{grid-column:1/-1}
+.admin-followup-list{display:grid;gap:0}
+.admin-followup-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid #eee7dc}
+.admin-followup-main{display:grid;gap:4px;min-width:0}
+.admin-followup-main>b{font-size:12px;color:#39352e}
+.admin-followup-main>span{font-size:11px;font-weight:650;color:#98573b}
+.admin-followup-main>small{font-size:10px;color:#81796d;overflow-wrap:anywhere}
+.admin-followup-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.admin-followup-actions .admin-whatsapp-update{margin:0}
+@media(max-width:620px){
+ .admin-followup-row{align-items:flex-start;flex-direction:column;gap:10px}
+ .admin-followup-actions{justify-content:flex-start;width:100%}
+}
