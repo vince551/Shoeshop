@@ -2,6 +2,7 @@ import { sql } from '../lib/db.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 
 const clean = (value, max = 240) => String(value ?? '').trim().slice(0, max);
+const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export default async function handler(req, res) {
@@ -64,8 +65,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Your checkout session is missing a valid request key. Refresh the page and try again.' });
     }
 
-    if (!customerName || !phone || !deliveryLocation) {
-      return res.status(400).json({ error: 'Name, phone number and delivery location are required.' });
+    if (customerName.length < 2 || digits(phone).length < 7 || deliveryLocation.length < 2) {
+      return res.status(400).json({ error: 'Enter your full name, a valid phone number and a delivery location.' });
     }
     if (items.length < 1 || items.length > 20) {
       return res.status(400).json({ error: 'Your bag must contain between 1 and 20 product types.' });
