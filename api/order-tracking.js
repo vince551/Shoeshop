@@ -1,4 +1,5 @@
 import { sql } from '../lib/db.js';
+import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
 const clean = (value, max = 120) => String(value ?? '').trim().slice(0, max);
 const digits = value => String(value ?? '').replace(/[^0-9]/g, '').slice(0, 15);
@@ -9,6 +10,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
+
+  if (!await limitPublicRequest(req, res, { scope: 'tracking', maxAttempts: 30 })) return;
 
   try {
     const phone = digits(req.body?.phone);
