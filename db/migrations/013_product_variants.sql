@@ -32,16 +32,26 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Each size and colour combination can only be entered once.' USING ERRCODE='22023';
   END IF;
-  -- Do not silently rewrite stock while existing orders still reference a variant.
+  -- A variant with a live reservation cannot be removed, but matching rows keep their IDs.
   IF EXISTS (
     SELECT 1 FROM public.order_items oi
     JOIN public.product_variants pv ON pv.id=oi.variant_id
+    JOIN public.orders o ON o.id=oi.order_id
     WHERE pv.product_id=p_product_id AND oi.reserved_stock_quantity>0
-      AND oi.order_id IN (SELECT id FROM public.orders WHERE status <> 'cancelled')
+      AND o.status NOT IN ('cancelled','completed')
+      AND NOT EXISTS (
+        SELECT 1 FROM jsonb_to_recordset(p_variants) AS x(size text,color text,color_hex text,stock_quantity integer)
+        WHERE trim(x.size)=pv.size AND trim(x.color)=pv.color
+      )
   ) THEN
-    RAISE EXCEPTION 'Variants with active order reservations cannot be replaced. Edit stock and labels individually after those orders are completed or cancelled.' USING ERRCODE='22023';
+    RAISE EXCEPTION 'A size and colour option with an active order cannot be removed. Complete or cancel the order first.' USING ERRCODE='22023';
   END IF;
-  DELETE FROM public.product_variants WHERE product_id=p_product_id;
+  DELETE FROM public.product_variants pv
+  WHERE pv.product_id=p_product_id
+    AND NOT EXISTS (
+      SELECT 1 FROM jsonb_to_recordset(p_variants) AS x(size text,color text,color_hex text,stock_quantity integer)
+      WHERE trim(x.size)=pv.size AND trim(x.color)=pv.color
+    );
   FOR v IN SELECT * FROM jsonb_to_recordset(p_variants)
     AS x(size text,color text,color_hex text,stock_quantity integer)
   LOOP
@@ -52,7 +62,9 @@ BEGIN
       RAISE EXCEPTION 'Each variant needs a size, colour, valid hex swatch and non-negative stock.' USING ERRCODE='22023';
     END IF;
     INSERT INTO public.product_variants(product_id,size,color,color_hex,stock_quantity)
-    VALUES(p_product_id,trim(v.size),trim(v.color),upper(v.color_hex),v.stock_quantity);
+    VALUES(p_product_id,trim(v.size),trim(v.color),upper(v.color_hex),v.stock_quantity)
+    ON CONFLICT(product_id,size,color) DO UPDATE SET color_hex=EXCLUDED.color_hex,
+      stock_quantity=EXCLUDED.stock_quantity,updated_at=now();
   END LOOP;
 END
 $function$;
