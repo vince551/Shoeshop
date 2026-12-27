@@ -2918,3 +2918,138 @@ img,svg,video{max-width:100%}
   background:#f5f1e8;
   color:#292a24;
 }
+
+
+/* Catalogue browsing controls — clear hierarchy and thumb-friendly mobile filters */
+.shop-section .shop-tools{
+  display:grid;
+  gap:13px;
+  align-items:start;
+}
+.shop-section .catalogue-controls{
+  display:grid;
+  gap:16px;
+  min-width:0;
+}
+.shop-section .filters{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.shop-section .filter{
+  min-height:40px;
+  padding:9px 16px;
+  border:1px solid #dcd5c9;
+  color:#625b50;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.025em;
+}
+.shop-section .filter:focus-visible,
+.shop-section .catalogue-clear:focus-visible,
+.shop-section .catalogue-actions input:focus-visible,
+.shop-section .catalogue-actions select:focus-visible{
+  outline:2px solid #a65c3d;
+  outline-offset:3px;
+}
+.shop-section .catalogue-actions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,.45fr);
+  gap:12px;
+  align-items:center;
+}
+.shop-section .catalogue-actions .searchbox{
+  min-width:0;
+  min-height:44px;
+  padding:0 13px;
+  border:1px solid #ded8cc;
+  border-radius:8px;
+  background:#fbfaf6;
+}
+.shop-section .catalogue-actions .searchbox input{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  font-size:12px;
+}
+.shop-section .sort-control{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  min-height:44px;
+  padding:0 11px;
+  border:1px solid #ded8cc;
+  border-radius:8px;
+  background:#fbfaf6;
+}
+.shop-section .sort-control span{
+  flex:none;
+  color:#847b6e;
+  font-size:9px;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.shop-section .sort-control select{
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:#302d27;
+  font-size:11px;
+}
+.shop-section .catalogue-results{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:22px;
+}
+.shop-section .catalogue-count{margin:0;color:#81796e;font-size:10px}
+.shop-section .catalogue-clear{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:32px;
+  padding:5px 9px;
+  border:1px solid #e0d6ca;
+  border-radius:999px;
+  background:transparent;
+  color:#8e553a;
+  font-size:10px;
+  font-weight:650;
+}
+.shop-section .catalogue-clear span{font-size:15px;line-height:1}
+.shop-section .catalogue-clear:hover{background:#f4eae2;border-color:#cda88f}
+@media(max-width:700px){
+  .shop-section .shop-tools{gap:11px;padding:14px 0 12px}
+  .shop-section .catalogue-controls{gap:12px}
+  .shop-section .filters{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 2px 9px;
+    margin:0 -2px;
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  .shop-section .filter{flex:0 0 auto;scroll-snap-align:start;min-height:42px;padding:9px 15px}
+  .shop-section .catalogue-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .shop-section .catalogue-actions .searchbox{grid-column:1/-1}
+  .shop-section .sort-control{width:100%;padding:0 9px;gap:5px}
+  .shop-section .sort-control span{font-size:8px}
+  .shop-section .sort-control select{font-size:10px}
+}
+@media(max-width:380px){
+  .shop-section .catalogue-actions{grid-template-columns:1fr}
+  .shop-section .catalogue-actions .searchbox{grid-column:auto}
+  .shop-section .sort-control{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .shop-section .filter{transition:none}
+}
