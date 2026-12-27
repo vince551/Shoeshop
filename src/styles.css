@@ -2580,3 +2580,17 @@ footer{gap:24px}
 .admin-product-actions button:hover{background:#292a24;color:#fff;border-color:#292a24}
 .admin-product-actions button:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
 @media(max-width:620px){.admin-product-row{grid-template-columns:54px minmax(0,1fr);gap:10px;padding:13px 4px}.admin-product-thumb{width:54px;height:54px}.admin-product-actions{grid-column:2;flex-wrap:wrap}.admin-product-actions button{min-height:42px;flex:1}}
+
+
+/* Clearer size and colour variant editor */
+.admin-variant-summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.admin-variant-summary span{display:inline-flex;align-items:center;min-height:25px;padding:4px 9px;border:1px solid #e4ded3;border-radius:999px;background:#f3efe7;color:#62594d;font-size:9px;font-weight:700}
+.admin-add-variant{flex-shrink:0;min-height:42px;white-space:nowrap}
+.admin-variant-row{grid-template-columns:1fr 1fr 64px .8fr auto;column-gap:12px;row-gap:9px}
+.admin-variant-row-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:2px}
+.admin-variant-row-heading b{font-size:10px;color:#51483d}
+.admin-variant-row-heading span{font-size:9px;color:#82796d}
+.admin-variant-row .admin-remove-variant{min-height:40px;padding:0 11px;border-radius:8px;font-size:10px}
+.admin-variant-row .admin-remove-variant:hover{border-color:#c9a99b;background:#f8eeea;color:#914b37}
+.admin-variant-editor .admin-empty{padding:18px 12px;border:1px dashed #d9d1c4;border-radius:8px;background:#f7f4ed;color:#6e665b;line-height:1.6}
+@media(max-width:620px){.admin-variant-editor .admin-panel-heading{flex-direction:column}.admin-add-variant{width:100%}.admin-variant-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:13px 0}.admin-variant-row-heading{grid-column:1/-1}.admin-variant-row label{min-width:0}.admin-variant-row label:nth-of-type(3){grid-column:1}.admin-variant-row label:nth-of-type(4){grid-column:2}.admin-variant-row .admin-remove-variant{grid-column:1/-1;width:100%;min-height:42px}}
