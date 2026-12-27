@@ -2156,4 +2156,6 @@ footer{gap:24px}
 .variant-colors{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .variant-swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9b0a4;cursor:pointer}
 .variant-swatch.selected{box-shadow:0 0 0 2px #292622}
+.variant-swatch:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(1);position:relative}
+.variant-swatch:disabled::after{content:'';position:absolute;left:50%;top:50%;width:135%;height:1px;background:#6f6258;transform:translate(-50%,-50%) rotate(-45deg)}
 .variant-swatch:focus-visible{outline:2px solid #292622;outline-offset:3px}
