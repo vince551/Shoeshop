@@ -3598,3 +3598,20 @@ img,svg,video{max-width:100%}
 .admin-restock-scorecard-metrics>div>small{grid-column:1/-1;color:#928879;font-size:9px;line-height:1.45}
 @media(max-width:640px){.admin-restock-scorecard{padding:11px}.admin-restock-scorecard-list{grid-template-columns:1fr}}
 @media print{.admin-supplier-restocks .admin-restock-scorecard{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-scorecard-card{border-color:#ddd}.admin-supplier-restocks .admin-restock-scorecard-heading>b,.admin-supplier-restocks .admin-restock-scorecard-metrics>div>strong{color:#111}.admin-supplier-restocks .admin-restock-scorecard-heading>small,.admin-supplier-restocks .admin-restock-scorecard-metrics>div>span,.admin-supplier-restocks .admin-restock-scorecard-metrics>div>small{color:#333}}
+
+
+/* Evidence-based supplier procurement decision report */
+.admin-restock-procurement-report{margin:14px 0;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fffdf9}
+.admin-restock-procurement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-restock-procurement-card{min-width:0;padding:13px;border:1px solid #eee7dc;border-radius:8px;background:#fff}
+.admin-restock-procurement-pick{display:grid;gap:5px;margin:9px 0;padding:10px;border:1px solid #e9e1d5;border-radius:7px;background:#fbf8f2}
+.admin-restock-procurement-pick>span{color:#81796d;font-size:9px;line-height:1.4}
+.admin-restock-procurement-pick>strong{color:#98573b;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.admin-restock-procurement-pick>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-restock-procurement-options{display:grid}
+.admin-restock-procurement-options>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;border-top:1px solid #eee7dc}
+.admin-restock-procurement-options>div>span{color:#514a40;font-size:10px;overflow-wrap:anywhere}
+.admin-restock-procurement-options>div>strong{color:#39352e;font-size:10px}
+.admin-restock-procurement-options>div>small{grid-column:1/-1;color:#81796d;font-size:9px;line-height:1.45}
+@media(max-width:640px){.admin-restock-procurement-report{padding:11px}.admin-restock-procurement-list{grid-template-columns:1fr}}
+@media print{.admin-supplier-restocks .admin-restock-procurement-report{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-procurement-card,.admin-supplier-restocks .admin-restock-procurement-pick{border-color:#bbb;background:#fff}.admin-supplier-restocks .admin-restock-procurement-pick>strong,.admin-supplier-restocks .admin-restock-procurement-options>div>span,.admin-supplier-restocks .admin-restock-procurement-options>div>strong{color:#111}.admin-supplier-restocks .admin-restock-procurement-pick>span,.admin-supplier-restocks .admin-restock-procurement-pick>small,.admin-supplier-restocks .admin-restock-procurement-options>div>small{color:#333}}
