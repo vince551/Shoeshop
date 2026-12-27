@@ -3211,3 +3211,22 @@ img,svg,video{max-width:100%}
   opacity:.45;
   cursor:not-allowed;
 }
+
+
+/* Customer order tracking: make the next action explicit */
+.order-next-step{
+  display:grid;
+  gap:7px;
+  margin:16px 0;
+  padding:16px 17px;
+  border:1px solid #e6d9c9;
+  border-left:3px solid #a65c3d;
+  border-radius:8px;
+  background:#f8f4ec;
+}
+.order-next-step .order-progress-title{margin:0}
+.order-next-step>b{color:#302d27;font-size:12px;line-height:1.45}
+.order-next-step>p:not(.order-progress-title){margin:0;color:#6e675c;font-size:10px;line-height:1.7}
+.order-next-step>small{display:block;margin-top:3px;padding-top:9px;border-top:1px solid #e8dfd3;color:#8c5439;font-size:9px;line-height:1.65}
+.order-next-step.is-cancelled{border-color:#ecd2c9;border-left-color:#a34e37;background:#f8ece7}
+.order-next-step.is-cancelled>b{color:#8d422f}
