@@ -25,9 +25,26 @@ https://shoeshop-rosy.vercel.app
 - Shoe repair request submission
 - Unique references for orders and service requests
 
-## Database migration
+## Database migrations
 
-Before deploying the variant-inventory release, apply `db/migrations/013_product_variants.sql` to the Shoeshop Neon database after migrations 001–012. Use a direct (non-pooled) database connection for schema migrations. Existing products remain on their current product-level stock until size/colour variants are configured in the admin dashboard.
+The repository contains ordered migrations `001_shop_settings.sql` through `026_supplier_receipt_zero_reversal.sql`. A fresh production database must be reviewed against the complete migration history, then brought forward in numerical order. Do not apply only migration 013: later storefront, customer-account, service-quotation, supplier, invoice, and inventory-ledger features depend on earlier migrations.
+
+Before a production migration:
+1. Confirm the target is the Shoeshop production Neon project and branch.
+2. Take and verify a restorable database backup.
+3. Compare the production schema and migration history with migrations 001–026; do not blindly replay migrations already applied.
+4. Review each unapplied migration and run it in order using a direct (non-pooled) database connection.
+5. Verify product variants, order and service-request history, supplier restocks, invoice/payment ledgers, and inventory movements before opening the storefront.
+
+Migrations 025–026 introduce the supplier receipt inventory ledger and allow a full receipt reversal back to zero. The recent supplier-receipt QA was performed on an isolated QA branch; it does not mean these migrations have been applied to production. Never run migrations against production without an explicit release approval.
+
+## API and hosting constraints
+
+- Keep the serverless API surface at exactly five route files: `api/admin.js`, `api/order-tracking.js`, `api/orders.js`, `api/products.js`, and `api/requests.js`. Admin resources are dispatched through `api/admin.js`.
+- The GitHub Actions build workflow verifies the Vite production build. It is not an end-to-end checkout, authentication, database migration, or live deployment test.
+- Customer order history requires a valid Neon Auth customer session. Guest order and service-request tracking uses the matching reference and phone number.
+- Checkout and service-request submissions use idempotency keys. Order stock reservation and pricing are enforced server-side.
+- M-Pesa / Daraja payment collection is intentionally deferred. Orders are pending enquiries and no online payment is collected in this release.
 
 ## Local development
 
