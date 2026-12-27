@@ -2627,3 +2627,19 @@ footer{gap:24px}
 .admin-quick-stock-actions .admin-secondary:disabled{opacity:.6;cursor:wait}
 @media(max-width:620px){.admin-quick-stock{padding:10px}.admin-quick-stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-quick-stock-actions{align-items:flex-start}.admin-quick-stock-actions .admin-secondary{width:100%}}
 @media(max-width:360px){.admin-quick-stock-grid{grid-template-columns:1fr}}
+
+
+/* Admin catalogue search and inventory filters */
+.admin-catalogue-toolbar{margin:18px 0 12px;padding:14px;border:1px solid #e7ded0;border-radius:11px;background:#faf7f1}
+.admin-catalogue-toolbar-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.admin-catalogue-toolbar-heading h3{margin:0}
+.admin-catalogue-toolbar-heading>span{color:#81776b;font-size:10px;font-weight:650}
+.admin-catalogue-filters{display:grid;grid-template-columns:minmax(190px,2fr) repeat(2,minmax(145px,1fr)) auto;align-items:end;gap:10px}
+.admin-catalogue-filters label{display:grid;gap:5px;min-width:0;color:#62584c;font-size:10px;font-weight:700}
+.admin-catalogue-filters input,.admin-catalogue-filters select{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #dcd3c5;border-radius:7px;background:#fff;color:#292622;font:inherit;font-size:11px}
+.admin-catalogue-filters input:focus-visible,.admin-catalogue-filters select:focus-visible{outline:2px solid #a45c3e;outline-offset:2px}
+.admin-catalogue-filters .admin-clear-filters{min-height:39px;padding:8px 11px;font-size:10px;white-space:nowrap}
+.admin-catalogue-filters .admin-clear-filters:disabled{opacity:.45;cursor:not-allowed}
+.admin-catalogue-empty{padding:18px 10px;text-align:center}
+@media(max-width:760px){.admin-catalogue-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-catalogue-search{grid-column:1/-1}.admin-catalogue-filters .admin-clear-filters{width:100%}}
+@media(max-width:420px){.admin-catalogue-toolbar{padding:10px}.admin-catalogue-filters{grid-template-columns:1fr}.admin-catalogue-search{grid-column:auto}.admin-catalogue-toolbar-heading{align-items:flex-start;flex-direction:column}}
