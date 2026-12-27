@@ -194,11 +194,11 @@ END
 $function$;
 
 -- Keep the legacy function signatures available to existing integrations.
-CREATE OR REPLACE FUNCTION public.place_shop_order(text,text,text,jsonb)
+CREATE OR REPLACE FUNCTION public.place_shop_order(p_customer_name text,p_phone text,p_delivery_location text,p_items jsonb)
 RETURNS jsonb LANGUAGE sql AS $function$
-  SELECT public.place_shop_order($1,$2,$3,$4,NULL::uuid,NULL::uuid);
+  SELECT public.place_shop_order(p_customer_name,p_phone,p_delivery_location,p_items,NULL::uuid,NULL::uuid);
 $function$;
-CREATE OR REPLACE FUNCTION public.place_shop_order(text,text,text,jsonb,uuid)
+CREATE OR REPLACE FUNCTION public.place_shop_order(p_customer_name text,p_phone text,p_delivery_location text,p_items jsonb,p_customer_user_id uuid)
 RETURNS jsonb LANGUAGE sql AS $function$
-  SELECT public.place_shop_order($1,$2,$3,$4,$5,NULL::uuid);
+  SELECT public.place_shop_order(p_customer_name,p_phone,p_delivery_location,p_items,p_customer_user_id,NULL::uuid);
 $function$;
