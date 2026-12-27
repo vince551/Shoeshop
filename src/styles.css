@@ -1924,3 +1924,83 @@ footer{gap:24px}
 /* Transparent bespoke-footwear artwork */
 .custom-photo{mix-blend-mode:normal;max-height:430px;width:min(100%,650px);padding:22px;object-fit:contain;filter:drop-shadow(0 22px 20px rgba(58,39,24,.2))}
 @media(max-width:700px){.custom-photo{max-height:300px;padding:18px}}
+
+/* Responsive authentication and customer account screens */
+.auth-page{
+  min-height:100vh;
+  min-height:100dvh;
+  padding:clamp(18px,4vw,38px) clamp(14px,5vw,7%);
+  padding-bottom:max(22px,env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+.auth-card{
+  width:min(480px,100%);
+  min-width:0;
+  margin:clamp(24px,6vh,64px) auto 24px;
+  padding:clamp(22px,5vw,38px);
+  gap:16px;
+}
+.auth-card h1{
+  font-size:clamp(29px,5vw,38px);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+.auth-card>p{font-size:clamp(12px,2.4vw,13px)}
+.auth-mode-tabs{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.auth-mode-tabs button{
+  min-width:0;
+  min-height:46px;
+  padding:12px 8px;
+  line-height:1.35;
+  color:#514b42;
+}
+.auth-mode-tabs button.active{
+  background:#fffefa;
+  color:#292a24;
+  border-color:#a65c3d;
+}
+.auth-form{width:100%;min-width:0;gap:15px}
+.auth-form label{min-width:0;font-size:11px}
+.auth-form input{
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:13px 12px;
+  border-radius:2px;
+  color:#292a24;
+  font-size:16px;
+}
+.auth-password-field{width:100%;min-width:0}
+.auth-password-field input{padding-right:50px}
+.auth-password-toggle{width:40px;height:40px;right:5px}
+.auth-form .admin-primary{
+  min-height:48px;
+  padding:13px 16px;
+  font-size:12px;
+}
+.auth-recovery-link{text-align:right;line-height:1.6}
+.auth-recovery-link a{display:inline-block;padding:6px 0}
+.auth-footnote{overflow-wrap:anywhere}
+.auth-account-actions>*{min-height:46px}
+.account-orders,.account-order,.account-order-top,.account-order-foot{min-width:0}
+.account-order-top,.account-order-foot{flex-wrap:wrap}
+.account-order-items,.account-order-history{overflow-wrap:anywhere}
+@media(max-width:620px){
+  .auth-page{padding:16px 14px max(20px,env(safe-area-inset-bottom))}
+  .auth-page>.admin-back{min-height:40px}
+  .auth-card{margin:18px auto;padding:24px 19px;gap:15px}
+  .auth-card h1{font-size:clamp(28px,8vw,34px)}
+  .auth-mode-tabs{gap:6px}
+  .auth-mode-tabs button{font-size:11px;padding:11px 5px}
+  .auth-form{gap:13px}
+  .auth-account-actions{display:grid;grid-template-columns:1fr}
+  .auth-account-actions>*{width:100%;justify-content:center}
+  .account-orders{padding-top:19px;margin-top:23px}
+  .account-order{padding:13px}
+}
+@media(max-width:360px){
+  .auth-page{padding-left:10px;padding-right:10px}
+  .auth-card{padding:21px 15px}
+  .auth-mode-tabs button{font-size:10px}
+  .auth-card .admin-mark{font-size:8px;letter-spacing:1.4px}
+}
