@@ -3615,3 +3615,11 @@ img,svg,video{max-width:100%}
 .admin-restock-procurement-options>div>small{grid-column:1/-1;color:#81796d;font-size:9px;line-height:1.45}
 @media(max-width:640px){.admin-restock-procurement-report{padding:11px}.admin-restock-procurement-list{grid-template-columns:1fr}}
 @media print{.admin-supplier-restocks .admin-restock-procurement-report{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-procurement-card,.admin-supplier-restocks .admin-restock-procurement-pick{border-color:#bbb;background:#fff}.admin-supplier-restocks .admin-restock-procurement-pick>strong,.admin-supplier-restocks .admin-restock-procurement-options>div>span,.admin-supplier-restocks .admin-restock-procurement-options>div>strong{color:#111}.admin-supplier-restocks .admin-restock-procurement-pick>span,.admin-supplier-restocks .admin-restock-procurement-pick>small,.admin-supplier-restocks .admin-restock-procurement-options>div>small{color:#333}}
+
+
+/* Supplier procurement CSV exports */
+.admin-restock-export-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.admin-restock-export-actions .admin-secondary{font-size:10px;padding:9px 12px}
+.admin-restock-export-actions .admin-secondary:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.admin-restock-export-actions{display:grid;grid-template-columns:1fr}.admin-restock-export-actions .admin-secondary{width:100%}}
+@media print{.admin-restock-export-actions{display:none}}
