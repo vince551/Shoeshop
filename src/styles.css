@@ -3522,3 +3522,14 @@ img,svg,video{max-width:100%}
 .admin-restock-priority-row>strong>small{font-size:9px;font-weight:500;color:#81796d}
 @media(max-width:520px){.admin-restock-purchase-summary{padding:11px}.admin-restock-priority-cards{grid-template-columns:1fr;gap:6px}.admin-restock-priority-cards>article{grid-template-columns:1fr auto;align-items:center}.admin-restock-priority-cards>article>small{grid-column:1/-1}.admin-restock-priority-list-heading{align-items:flex-start;flex-direction:column;gap:3px}}
 @media print{.admin-supplier-restocks .admin-restock-purchase-summary{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-priority-cards>article{padding:6px;border-color:#ddd}.admin-supplier-restocks .admin-restock-priority-cards>article>span,.admin-supplier-restocks .admin-restock-priority-cards>article>small,.admin-supplier-restocks .admin-restock-priority-row>div>small,.admin-supplier-restocks .admin-restock-cost-note{color:#333}.admin-supplier-restocks .admin-restock-priority-cards>article>strong,.admin-supplier-restocks .admin-restock-priority-row>strong,.admin-supplier-restocks .admin-restock-priority-row>div>b{color:#111}}
+
+ 
+/* Supplier lead-time analytics */
+.admin-restock-lead-times{margin:14px 0;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fffdf9}
+.admin-restock-lead-list{display:grid}
+.admin-restock-lead-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee7dc}
+.admin-restock-lead-values{display:grid;gap:4px;flex-shrink:0;text-align:right}
+.admin-restock-lead-values>strong{color:#51483d;font-size:11px}
+.admin-restock-lead-values>small{color:#81796d;font-size:9px}
+@media(max-width:520px){.admin-restock-lead-times{padding:11px}.admin-restock-lead-row{align-items:flex-start}}
+@media print{.admin-supplier-restocks .admin-restock-lead-times{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-lead-values>strong,.admin-supplier-restocks .admin-restock-lead-row .admin-restock-supplier-name>b{color:#111}.admin-supplier-restocks .admin-restock-lead-values>small,.admin-supplier-restocks .admin-restock-lead-row .admin-restock-supplier-name>small{color:#333}}
