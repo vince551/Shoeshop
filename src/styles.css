@@ -2835,3 +2835,44 @@ footer{gap:24px}
   .custom-copy{padding:46px 7%}
   .repair-list>div{min-height:62px;padding:12px}
 }
+
+
+/* Final narrow-screen safeguards: avoid clipped content at 320–380px */
+html{overflow-x:clip}
+body{min-width:320px;overflow-x:clip}
+img,svg,video{max-width:100%}
+.hero-copy,.hero-visual,.section-head,.product-card,.custom-copy,.repair-copy,
+.repair-list,.story-section,.contact-section,.contact-details{min-width:0}
+.hero h1,.section h2,.custom-copy h2,.repair-copy h2,.story-section h2,
+.contact-section h2{overflow-wrap:anywhere}
+.product-title h3,.product-title p,.product-meta,.repair-list b{overflow-wrap:anywhere}
+@media(max-width:620px){
+  .announcement{height:auto;min-height:31px;padding:8px 12px;line-height:1.5;letter-spacing:1.4px}
+  .hero{gap:8px}
+  .hero h1{font-size:clamp(39px,11vw,49px);letter-spacing:-1.2px}
+  .hero-actions{flex-wrap:wrap;gap:12px}
+  .hero-actions .btn{min-height:46px}
+  .trust-strip{min-width:0}
+  .trust-strip div{min-width:0;line-height:1.45;overflow-wrap:anywhere}
+  .shop-section .product-title{min-width:0}
+  .shop-section .product-title h3{overflow-wrap:anywhere}
+  .story-stats{flex-wrap:wrap;row-gap:22px}
+  .story-stats>div{min-width:72px}
+  .contact-section h2{font-size:clamp(35px,9vw,46px)}
+  footer{min-width:0}
+}
+@media(max-width:380px){
+  .hero{padding-left:6%;padding-right:6%}
+  .hero-visual{min-height:245px}
+  .hero-visual:before{width:min(250px,82vw);height:min(250px,82vw)}
+  .hero-visual:after{width:min(195px,65vw);height:min(195px,65vw)}
+  .hero-visual .hero-photo{width:100%;transform:rotate(-6deg)}
+  .trust-strip{column-gap:12px;row-gap:15px;padding-inline:6%}
+  .shop-section .product-grid{column-gap:8px}
+  .shop-section .product-card .product-image{margin-inline:6px}
+  .shop-section .product-title h3{font-size:14px}
+  .story-stats{gap:12px}
+  .story-stats b{font-size:22px}
+  .modal-overlay{padding:10px}
+  .modal{width:100%;padding:18px 14px}
+}
