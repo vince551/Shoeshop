@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="title desc">
+<title id="title">Handcrafted cognac leather loafer</title><desc id="desc">A premium cognac leather penny loafer with stitched apron toe, leather strap and dark welted sole.</desc>
+<defs>
+ <linearGradient id="leather" x1="0" y1="0" x2="0.15" y2="1"><stop stop-color="#d9954d"/><stop offset=".3" stop-color="#b96f32"/><stop offset=".68" stop-color="#8b4827"/><stop offset="1" stop-color="#61321f"/></linearGradient>
+ <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5c17c" stop-opacity=".85"/><stop offset=".45" stop-color="#d88d48" stop-opacity=".18"/><stop offset="1" stop-color="#542b1c" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="sole" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#59402f"/><stop offset=".45" stop-color="#241e1a"/><stop offset="1" stop-color="#121211"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="17"/></filter>
+ <pattern id="grain" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M2 5l2 1M14 17l2-1M20 4l1 2M7 21l1-2" stroke="#f6c58b" stroke-opacity=".15" stroke-width="1.2"/></pattern>
+</defs>
+<ellipse cx="500" cy="423" rx="420" ry="34" fill="#49382c" opacity=".2" filter="url(#shadow)"/>
+<!-- outsole and welt -->
+<path d="M71 352 Q92 390 166 397 Q285 414 422 411 L821 390 Q905 382 944 344 L950 375 Q937 423 857 438 Q677 466 430 460 L170 449 Q78 440 54 397Z" fill="url(#sole)" stroke="#171412" stroke-width="8"/>
+<path d="M72 371 Q190 421 421 423 Q704 423 873 397 Q925 387 947 365" fill="none" stroke="#a67a53" stroke-width="7"/>
+<path d="M88 389 Q231 437 431 437 Q724 438 899 407" fill="none" stroke="#c49a6c" stroke-opacity=".6" stroke-width="2" stroke-dasharray="7 8"/>
+<!-- upper -->
+<path d="M63 334 Q83 272 154 239 Q241 198 326 180 Q396 164 451 116 Q477 92 517 91 Q557 90 594 113 Q632 134 686 128 L865 112 Q929 108 950 153 Q971 197 946 269 Q930 322 887 350 Q843 377 766 380 L264 394 Q150 395 91 370 Q59 357 63 334Z" fill="url(#leather)" stroke="#65371f" stroke-width="7"/>
+<path d="M63 334 Q83 272 154 239 Q241 198 326 180 Q396 164 451 116 Q477 92 517 91 Q557 90 594 113 Q632 134 686 128 L865 112 Q929 108 950 153 Q971 197 946 269 Q930 322 887 350 Q843 377 766 380 L264 394 Q150 395 91 370 Q59 357 63 334Z" fill="url(#grain)"/>
+<!-- vamp and apron stitching -->
+<path d="M76 323 Q93 272 158 247 Q234 216 320 198 Q376 186 430 150 Q456 132 476 119" fill="none" stroke="#f2bd7d" stroke-opacity=".8" stroke-width="4"/>
+<path d="M86 337 Q130 367 225 365 Q322 362 391 327 Q437 303 466 244 Q485 207 492 146" fill="none" stroke="#63331f" stroke-width="8"/>
+<path d="M92 334 Q137 359 226 357 Q317 354 382 321 Q428 297 454 242 Q473 202 480 148" fill="none" stroke="#f3c18a" stroke-width="3" stroke-dasharray="4 8"/>
+<!-- penny strap -->
+<path d="M430 146 Q464 125 502 123 Q550 121 587 145 L633 239 Q600 263 555 270 Q508 277 465 256 L410 188Z" fill="#a95e2d" stroke="#69351f" stroke-width="8"/>
+<path d="M433 151 Q475 135 510 137 Q548 138 576 155" fill="none" stroke="#f1bd7d" stroke-width="4"/>
+<path d="M464 183 Q503 168 553 178 L574 218 Q526 235 484 221Z" fill="#4b281b" stroke="#d89b5f" stroke-width="6"/>
+<path d="M478 193 Q518 181 550 190" fill="none" stroke="#e6b278" stroke-width="3"/>
+<!-- quarter seam and collar -->
+<path d="M589 143 Q673 164 747 151 L875 133 Q926 130 941 164" fill="none" stroke="#f0b979" stroke-width="5" stroke-opacity=".8"/>
+<path d="M597 152 Q678 179 757 166 L879 149" fill="none" stroke="#5c2f1d" stroke-width="3"/>
+<path d="M640 130 Q701 81 806 69 Q900 57 945 105 Q961 123 950 151 Q927 110 873 111 L690 137Z" fill="#1e1b19" stroke="#8b4a2a" stroke-width="8"/>
+<path d="M680 119 Q778 82 881 88 Q922 91 947 116" fill="none" stroke="#d99b61" stroke-width="4"/>
+<!-- leather highlights -->
+<path d="M106 313 Q151 264 259 237 Q351 215 405 180" fill="none" stroke="url(#highlight)" stroke-width="22" stroke-linecap="round" opacity=".7"/>
+<path d="M145 346 Q270 379 389 333" fill="none" stroke="#f4c68d" stroke-opacity=".25" stroke-width="12" stroke-linecap="round"/>
+<path d="M658 194 Q786 172 906 157" fill="none" stroke="#f5c58a" stroke-opacity=".23" stroke-width="10" stroke-linecap="round"/>
+<!-- heel block -->
+<path d="M846 380 L933 354 L939 405 Q922 430 858 438 L837 434Z" fill="#3a2920" stroke="#1a1714" stroke-width="5"/>
+<path d="M853 399 Q898 396 935 379" fill="none" stroke="#a77a53" stroke-width="4"/>
+</svg>
