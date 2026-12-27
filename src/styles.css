@@ -3163,3 +3163,30 @@ img,svg,video{max-width:100%}
 .checkout-edit-bag:hover{background:#eee8dc;border-color:#bca994}
 .checkout-edit-bag:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
 @media(max-width:520px){.checkout-edit-bag{min-height:42px}}
+
+
+/* Checkout inventory guard: keep stale selections visible and explain the correction */
+.cart-stock-warning,.checkout-stock-warning{
+  display:block;
+  margin:7px 0;
+  color:#9a4f32;
+  font-size:11px;
+  font-weight:650;
+  line-height:1.5;
+}
+.cart-stock-warning{
+  padding:7px 9px;
+  border-left:2px solid #a65c3d;
+  border-radius:0 6px 6px 0;
+  background:#f8eee7;
+}
+.checkout-stock-warning{
+  padding:10px 12px;
+  border:1px solid #e6c7b4;
+  border-radius:8px;
+  background:#fbf1e9;
+}
+.cart-bottom .btn:disabled,.checkout-form .btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
