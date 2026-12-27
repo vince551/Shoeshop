@@ -2743,3 +2743,12 @@ footer{gap:24px}
 .admin-request-quote-summary article:nth-child(3){border-color:#ead7cf;background:#faf3f0}
 @media(max-width:760px){.admin-request-quote-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-request-quote-summary article{padding:11px}}
 @media(max-width:360px){.admin-request-quote-summary article>b{font-size:20px}.admin-request-quote-summary article>small{font-size:8px}}
+
+
+.admin-request-quote-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0 12px}
+.admin-request-decision{display:inline-flex;align-items:center;min-height:24px;padding:4px 8px;border:1px solid #e4dccf;border-radius:999px;background:#f4f0e8;color:#685c4c;font-size:9px;font-weight:750;line-height:1.3}
+.admin-request-decision.pending{background:#f7f0df;border-color:#e8dcc0;color:#916323}
+.admin-request-decision.accepted{background:#edf4ea;border-color:#d6e5d1;color:#365b39}
+.admin-request-decision.declined{background:#f8eeea;border-color:#ead7cf;color:#8b4c36}
+.admin-request-decision.not-quoted{background:#f1efeb;border-color:#e1ddd6;color:#777066}
+.admin-request-quote-status>b{color:#65513f;font-size:11px;font-variant-numeric:tabular-nums}
