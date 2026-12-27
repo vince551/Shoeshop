@@ -3479,3 +3479,21 @@ img,svg,video{max-width:100%}
 .admin-restock-leader-note{margin:10px 0;padding:10px 12px;border-left:2px solid #c6b9a4;background:#faf8f3}
 @media(max-width:520px){.admin-restock-leader{padding:11px}.admin-restock-leader>strong{font-size:18px}}
 @media print{.admin-supplier-restocks .admin-restock-leader{background:#fff;border-color:#bbb}.admin-supplier-restocks .admin-restock-leader>div>b,.admin-supplier-restocks .admin-restock-leader>span{color:#111}.admin-supplier-restocks .admin-restock-leader>strong{color:#111}}
+
+ 
+/* Supplier product-level cost trends */
+.admin-restock-cost-trends{margin:14px 0 8px;padding:14px;border:1px solid #e9e1d5;border-radius:9px;background:#fffdf9}
+.admin-restock-cost-note{margin:0 0 8px;color:#81796d;font-size:9px;line-height:1.6}
+.admin-restock-cost-list{display:grid}
+.admin-restock-cost-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.65fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #eee7dc}
+.admin-restock-cost-name,.admin-restock-cost-values{display:grid;gap:5px;min-width:0}
+.admin-restock-cost-name>b{color:#39352e;font-size:11px;overflow-wrap:anywhere}
+.admin-restock-cost-name>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-restock-cost-values>strong{color:#51483d;font-size:12px}
+.admin-restock-cost-values>strong>small{color:#81796d;font-size:9px;font-weight:500}
+.admin-restock-cost-values>span{font-size:9px;font-weight:700;line-height:1.5}
+.admin-restock-cost-values .cost-up{color:#a34e37}
+.admin-restock-cost-values .cost-down{color:#66764e}
+.admin-restock-cost-values .cost-flat{color:#81796d}
+@media(max-width:520px){.admin-restock-cost-trends{padding:11px}.admin-restock-cost-row{grid-template-columns:1fr;gap:6px}}
+@media print{.admin-supplier-restocks .admin-restock-cost-trends{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-cost-note,.admin-supplier-restocks .admin-restock-cost-name>small{color:#333}.admin-supplier-restocks .admin-restock-cost-name>b,.admin-supplier-restocks .admin-restock-cost-values>strong,.admin-supplier-restocks .admin-restock-cost-values>span{color:#111}.admin-supplier-restocks .admin-restock-cost-row{grid-template-columns:1fr .7fr;padding:6px 0;border-color:#ddd}}
