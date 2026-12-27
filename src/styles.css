@@ -3497,3 +3497,7 @@ img,svg,video{max-width:100%}
 .admin-restock-cost-values .cost-flat{color:#81796d}
 @media(max-width:520px){.admin-restock-cost-trends{padding:11px}.admin-restock-cost-row{grid-template-columns:1fr;gap:6px}}
 @media print{.admin-supplier-restocks .admin-restock-cost-trends{margin:0 0 12px;padding:8px;border:1px solid #bbb;background:#fff;break-inside:avoid}.admin-supplier-restocks .admin-restock-cost-note,.admin-supplier-restocks .admin-restock-cost-name>small{color:#333}.admin-supplier-restocks .admin-restock-cost-name>b,.admin-supplier-restocks .admin-restock-cost-values>strong,.admin-supplier-restocks .admin-restock-cost-values>span{color:#111}.admin-supplier-restocks .admin-restock-cost-row{grid-template-columns:1fr .7fr;padding:6px 0;border-color:#ddd}}
+
+ 
+/* Reorder planner incoming-stock context */
+.admin-reorder-quantity>small{line-height:1.55}
