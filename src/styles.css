@@ -3662,3 +3662,10 @@ img,svg,video{max-width:100%}
 @media(max-width:760px){.admin-quotation-form{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-quotation-comparisons article,.admin-quotation-list article{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(max-width:460px){.admin-quotation-form{grid-template-columns:1fr}.admin-quotation-wide,.admin-quotation-form .admin-restock-submit{grid-column:auto}.admin-quotation-panel{padding:14px}}
 @media print{.admin-quotation-form{display:none}.admin-quotation-panel{break-inside:avoid}.admin-quotation-comparisons article,.admin-quotation-list article{break-inside:avoid}}
+
+/* Supplier quotation decision controls */
+.admin-quotation-actions{display:grid;gap:7px;justify-items:start}
+.admin-quotation-actions>div{display:flex;flex-wrap:wrap;gap:7px}
+.admin-quotation-status{font-weight:700;color:#80543c!important}
+@media(max-width:760px){.admin-quotation-actions{width:100%}.admin-quotation-actions>div{width:100%}.admin-quotation-actions button{flex:1}}
+@media print{.admin-quotation-actions button{display:none}}
