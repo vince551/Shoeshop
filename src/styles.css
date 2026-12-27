@@ -3623,3 +3623,9 @@ img,svg,video{max-width:100%}
 .admin-restock-export-actions .admin-secondary:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:640px){.admin-restock-export-actions{display:grid;grid-template-columns:1fr}.admin-restock-export-actions .admin-secondary{width:100%}}
 @media print{.admin-restock-export-actions{display:none}}
+
+
+/* Supplier purchase-order print action */
+.admin-restock-order-print{margin:0 0 8px;font-size:10px;padding:8px 10px}
+@media(max-width:640px){.admin-restock-order-print{width:100%}}
+@media print{.admin-restock-order-print{display:none}}
