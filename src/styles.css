@@ -3278,3 +3278,15 @@ img,svg,video{max-width:100%}
 .admin-dashboard-sales>article>small{font-size:10px;line-height:1.4;color:#928879}
 @media(max-width:760px){.admin-dashboard-sales{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-dashboard-sales>article{padding:13px}}
 @media(max-width:360px){.admin-dashboard-sales{gap:7px}.admin-dashboard-sales>article{padding:11px}.admin-dashboard-sales>article>b{font-size:17px}}
+
+
+/* Dashboard weekly product sales */
+.admin-dashboard-product-sales{grid-column:1/-1;min-width:0}
+.admin-dashboard-product-list{display:grid;gap:0}
+.admin-dashboard-product-row{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 0;border-top:1px solid #eee7dc}
+.admin-dashboard-product-rank{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#f2eee6;color:#8e553a;font-size:11px;font-weight:750}
+.admin-dashboard-product-info{display:grid;gap:4px;flex:1;min-width:0}
+.admin-dashboard-product-info>b{color:#39352e;font-size:12px;overflow-wrap:anywhere}
+.admin-dashboard-product-info>small{color:#81796d;font-size:10px}
+.admin-dashboard-product-row>strong{flex:none;color:#51483d;font-size:11px;white-space:nowrap}
+@media(max-width:420px){.admin-dashboard-product-row{gap:9px}.admin-dashboard-product-info>b{font-size:11px}.admin-dashboard-product-row>strong{font-size:10px}}
