@@ -52,7 +52,11 @@ function AuthPage(){
   if(mode==='register'){
    const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});
    if(error)throw new Error(error.message||'Registration failed.');
-   setSession(data?.user?{user:data.user}:null);window.location.href='/account';return;
+   const{data:sessionData}=await authClient.getSession();
+   if(sessionData?.user){setSession(sessionData);window.location.href='/account';return;}
+   setMode('login');setPassword('');
+   setMessage('Your account has been created. If email verification is required, check your inbox and verify your address before signing in.');
+   return;
   }
   const ownerResponse=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim().toLowerCase(),password})});
   if(ownerResponse.ok){window.location.href='/admin';return;}
