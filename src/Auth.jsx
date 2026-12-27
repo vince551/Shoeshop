@@ -117,7 +117,7 @@ function AuthPage(){
    <div className="account-orders"><div className="account-orders-head"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div>
     {ordersLoading?<p>Loading your order history…</p>:ordersError?<p className="admin-alert" role="alert">{ordersError}</p>:orders.length===0?<p>You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
      <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{String(order.status).replaceAll('_',' ')}</span></div>
-     <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}</p>)}</div>
+     <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
      {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{String(event.status).replaceAll('_',' ')}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
      <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span></div>
     </article>)}
