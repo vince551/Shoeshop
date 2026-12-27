@@ -3537,3 +3537,15 @@ img,svg,video{max-width:100%}
  
 .admin-reorder-timing{display:block;margin-top:3px;color:#8a573d!important;font-weight:600}
 @media print{.admin-reorder-timing{color:#333!important}}
+
+ 
+/* Stock-out risk panel */
+.admin-stockout-list{display:grid}
+.admin-stockout-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #eee7dc}
+.admin-stockout-row>div{display:grid;gap:4px;min-width:0}
+.admin-stockout-row>div>b{color:#39352e;font-size:11px}
+.admin-stockout-row>div>small{color:#81796d;font-size:9px;line-height:1.5}
+.admin-stockout-row>strong{flex-shrink:0;padding:5px 8px;border-radius:5px;background:#f4e8df;color:#8a573d;font-size:9px}
+.admin-stockout-row>strong.is-high{background:#f5dfd9;color:#9c3e2c}
+@media(max-width:520px){.admin-stockout-row{align-items:flex-start;flex-direction:column;gap:7px}}
+@media print{.admin-stockout-row>div>b,.admin-stockout-row>div>small,.admin-stockout-row>strong{color:#111!important;background:#fff;border:1px solid #bbb}}
