@@ -2197,3 +2197,68 @@ footer{gap:24px}
  .tracking-result-foot>span{min-width:0;overflow-wrap:anywhere}
  .tracking-payment{align-items:flex-start}
 }
+
+
+/* Workshop workspace refinement — consistent surfaces, hierarchy and touch targets */
+.admin-shell{background:#f5f3ed;color:#292a24}
+.admin-main{width:min(1180px,100%);margin-inline:auto}
+.admin-heading{gap:20px;margin-bottom:24px}
+.admin-heading h1{letter-spacing:-.035em}
+.admin-heading>div>p:last-child{max-width:560px;line-height:1.7}
+.admin-top{box-shadow:0 1px 0 rgba(41,42,36,.08)}
+.admin-top .brand{line-height:1.05}
+.admin-top .brand small{letter-spacing:.16em}
+.admin-tabs{display:flex;gap:7px;padding:0 0 12px;margin:0 0 20px;border-bottom:1px solid #ded9ce}
+.admin-tabs button{min-height:44px;padding:10px 14px;border:1px solid transparent;border-radius:10px;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.admin-tabs button.active{background:#fff;border-color:#e4ddd2;box-shadow:0 3px 12px rgba(45,38,28,.045)}
+.admin-stats-wide{gap:14px;margin-bottom:20px}
+.admin-stats-wide article{min-height:126px;border:1px solid #e2ddd2;border-radius:14px;background:#fff;padding:19px;gap:8px}
+.admin-stats-wide article>svg,.admin-stats-wide article>.admin-stat-mark{color:#a65c3d}
+.admin-stats-wide article b{font-size:clamp(21px,2.2vw,28px);line-height:1.2;overflow-wrap:anywhere}
+.admin-stats-wide article span{font-size:10px;letter-spacing:.07em}
+.admin-stats-wide article small{line-height:1.5;color:#746d63}
+.admin-panel{border:1px solid #e5dfd4;border-radius:15px;background:#fff;padding:clamp(18px,2.4vw,27px);box-shadow:0 5px 18px rgba(45,38,28,.035)}
+.admin-dashboard-grid,.admin-analytics-grid{gap:16px}
+.admin-panel-heading{gap:14px;margin-bottom:17px}
+.admin-panel-heading h2{font-size:clamp(19px,2vw,23px);letter-spacing:-.015em}
+.admin-action-grid{gap:10px}
+.admin-action-grid button{min-height:76px;padding:14px;border:1px solid #e5dfd4;border-radius:12px}
+.admin-action-grid button>svg{color:#a65c3d;flex-shrink:0}
+.admin-watch-row,.admin-recent-row{gap:12px;padding:14px 0}
+.admin-watch-row>span,.admin-recent-row>span{min-width:0}
+.admin-watch-row small,.admin-recent-row small{line-height:1.55}
+.admin-status-pill{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.025em}
+.admin-record{padding:19px 0}
+.admin-record-top{gap:14px}
+.admin-detail-panel{border-radius:12px;padding:17px}
+.admin-list-tools{gap:12px;margin:18px 0}
+.admin-list-tools label{display:grid;gap:7px}
+.admin-list-tools input,.admin-list-tools select,.admin-product-form input,.admin-product-form select,.admin-product-form textarea,.admin-record select{min-height:45px;border-radius:9px}
+.admin-product-form{gap:18px}
+.admin-product-form fieldset,.admin-variant-editor{border-radius:12px}
+.admin-image-preview{border:1px solid #e4ded3;border-radius:12px;overflow:hidden}
+.admin-alert{border:1px solid #e8cbbd;border-left:4px solid #a65c3d;border-radius:10px;background:#fbf3ee;color:#68422f;padding:13px 16px}
+.admin-empty{border-radius:11px;padding:16px}
+.admin-primary,.admin-secondary,.admin-refresh,.admin-logout{min-height:43px;border-radius:9px}
+.admin-primary:hover,.admin-secondary:hover{filter:brightness(.97)}
+.admin-shell button:focus-visible,.admin-shell a:focus-visible,.admin-shell input:focus-visible,.admin-shell select:focus-visible,.admin-shell textarea:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
+@media(max-width:760px){
+ .admin-main{padding:24px 14px 42px}
+ .admin-heading{align-items:flex-start}
+ .admin-stats-wide{gap:9px}
+ .admin-stats-wide article{min-height:116px;padding:14px;border-radius:12px}
+ .admin-tabs{margin-right:-14px;padding-right:14px;scroll-snap-type:x proximity}
+ .admin-tabs button{scroll-snap-align:start}
+ .admin-panel{padding:17px;border-radius:13px}
+ .admin-action-grid button{min-height:70px}
+}
+@media(max-width:420px){
+ .admin-top .brand small{font-size:8px}
+ .admin-top>div{gap:6px}
+ .admin-top .admin-secondary{padding:9px 10px;font-size:10px}
+ .admin-heading{gap:12px}
+ .admin-heading>.admin-secondary{flex-shrink:0;padding:9px 10px}
+ .admin-stats-wide article b{font-size:20px}
+ .admin-panel-heading{align-items:flex-start}
+ .admin-result-count{font-size:10px}
+}
