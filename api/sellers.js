@@ -189,11 +189,12 @@ export default async function handler(req,res) {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
       const transitions={pending:['accepted','cancelled'],accepted:['preparing','cancelled'],preparing:['ready','cancelled'],ready:['delivered','cancelled']};
       if(!Number.isSafeInteger(id)||id<1||!['accepted','preparing','ready','delivered','cancelled'].includes(status)) return res.status(400).json({error:'Invalid seller order update.'});
-      const [current]=await sql`SELECT id,status FROM marketplace_seller_orders WHERE id=${id} AND seller_id=${seller.id}`;
-      if(!current) return res.status(404).json({error:'Seller order not found.'});
-      if(!(transitions[current.status]||[]).includes(status)) return res.status(409).json({error:'That order status transition is not allowed.'});
-      const [updated]=await sql`UPDATE marketplace_seller_orders SET status=${status},updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,order_id,status`;
-      await sql`INSERT INTO marketplace_seller_order_history(seller_order_id,status) VALUES(${id},${status})`;
+      const [result]=await sql`SELECT marketplace_update_seller_order_status(${seller.id},${id},${status}) AS outcome`;
+      const outcome=result?.outcome||{};
+      if(outcome.result==='not_found') return res.status(404).json({error:'Seller order not found.'});
+      if(outcome.result==='invalid_transition') return res.status(409).json({error:'That order status transition is not allowed.'});
+      if(outcome.result!=='updated') return res.status(409).json({error:'The seller order could not be updated. Refresh and try again.'});
+      const updated=outcome.seller_order;
       try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
       catch(pushError) { console.error('Customer order push dispatch failed:',pushError); }
       return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
