@@ -9,6 +9,86 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  if (req.query?.resource === 'notifications') {
+    try {
+      const userId = await getCustomerUserId(req);
+      if (!userId) return res.status(401).json({ error: 'Please sign in to view notifications.' });
+      if (req.method === 'GET') {
+        const notifications = await sql`
+          SELECT n.id,n.order_id,n.seller_order_id,n.status,n.title,n.message,n.created_at,n.read_at,
+            o.order_number,o.phone
+          FROM marketplace_customer_order_notifications n
+          JOIN orders o ON o.id=n.order_id
+          WHERE o.customer_user_id=${userId}
+          ORDER BY n.created_at DESC,n.id DESC
+          LIMIT 100
+        `;
+        const [counts] = await sql`
+          SELECT COUNT(*)::int AS total_count,
+            COUNT(*) FILTER (WHERE n.read_at IS NULL)::int AS unread_count
+          FROM marketplace_customer_order_notifications n
+          JOIN orders o ON o.id=n.order_id
+          WHERE o.customer_user_id=${userId}
+        `;
+        return res.status(200).json({ notifications, ...counts });
+      }
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'GET, POST');
+        return res.status(405).json({ error: 'Method not allowed.' });
+      }
+      const body=req.body||{}, action=String(body.action||'');
+      const id=Number(body.notification_id);
+      if (action==='read' || action==='unread') {
+        if (!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
+        const [updated]=await sql`
+          UPDATE marketplace_customer_order_notifications n
+          SET read_at=${action==='read'?sql`NOW()`:sql`NULL`}
+          FROM orders o
+          WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.id=${id}
+          RETURNING n.id,n.read_at
+        `;
+        if(!updated)return res.status(404).json({error:'Notification not found.'});
+        return res.status(200).json({notification:updated});
+      }
+      if(action==='read-all') {
+        const [result]=await sql`
+          WITH updated AS (
+            UPDATE marketplace_customer_order_notifications n SET read_at=NOW()
+            FROM orders o WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.read_at IS NULL
+            RETURNING n.id
+          ) SELECT COUNT(*)::int AS updated_count FROM updated
+        `;
+        return res.status(200).json({updated_count:result.updated_count});
+      }
+      if(action==='delete') {
+        if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Choose a valid notification.'});
+        const [deleted]=await sql`
+          DELETE FROM marketplace_customer_order_notifications n USING orders o
+          WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.id=${id}
+          RETURNING n.id
+        `;
+        if(!deleted)return res.status(404).json({error:'Notification not found.'});
+        return res.status(200).json({deleted:true});
+      }
+      if(action==='clear-read' || action==='clear-all') {
+        const [result]=await sql`
+          WITH deleted AS (
+            DELETE FROM marketplace_customer_order_notifications n USING orders o
+            WHERE n.order_id=o.id AND o.customer_user_id=${userId}
+              AND (${action==='clear-all'} OR n.read_at IS NOT NULL)
+            RETURNING n.id
+          ) SELECT COUNT(*)::int AS deleted_count FROM deleted
+        `;
+        return res.status(200).json({deleted_count:result.deleted_count});
+      }
+      return res.status(400).json({error:'Unsupported notification action.'});
+    } catch(error) {
+      if(error.statusCode)return res.status(error.statusCode).json({error:error.message});
+      console.error('Customer notifications error:',error);
+      return res.status(500).json({error:'Unable to update notifications right now.'});
+    }
+  }
+
   if (req.query?.resource === 'account') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');
