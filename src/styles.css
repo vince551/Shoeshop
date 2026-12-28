@@ -4537,3 +4537,24 @@ footer:not(.admin-footer) a:focus-visible{
     padding-inline:15px;
   }
 }
+
+
+/* Keep the opened mobile side navigation anchored to the viewport */
+.nav-backdrop{
+  position:fixed !important;
+  inset:0 !important;
+  height:100dvh;
+  overflow:hidden;
+}
+.nav-drawer{
+  position:fixed !important;
+  top:0;
+  left:0;
+  bottom:0;
+  height:100dvh;
+  min-height:100dvh;
+  max-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
