@@ -117,7 +117,7 @@ BEGIN
       (SUM(oi.line_total_kes)-ROUND(SUM(oi.line_total_kes)*0.10))::INTEGER
     FROM order_items oi
     JOIN products p ON p.id=oi.product_id
-    WHERE oi.order_id=NEW.id
+    WHERE oi.order_id=NEW.id AND p.seller_id IS NOT NULL
     GROUP BY p.seller_id
     ON CONFLICT (order_id,seller_id) DO NOTHING;
 
