@@ -96,7 +96,14 @@ export default async function handler(req, res) {
           FROM marketplace_seller_orders so
           JOIN marketplace_sellers ms ON ms.id=so.seller_id
           WHERE so.order_id=o.id
-        ), '[]'::json) AS seller_fulfilments
+        ), '[]'::json) AS seller_fulfilments,
+        COALESCE((
+          SELECT json_agg(json_build_object('status',n.status,'title',n.title,'message',n.message,'created_at',n.created_at,'seller_name',ms.display_name) ORDER BY n.created_at DESC)
+          FROM marketplace_customer_order_notifications n
+          JOIN marketplace_seller_orders so ON so.id=n.seller_order_id
+          JOIN marketplace_sellers ms ON ms.id=so.seller_id
+          WHERE n.order_id=o.id
+        ), '[]'::json) AS customer_notifications
       FROM orders o
       LEFT JOIN order_items i ON i.order_id = o.id
       WHERE o.order_number = ${orderNumber}
