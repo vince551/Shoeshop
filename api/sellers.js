@@ -163,9 +163,9 @@ export default async function handler(req,res) {
     }
     if(body.action==='product') {
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
-      const description=clean(body.description,2000), image=clean(body.image_url,1000), stock=body.stock_quantity===''||body.stock_quantity==null?null:Number(body.stock_quantity);
+      const description=clean(body.description,2000), image=clean(body.image_url,250000), stock=body.stock_quantity===''||body.stock_quantity==null?null:Number(body.stock_quantity);
       if(name.length<2||!category||!Number.isSafeInteger(price)||price<1||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0))) return res.status(400).json({error:'Enter a product name, category, valid price and stock quantity.'});
-      if(image&&!/^https:\/\//i.test(image)) return res.status(400).json({error:'Use a secure HTTPS image URL.'});
+      const secureImageUrl=!image||/^https:\/\//i.test(image); const uploadedImage=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)&&image.length<=250000&&Math.floor((image.split(',')[1]?.length||0)*3/4)<=180*1024; if(!secureImageUrl&&!uploadedImage) return res.status(400).json({error:'Upload a PNG, JPG or WebP photo up to 180 KB, or use a secure HTTPS image URL.'});
       const [subscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       let payment=null,planType='subscription',listingFee=0;
       if(!subscription) {
