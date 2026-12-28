@@ -9,6 +9,45 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  if (req.query?.resource === 'push') {
+    try {
+      if(req.method==='GET') {
+        return res.status(200).json({enabled:Boolean(process.env.VAPID_PUBLIC_KEY),public_key:process.env.VAPID_PUBLIC_KEY||null});
+      }
+      if(req.method!=='POST') {
+        res.setHeader('Allow','GET, POST');
+        return res.status(405).json({error:'Method not allowed.'});
+      }
+      const userId=await getCustomerUserId(req);
+      if(!userId)return res.status(401).json({error:'Please sign in to manage push notifications.'});
+      if(!process.env.VAPID_PUBLIC_KEY||!process.env.VAPID_PRIVATE_KEY||!process.env.VAPID_SUBJECT)
+        return res.status(503).json({error:'Browser notifications are not configured yet.'});
+      const body=req.body||{};
+      if(body.action==='subscribe') {
+        const sub=body.subscription||{};
+        const endpoint=String(sub.endpoint||'');
+        const p256dh=String(sub.keys?.p256dh||''), auth=String(sub.keys?.auth||'');
+        if(!endpoint.startsWith('https://')||endpoint.length>3000||!p256dh||!auth||p256dh.length>500||auth.length>500)
+          return res.status(400).json({error:'Invalid browser push subscription.'});
+        await sql`INSERT INTO marketplace_customer_push_subscriptions(user_id,endpoint,p256dh,auth)
+          VALUES(${userId},${endpoint},${p256dh},${auth})
+          ON CONFLICT(endpoint) DO UPDATE SET user_id=EXCLUDED.user_id,p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,updated_at=NOW()`;
+        return res.status(200).json({subscribed:true});
+      }
+      if(body.action==='unsubscribe') {
+        const endpoint=String(body.endpoint||'');
+        if(!endpoint.startsWith('https://')||endpoint.length>3000)return res.status(400).json({error:'Invalid browser push endpoint.'});
+        await sql`DELETE FROM marketplace_customer_push_subscriptions WHERE user_id=${userId} AND endpoint=${endpoint}`;
+        return res.status(200).json({subscribed:false});
+      }
+      return res.status(400).json({error:'Unsupported push notification action.'});
+    } catch(error) {
+      if(error.statusCode)return res.status(error.statusCode).json({error:error.message});
+      console.error('Customer push subscription error:',error);
+      return res.status(500).json({error:'Unable to update browser notifications.'});
+    }
+  }
+
   if (req.query?.resource === 'notifications') {
     try {
       const userId = await getCustomerUserId(req);
