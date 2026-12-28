@@ -23,9 +23,12 @@ export default async function handler(req,res) {
     if (!userId) return res.status(401).json({error:'Sign in to access the seller marketplace.'});
     if (req.method === 'GET') {
       const seller = await sellerFor(userId);
-      const packages = await sql`SELECT code,name,product_limit,fee_kes FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
-      if (!seller) return res.status(200).json({seller:null,packages});
-      const products = await sql`SELECT id,slug,name,category,description,price_kes,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
+      const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
+      if (!seller) return res.status(200).json({seller:null,packages,subscription:null});
+      await sql`UPDATE marketplace_seller_subscriptions SET status='expired' WHERE seller_id=${seller.id} AND status='active' AND expires_at<=NOW()`;
+      await sql`UPDATE products SET active=FALSE WHERE seller_id=${seller.id} AND listing_plan_type='subscription' AND listing_status='approved' AND NOT EXISTS (SELECT 1 FROM marketplace_seller_subscriptions ss WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW())`;
+      const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
+      const products = await sql`SELECT id,slug,name,category,description,price_kes,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
       await sql`INSERT INTO marketplace_seller_orders(order_id,seller_id)
         SELECT DISTINCT oi.order_id,p.seller_id FROM order_items oi JOIN products p ON p.id=oi.product_id
         WHERE p.seller_id=${seller.id} ON CONFLICT(order_id,seller_id) DO NOTHING`;
@@ -35,10 +38,10 @@ export default async function handler(req,res) {
         FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
         JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
         WHERE so.seller_id=${seller.id} GROUP BY so.id,o.id ORDER BY o.created_at DESC LIMIT 200`;
-      const payments = await sql`SELECT lp.id,lp.package_code,p.name AS package_name,lp.amount_kes,lp.payment_status,lp.payment_reference,lp.verified_at,lp.created_at,lp.product_ids, p.product_limit FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.seller_id=${seller.id} ORDER BY lp.created_at DESC`;
+      const payments = await sql`SELECT lp.id,lp.package_code,p.name AS package_name,lp.amount_kes,lp.payment_status,lp.payment_reference,lp.verified_at,lp.created_at,lp.product_ids,p.product_limit,p.billing_type,p.duration_days FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.seller_id=${seller.id} ORDER BY lp.created_at DESC`;
       const payouts = await sql`SELECT id,amount_kes,phone,status,admin_note,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [earnings] = await sql`SELECT COALESCE(SUM(gross_sales_kes),0)::int AS gross_sales_kes,COALESCE(SUM(commission_kes),0)::int AS commission_kes,COALESCE(SUM(seller_amount_kes),0)::int AS seller_amount_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status='eligible'),0)::int AS available_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status='paid'),0)::int AS paid_out_kes FROM marketplace_commission_ledger WHERE seller_id=${seller.id}`;
-      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings});
+      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,subscription});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -58,10 +61,10 @@ export default async function handler(req,res) {
 
     if(body.action==='listing-payment') {
       const code=clean(body.package_code,40);
-      const [pack]=await sql`SELECT code,name,product_limit,fee_kes FROM marketplace_listing_packages WHERE code=${code} AND active=TRUE`;
+      const [pack]=await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE code=${code} AND active=TRUE`;
       if(!pack) return res.status(400).json({error:'Choose an available advertising package.'});
       const [payment]=await sql`INSERT INTO marketplace_listing_payments(seller_id,package_code,amount_kes) VALUES(${seller.id},${pack.code},${pack.fee_kes}) RETURNING id,package_code,amount_kes,payment_status,created_at`;
-      return res.status(201).json({payment,paybill_phone:'+254718896349',message:'Send the exact package amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code for administrator verification. Your listing is not active until payment is verified and the product is approved.'});
+      return res.status(201).json({payment,paybill_phone:'+254718896349',message:pack.billing_type==='subscription'?'Send the exact subscription amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code. The subscription starts after administrator verification.':'Send the exact per-product amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code for administrator verification.'});
     }
     if(body.action==='submit-reference') {
       const id=Number(body.payment_id), reference=clean(body.payment_reference,80).toUpperCase();
@@ -73,14 +76,20 @@ export default async function handler(req,res) {
     if(body.action==='product') {
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
       const description=clean(body.description,2000), image=clean(body.image_url,1000), stock=body.stock_quantity===''||body.stock_quantity==null?null:Number(body.stock_quantity);
-      if(!Number.isSafeInteger(paymentId)||paymentId<1||name.length<2||!category||!Number.isSafeInteger(price)||price<1||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0))) return res.status(400).json({error:'Enter a product name, category, valid price and stock quantity.'});
+      if(name.length<2||!category||!Number.isSafeInteger(price)||price<1||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0))) return res.status(400).json({error:'Enter a product name, category, valid price and stock quantity.'});
       if(image&&!/^https:\/\//i.test(image)) return res.status(400).json({error:'Use a secure HTTPS image URL.'});
-      const [payment]=await sql`SELECT lp.id,lp.package_code,lp.payment_status,p.product_limit,cardinality(lp.product_ids) AS used FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.id=${paymentId} AND lp.seller_id=${seller.id} FOR UPDATE`;
-      if(!payment||payment.payment_status!=='paid') return res.status(403).json({error:'The advertising package payment must be verified before submitting products.'});
-      if(Number(payment.used)>=Number(payment.product_limit)) return res.status(409).json({error:'This package has no remaining product slots.'});
+      const [subscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
+      let payment=null,planType='subscription',listingFee=0;
+      if(!subscription) {
+        if(!Number.isSafeInteger(paymentId)||paymentId<1) return res.status(403).json({error:'Choose a verified Pay per product payment or activate a subscription first.'});
+        payment=(await sql`SELECT lp.id,lp.package_code,lp.payment_status,lp.amount_kes,p.product_limit,p.billing_type,cardinality(lp.product_ids) AS used FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.id=${paymentId} AND lp.seller_id=${seller.id} FOR UPDATE`)[0];
+        if(!payment||payment.payment_status!=='paid'||payment.billing_type!=='one_time') return res.status(403).json({error:'A verified Pay per product payment is required.'});
+        if(Number(payment.used)>=Number(payment.product_limit)) return res.status(409).json({error:'This payment has already been used for a product listing.'});
+        planType='one_time';listingFee=payment.amount_kes;
+      }
       const slug=slugify(name)+'-'+Date.now().toString(36);
-      const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status) VALUES(${slug},${name},${category},${description},${price},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${payment.amount_kes},'paid') RETURNING id,slug,name,category,price_kes,listing_status`;
-      await sql`UPDATE marketplace_listing_payments SET product_ids=array_append(product_ids,${product.id}) WHERE id=${paymentId}`;
+      const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type) VALUES(${slug},${name},${category},${description},${price},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${listingFee},'paid',${planType}) RETURNING id,slug,name,category,price_kes,listing_status`;
+      if(payment) await sql`UPDATE marketplace_listing_payments SET product_ids=array_append(product_ids,${product.id}) WHERE id=${payment.id}`;
       return res.status(201).json({product,message:'Product submitted. It will appear publicly after administrator approval.'});
     }
     if(body.action==='order-status') {
