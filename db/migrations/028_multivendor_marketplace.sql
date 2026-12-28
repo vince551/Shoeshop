@@ -102,7 +102,11 @@ DECLARE
   v_commission INTEGER;
   v_seller_total INTEGER;
 BEGIN
-  IF NEW.payment_status = 'paid'
+  IF NEW.payment_status = 'refunded' AND OLD.payment_status='paid' THEN
+    UPDATE marketplace_commission_ledger
+      SET payout_status=CASE WHEN payout_status IN ('paid','requested','approved') THEN 'disputed' ELSE 'refunded' END
+      WHERE order_id=NEW.id AND payout_status NOT IN ('refunded','disputed');
+  ELSIF NEW.payment_status = 'paid'
      AND OLD.payment_status IS DISTINCT FROM 'paid'
      AND NEW.status <> 'cancelled'
      AND NEW.commission_recorded_at IS NULL THEN
@@ -140,6 +144,10 @@ BEGIN
      AND NEW.payment_status='paid' THEN
     UPDATE marketplace_commission_ledger SET payout_status='eligible'
     WHERE order_id=NEW.id AND payout_status='held';
+  ELSIF NEW.status='cancelled' AND OLD.status IS DISTINCT FROM 'cancelled'
+     AND NEW.payment_status='paid' THEN
+    UPDATE marketplace_commission_ledger SET payout_status='disputed'
+    WHERE order_id=NEW.id AND payout_status IN ('held','eligible','requested','approved','paid');
   END IF;
   RETURN NEW;
 END $$;
