@@ -123,6 +123,8 @@ function SellerPage(){
 }
 @media(max-width:380px){.seller-grid{grid-template-columns:1fr}.seller-top{align-items:flex-start}.seller-brand{gap:9px}}
 
+
+@media(max-width:700px){.seller-panel:has(.seller-table){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.seller-panel .seller-table{min-width:640px}}
 `}</style><style>{`
 /* Shoeshop seller workspace brand alignment */
 .seller-shell{background:#f5f3ed;color:#292a24;font-family:'DM Sans',Inter,system-ui,sans-serif}
