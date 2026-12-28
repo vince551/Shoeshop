@@ -26,10 +26,19 @@ export default async function handler(req,res) {
       const packages = await sql`SELECT code,name,product_limit,fee_kes FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages});
       const products = await sql`SELECT id,slug,name,category,description,price_kes,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
+      await sql`INSERT INTO marketplace_seller_orders(order_id,seller_id)
+        SELECT DISTINCT oi.order_id,p.seller_id FROM order_items oi JOIN products p ON p.id=oi.product_id
+        WHERE p.seller_id=${seller.id} ON CONFLICT(order_id,seller_id) DO NOTHING`;
+      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.payment_status,o.created_at AS order_created_at,
+        COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
+        COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
+        FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
+        JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+        WHERE so.seller_id=${seller.id} GROUP BY so.id,o.id ORDER BY o.created_at DESC LIMIT 200`;
       const payments = await sql`SELECT lp.id,lp.package_code,p.name AS package_name,lp.amount_kes,lp.payment_status,lp.payment_reference,lp.verified_at,lp.created_at,lp.product_ids, p.product_limit FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.seller_id=${seller.id} ORDER BY lp.created_at DESC`;
       const payouts = await sql`SELECT id,amount_kes,phone,status,admin_note,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [earnings] = await sql`SELECT COALESCE(SUM(gross_sales_kes),0)::int AS gross_sales_kes,COALESCE(SUM(commission_kes),0)::int AS commission_kes,COALESCE(SUM(seller_amount_kes),0)::int AS seller_amount_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status IN ('eligible','requested','approved')),0)::int AS available_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status='paid'),0)::int AS paid_out_kes FROM marketplace_commission_ledger WHERE seller_id=${seller.id}`;
-      return res.status(200).json({seller,packages,products,payments,payouts,earnings});
+      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -73,6 +82,17 @@ export default async function handler(req,res) {
       const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status) VALUES(${slug},${name},${category},${description},${price},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${payment.amount_kes},'paid') RETURNING id,slug,name,category,price_kes,listing_status`;
       await sql`UPDATE marketplace_listing_payments SET product_ids=array_append(product_ids,${product.id}) WHERE id=${paymentId}`;
       return res.status(201).json({product,message:'Product submitted. It will appear publicly after administrator approval.'});
+    }
+    if(body.action==='order-status') {
+      const id=Number(body.seller_order_id), status=clean(body.status,20);
+      const transitions={pending:['accepted','cancelled'],accepted:['preparing','cancelled'],preparing:['ready','cancelled'],ready:['delivered','cancelled']};
+      if(!Number.isSafeInteger(id)||id<1||!['accepted','preparing','ready','delivered','cancelled'].includes(status)) return res.status(400).json({error:'Invalid seller order update.'});
+      const [current]=await sql`SELECT id,status FROM marketplace_seller_orders WHERE id=${id} AND seller_id=${seller.id}`;
+      if(!current) return res.status(404).json({error:'Seller order not found.'});
+      if(!(transitions[current.status]||[]).includes(status)) return res.status(409).json({error:'That order status transition is not allowed.'});
+      const [updated]=await sql`UPDATE marketplace_seller_orders SET status=${status},updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,order_id,status`;
+      await sql`INSERT INTO marketplace_seller_order_history(seller_order_id,status) VALUES(${id},${status})`;
+      return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
     }
     if(body.action==='payout') {
       const amount=Number(body.amount_kes), phone=clean(body.phone,30);
