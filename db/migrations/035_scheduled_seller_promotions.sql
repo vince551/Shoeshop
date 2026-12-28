@@ -69,7 +69,7 @@ BEGIN
       v_variant_stock:=NULL;
       IF v_product.stock_quantity IS NOT NULL AND v_product.stock_quantity<v_item.quantity THEN
         IF v_product.stock_quantity=0 THEN RAISE EXCEPTION '% is currently out of stock.',v_product.name USING ERRCODE='P0001';
-        ELSE RAISE EXCEPTION 'Only % unit(s) of % are currently available.',v_product.stock_quantity,v_item.name USING ERRCODE='P0001'; END IF;
+        ELSE RAISE EXCEPTION 'Only % unit(s) of % are currently available.',v_product.stock_quantity,v_product.name USING ERRCODE='P0001'; END IF;
       END IF;
       IF v_product.stock_quantity IS NOT NULL THEN
         UPDATE public.products SET stock_quantity=stock_quantity-v_item.quantity,updated_at=now() WHERE id=v_product.id;
