@@ -27,7 +27,7 @@ export default async function handler(req, res) {
 
   try {
     const products = await sql`
-      SELECT p.id, p.slug, p.name, p.category, p.description, p.price_kes, p.tag, p.tone, p.image_url, p.stock_quantity,
+      SELECT p.id, p.slug, p.name, p.category, p.description, p.price_kes, p.original_price_kes, p.promotion_starts_at, p.promotion_ends_at, (p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active, p.tag, p.tone, p.image_url, p.stock_quantity,
         COALESCE(ms.display_name,'Shoeshop') AS seller_name,
         (p.seller_id IS NOT NULL) AS marketplace_listing,
         COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity) ORDER BY pv.size,pv.color)
