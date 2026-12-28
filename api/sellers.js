@@ -80,7 +80,7 @@ export default async function handler(req,res) {
       const [balance]=await sql`SELECT COALESCE(SUM(seller_amount_kes),0)::int AS available FROM marketplace_commission_ledger WHERE seller_id=${seller.id} AND payout_status='eligible'`;
       const [pending]=await sql`SELECT COALESCE(SUM(amount_kes),0)::int AS pending FROM marketplace_payout_requests WHERE seller_id=${seller.id} AND status IN ('pending','approved')`;
       const available=Math.max(0,Number(balance.available)-Number(pending.pending));
-      if(amount>available) return res.status(409).json({error:'The requested amount exceeds your available completed-sale balance.'});
+      if(amount!==available||available<1) return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
       const [request]=await sql`INSERT INTO marketplace_payout_requests(seller_id,amount_kes,phone) VALUES(${seller.id},${amount},${phone}) RETURNING id,amount_kes,phone,status,created_at`;
       return res.status(201).json({request,message:'Withdrawal request submitted. The administrator will review and process it.'});
     }
