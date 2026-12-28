@@ -25,6 +25,17 @@ export default async function handler(req,res) {
       const seller = await sellerFor(userId);
       const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages,subscription:null});
+      if (req.query?.report === '1') {
+        const start = String(req.query.start || '').slice(0,10);
+        const end = String(req.query.end || '').slice(0,10);
+        const validDate = value => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+'T00:00:00Z'));
+        if (!validDate(start) || !validDate(end) || start > end) return res.status(400).json({error:'Choose a valid report start and end date.'});
+        const [totals] = await sql`SELECT COALESCE(SUM(l.gross_sales_kes),0)::int AS gross_sales_kes, COALESCE(SUM(l.commission_kes),0)::int AS commission_kes, COALESCE(SUM(l.seller_amount_kes),0)::int AS seller_share_kes, COUNT(DISTINCT l.order_id)::int AS paid_orders FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day')`;
+        const monthly = await sql`SELECT to_char(date_trunc('month',l.created_at),'Mon YYYY') AS month, SUM(l.gross_sales_kes)::int AS gross_sales_kes, SUM(l.commission_kes)::int AS commission_kes, SUM(l.seller_amount_kes)::int AS seller_share_kes, COUNT(DISTINCT l.order_id)::int AS paid_orders FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day') GROUP BY date_trunc('month',l.created_at) ORDER BY date_trunc('month',l.created_at)`;
+        const products = await sql`SELECT p.name, SUM(oi.quantity)::int AS units_sold, SUM(oi.line_total_kes)::int AS gross_sales_kes FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id AND p.seller_id=l.seller_id WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day') GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC`;
+        const payoutsInRange = await sql`SELECT id,amount_kes,status,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} AND created_at >= ${start}::date AND created_at < (${end}::date + interval '1 day') ORDER BY created_at DESC`;
+        return res.status(200).json({start,end,totals,monthly,products,payouts:payoutsInRange});
+      }
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       await sql`UPDATE marketplace_seller_subscriptions SET status='expired' WHERE seller_id=${seller.id} AND status='active' AND expires_at<=NOW()`;
