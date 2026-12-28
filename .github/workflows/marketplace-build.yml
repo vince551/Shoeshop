@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - marketplace/multivendor-commission
+      - marketplace/styling-refresh
   pull_request:
     branches:
       - main
