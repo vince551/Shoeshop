@@ -20,7 +20,7 @@ Apply in order on a **development Neon database only**:
 2. `028_multivendor_marketplace.sql`.
 3. `029_listing_payment_review_fields.sql`.
 
-Do not apply these migrations to production until explicitly approved. The commission trigger records a 10% platform commission when an order's payment status changes to paid. Seller funds become eligible only after the order is marked completed.
+Do not apply these migrations to production until explicitly approved. The commission trigger records a 10% platform commission when an order's payment status changes to paid. Seller funds become eligible only after the order is marked completed. Sellers can accept, prepare, mark ready and confirm delivery for their own order items; the administrator still records overall order completion.
 
 ## M-Pesa and settlement limitation
 The seller UI currently supports manual Send Money to the configured number `+254718896349`, followed by transaction-reference submission and administrator verification. It does **not** initiate an STK Push or automatically transfer seller payouts. Those require an approved Daraja integration, business credentials, callback URLs and an appropriate M-Pesa receiving/disbursement account. Do not represent manual verification as automatic payment splitting.
