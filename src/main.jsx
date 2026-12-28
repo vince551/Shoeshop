@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createRoot, createPortal } from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Menu, X, ShoppingBag, Search, Hammer, Ruler, Truck, ShieldCheck, Instagram, Facebook, ChevronRight, Plus, Minus, Trash2, CheckCircle2, Bell, CheckCheck, RefreshCw } from 'lucide-react';
 import { authClient } from './authClient.js';
 import './styles.css';
