@@ -3849,3 +3849,72 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .admin-shell-sidebar .admin-main{padding:18px 12px 34px}
  .admin-shell-sidebar .admin-heading{flex-wrap:wrap}
 }
+
+
+/* Storefront phase 1 — catalogue hierarchy, product cards and mobile controls */
+.shop-section{background:var(--cream)}
+.shop-section .section-head{align-items:end;gap:28px}
+.shop-section .section-head h2{max-width:620px}
+.shop-section .section-intro{max-width:390px;line-height:1.9}
+.shop-tools{margin-bottom:26px}
+.catalogue-controls{padding:16px 0;border-top:1px solid #dedbd2;border-bottom:1px solid #dedbd2}
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.filter{min-height:38px;padding:9px 16px;border:1px solid #d8d2c7;background:transparent;color:#625d53;font-weight:600}
+.filter.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.catalogue-actions{gap:14px}
+.searchbox{min-height:42px;padding:0 13px;border:1px solid #d8d2c7;border-radius:4px;background:#fff;color:#71695e}
+.searchbox:focus-within{border-color:var(--rust);box-shadow:0 0 0 3px #a65c3d18}
+.searchbox input{min-width:0;color:var(--ink)}
+.sort-control{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border:1px solid #d8d2c7;border-radius:4px;background:#fff}
+.sort-control select{max-width:155px}
+.catalogue-results{margin:20px 0 24px}
+.catalogue-count{font-size:11px;letter-spacing:.04em}
+.catalogue-clear{border:0;background:transparent;color:var(--rust);font-size:11px;font-weight:700;cursor:pointer}
+.product-grid{align-items:start;column-gap:clamp(14px,2.1vw,30px);row-gap:42px}
+.product-card{min-width:0;padding:0 0 17px;border-bottom:1px solid #dedbd2}
+.product-image{position:relative;overflow:hidden;border-radius:3px}
+.product-tag{top:13px;left:13px;right:auto;max-width:calc(100% - 78px);border-radius:2px}
+.image-note{left:12px;bottom:12px;font-size:8px}
+.quick-add{right:13px;bottom:13px}
+.product-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding-top:14px}
+.product-title{min-width:0}
+.product-title>div{min-width:0}
+.product-title h3{overflow-wrap:anywhere}
+.product-title>strong{flex:0 0 auto;text-align:right;color:var(--ink)}
+.product-title>strong>span{white-space:nowrap}
+.product-details-link{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;cursor:pointer}
+.product-details-link:hover{color:var(--rust);border-color:var(--rust)}
+.catalogue-load-state,.catalogue-empty{padding:42px 20px;border:1px solid #dedbd2;background:#fff;text-align:center;color:#71695e}
+@media(max-width:900px){
+ .shop-section .section-head{align-items:flex-start}
+ .product-grid{column-gap:18px;row-gap:34px}
+}
+@media(max-width:640px){
+ .shop-section .section-head{margin-bottom:28px}
+ .shop-tools{margin-bottom:18px}
+ .catalogue-controls{display:block;padding:12px 0}
+ .filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;padding:2px 1px 10px;scrollbar-width:thin}
+ .filter{flex:0 0 auto;min-height:36px;padding:8px 13px;font-size:10px}
+ .catalogue-actions{display:flex;width:100%;margin-top:8px;gap:8px}
+ .searchbox{flex:1 1 auto;width:auto;min-width:0}
+ .sort-control{flex:0 0 auto;gap:4px;padding:0 7px}
+ .sort-control span{font-size:9px}
+ .sort-control select{max-width:100px;padding-inline:3px;font-size:10px}
+ .catalogue-results{margin:14px 0 18px}
+ .product-grid{column-gap:12px;row-gap:28px}
+ .product-card{padding-bottom:13px}
+ .product-tag{top:8px;left:8px;padding:6px 8px;font-size:7px}
+ .quick-add{right:8px;bottom:8px;width:36px;height:36px}
+ .image-note{left:7px;bottom:8px;padding:5px 7px;font-size:7px;letter-spacing:.07em}
+ .product-meta{justify-content:flex-start;gap:5px 9px;padding-top:11px}
+ .product-title{margin-top:7px}
+ .product-title>strong{font-size:11px}
+ .product-details-link{margin-top:9px;font-size:9px}
+}
+@media(max-width:380px){
+ .catalogue-actions{flex-wrap:wrap}
+ .searchbox{flex-basis:100%}
+ .sort-control{margin-left:auto}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product-title h3{font-size:15px}
+}
