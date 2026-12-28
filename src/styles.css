@@ -4539,22 +4539,34 @@ footer:not(.admin-footer) a:focus-visible{
 }
 
 
-/* Keep the opened mobile side navigation anchored to the viewport */
+/* The navigation is portalled to body so sticky-header filters cannot
+   become a containing block for the fixed viewport overlay. */
 .nav-backdrop{
-  position:fixed !important;
-  inset:0 !important;
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  width:100%;
+  height:100vh;
   height:100dvh;
+  display:flex;
+  align-items:stretch;
   overflow:hidden;
 }
 .nav-drawer{
-  position:fixed !important;
-  top:0;
-  left:0;
-  bottom:0;
-  height:100dvh;
-  min-height:100dvh;
-  max-height:100dvh;
+  position:relative;
+  top:auto;
+  left:auto;
+  bottom:auto;
+  flex:0 0 min(290px,78vw);
+  width:min(290px,78vw);
+  height:100%;
+  min-height:100%;
+  max-height:100%;
   overflow-x:hidden;
   overflow-y:auto;
   overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media(max-width:380px){
+  .nav-drawer{flex-basis:min(270px,80vw);width:min(270px,80vw)}
 }
