@@ -10,7 +10,7 @@ const terms='I understand that this marketplace is owned and controlled by its a
 function SellerPage(){
  const[session,setSession]=useState(null),[checking,setChecking]=useState(true),[mode,setMode]=useState('login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[phone,setPhone]=useState(''),[bio,setBio]=useState(''),[accepted,setAccepted]=useState(false);
  const[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('overview');
- const[pkg,setPkg]=useState('basic'),[payment,setPayment]=useState(null),[reference,setReference]=useState('');
+ const[pkg,setPkg]=useState('per_product'),[payment,setPayment]=useState(null),[reference,setReference]=useState('');
  const[product,setProduct]=useState({name:'',category:'Shoes',price_kes:'',description:'',image_url:'',stock_quantity:''});
  const[payoutPhone,setPayoutPhone]=useState(''),[payoutAmount,setPayoutAmount]=useState('');
  useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error&&data?.user)setSession(data)}).catch(()=>{}).finally(()=>{if(live)setChecking(false)});return()=>{live=false}},[]);
