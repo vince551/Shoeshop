@@ -3784,3 +3784,35 @@ footer>p{font-size:12px;color:#c6c0b4}
 .header-actions{flex:0 0 auto;gap:clamp(5px,.7vw,10px)}
 @media(max-width:1050px) and (min-width:901px){.header{padding-inline:18px;gap:7px}.header .nav{gap:5px}.header .nav button{font-size:9px;letter-spacing:-.2px}.header-actions{gap:4px}.bag-btn{padding:9px 10px}}
 @media(max-width:900px){.header{padding-inline:5%;gap:10px}.header .nav{display:none;position:absolute;top:100%;left:0;right:0;flex:initial;align-items:stretch;justify-content:flex-start;white-space:normal;background:#f5f3ed;padding:12px 7% 20px;box-shadow:0 14px 24px #17171318;flex-direction:column;gap:0}.header .nav.open{display:flex}.header .nav button{text-align:left;min-height:44px;padding:11px 0;font-size:12px;border-bottom:1px solid #e5e1d7}.header .nav button:last-child{border-bottom:0}.header .nav button:after{display:none}.header .mobile-menu{display:inline-flex}.header .search-toggle{display:none}.header-actions{margin-left:auto;gap:7px}}
+
+
+/* Owner admin: persistent sidebar and full-page workspace */
+.admin-shell-sidebar{max-width:none!important;width:100%;min-height:100vh;background:#f5f6f8}
+.admin-shell-sidebar .admin-top{position:sticky;top:0;z-index:30}
+.admin-workspace{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 76px);align-items:stretch}
+.admin-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);min-height:520px;display:flex;flex-direction:column;gap:6px;padding:24px 15px;background:#171c24;border-right:1px solid #29313d;overflow-y:auto}
+.admin-sidebar-label{margin:0 10px 12px;color:#9ba6b6;font-size:10px;font-weight:800;letter-spacing:.16em}
+.admin-sidebar>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 13px;border:0;border-radius:10px;background:transparent;color:#c5ccd6;text-align:left;font:600 13px inherit;cursor:pointer;transition:background .18s,color .18s}
+.admin-sidebar>button:hover{background:#252e3b;color:#fff}
+.admin-sidebar>button.active{background:#e7b86a;color:#171c24;box-shadow:0 5px 16px #0002}
+.admin-sidebar-bottom{margin-top:auto;padding:18px 10px 4px;border-top:1px solid #303946}
+.admin-sidebar-shop{color:#d7dee8;text-decoration:none;font-size:12px;font-weight:700}
+.admin-shell-sidebar .admin-main{width:100%;max-width:none;margin:0;padding:30px clamp(18px,3vw,42px) 56px;min-width:0}
+.admin-shell-sidebar .admin-heading{margin-bottom:22px}
+.admin-shell-sidebar .admin-tabs{display:none}
+.admin-shell-sidebar .admin-marketplace-frame{display:block;width:100%;height:calc(100vh - 210px);min-height:760px;border:0;background:#f4f6f8}
+.admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame){padding:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important}
+.admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame)>div:first-child{padding:0 0 16px!important}
+.admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame) .admin-marketplace-frame{height:calc(100vh - 190px)}
+.admin-shell-sidebar .admin-footer{margin-left:248px}
+@media(max-width:760px){
+ .admin-workspace{grid-template-columns:1fr}
+ .admin-sidebar{position:sticky;top:66px;z-index:25;height:auto;min-height:0;display:flex;flex-direction:row;gap:6px;padding:9px 12px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #29313d}
+ .admin-sidebar-label,.admin-sidebar-bottom{display:none}
+ .admin-sidebar>button{flex:0 0 auto;width:auto;min-height:40px;padding:0 12px;white-space:nowrap;font-size:12px}
+ .admin-shell-sidebar .admin-main{padding:20px 14px 40px}
+ .admin-shell-sidebar .admin-heading{align-items:flex-start;gap:12px}
+ .admin-shell-sidebar .admin-marketplace-frame{height:calc(100vh - 250px);min-height:680px}
+ .admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame)>div:first-child{padding-bottom:12px!important}
+ .admin-shell-sidebar .admin-footer{margin-left:0}
+}
