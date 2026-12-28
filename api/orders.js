@@ -9,6 +9,127 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  if (req.query?.resource === 'push') {
+    try {
+      if(req.method==='GET') {
+        return res.status(200).json({enabled:Boolean(process.env.VAPID_PUBLIC_KEY),public_key:process.env.VAPID_PUBLIC_KEY||null});
+      }
+      if(req.method!=='POST') {
+        res.setHeader('Allow','GET, POST');
+        return res.status(405).json({error:'Method not allowed.'});
+      }
+      const userId=await getCustomerUserId(req);
+      if(!userId)return res.status(401).json({error:'Please sign in to manage push notifications.'});
+      if(!process.env.VAPID_PUBLIC_KEY||!process.env.VAPID_PRIVATE_KEY||!process.env.VAPID_SUBJECT)
+        return res.status(503).json({error:'Browser notifications are not configured yet.'});
+      const body=req.body||{};
+      if(body.action==='subscribe') {
+        const sub=body.subscription||{};
+        const endpoint=String(sub.endpoint||'');
+        const p256dh=String(sub.keys?.p256dh||''), auth=String(sub.keys?.auth||'');
+        let pushHost='';try{pushHost=new URL(endpoint).hostname.toLowerCase()}catch{}
+        const trustedPushHost=pushHost==='fcm.googleapis.com'||pushHost==='web.push.apple.com'||pushHost.endsWith('.push.services.mozilla.com')||pushHost==='push.services.mozilla.com'||pushHost.endsWith('.notify.windows.com');
+        if(!endpoint.startsWith('https://')||endpoint.length>3000||!trustedPushHost||!p256dh||!auth||p256dh.length>500||auth.length>500)
+          return res.status(400).json({error:'Invalid browser push subscription.'});
+        await sql`INSERT INTO marketplace_customer_push_subscriptions(user_id,endpoint,p256dh,auth)
+          VALUES(${userId},${endpoint},${p256dh},${auth})
+          ON CONFLICT(endpoint) DO UPDATE SET user_id=EXCLUDED.user_id,p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,updated_at=NOW()`;
+        return res.status(200).json({subscribed:true});
+      }
+      if(body.action==='unsubscribe') {
+        const endpoint=String(body.endpoint||'');
+        if(!endpoint.startsWith('https://')||endpoint.length>3000)return res.status(400).json({error:'Invalid browser push endpoint.'});
+        await sql`DELETE FROM marketplace_customer_push_subscriptions WHERE user_id=${userId} AND endpoint=${endpoint}`;
+        return res.status(200).json({subscribed:false});
+      }
+      return res.status(400).json({error:'Unsupported push notification action.'});
+    } catch(error) {
+      if(error.statusCode)return res.status(error.statusCode).json({error:error.message});
+      console.error('Customer push subscription error:',error);
+      return res.status(500).json({error:'Unable to update browser notifications.'});
+    }
+  }
+
+  if (req.query?.resource === 'notifications') {
+    try {
+      const userId = await getCustomerUserId(req);
+      if (!userId) return res.status(401).json({ error: 'Please sign in to view notifications.' });
+      if (req.method === 'GET') {
+        const notifications = await sql`
+          SELECT n.id,n.order_id,n.seller_order_id,n.status,n.title,n.message,n.created_at,n.read_at,
+            o.order_number,o.phone
+          FROM marketplace_customer_order_notifications n
+          JOIN orders o ON o.id=n.order_id
+          WHERE o.customer_user_id=${userId}
+          ORDER BY n.created_at DESC,n.id DESC
+          LIMIT 100
+        `;
+        const [counts] = await sql`
+          SELECT COUNT(*)::int AS total_count,
+            COUNT(*) FILTER (WHERE n.read_at IS NULL)::int AS unread_count
+          FROM marketplace_customer_order_notifications n
+          JOIN orders o ON o.id=n.order_id
+          WHERE o.customer_user_id=${userId}
+        `;
+        return res.status(200).json({ notifications, ...counts });
+      }
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'GET, POST');
+        return res.status(405).json({ error: 'Method not allowed.' });
+      }
+      const body=req.body||{}, action=String(body.action||'');
+      const id=Number(body.notification_id);
+      if (action==='read' || action==='unread') {
+        if (!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
+        const [updated]=await sql`
+          UPDATE marketplace_customer_order_notifications n
+          SET read_at=CASE WHEN ${action==='read'} THEN NOW() ELSE NULL END
+          FROM orders o
+          WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.id=${id}
+          RETURNING n.id,n.read_at
+        `;
+        if(!updated)return res.status(404).json({error:'Notification not found.'});
+        return res.status(200).json({notification:updated});
+      }
+      if(action==='read-all') {
+        const [result]=await sql`
+          WITH updated AS (
+            UPDATE marketplace_customer_order_notifications n SET read_at=NOW()
+            FROM orders o WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.read_at IS NULL
+            RETURNING n.id
+          ) SELECT COUNT(*)::int AS updated_count FROM updated
+        `;
+        return res.status(200).json({updated_count:result.updated_count});
+      }
+      if(action==='delete') {
+        if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Choose a valid notification.'});
+        const [deleted]=await sql`
+          DELETE FROM marketplace_customer_order_notifications n USING orders o
+          WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.id=${id}
+          RETURNING n.id
+        `;
+        if(!deleted)return res.status(404).json({error:'Notification not found.'});
+        return res.status(200).json({deleted:true});
+      }
+      if(action==='clear-read' || action==='clear-unread' || action==='clear-all') {
+        const [result]=await sql`
+          WITH deleted AS (
+            DELETE FROM marketplace_customer_order_notifications n USING orders o
+            WHERE n.order_id=o.id AND o.customer_user_id=${userId}
+              AND (${action==='clear-all'} OR (${action==='clear-read'} AND n.read_at IS NOT NULL) OR (${action==='clear-unread'} AND n.read_at IS NULL))
+            RETURNING n.id
+          ) SELECT COUNT(*)::int AS deleted_count FROM deleted
+        `;
+        return res.status(200).json({deleted_count:result.deleted_count});
+      }
+      return res.status(400).json({error:'Unsupported notification action.'});
+    } catch(error) {
+      if(error.statusCode)return res.status(error.statusCode).json({error:error.message});
+      console.error('Customer notifications error:',error);
+      return res.status(500).json({error:'Unable to update notifications right now.'});
+    }
+  }
+
   if (req.query?.resource === 'account') {
     if (req.method !== 'GET') {
       res.setHeader('Allow', 'GET');

@@ -57,7 +57,7 @@ function AuthPage(){
  const[role]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0);
+ const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0),[orderFilter,setOrderFilter]=useState('all'),[reorderBusy,setReorderBusy]=useState(''),[reorderMessage,setReorderMessage]=useState('');
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
@@ -131,6 +131,54 @@ function AuthPage(){
   setPasswordMessage('Your password has been changed successfully.');
  }catch(error){setPasswordMessage(error.message||'Password change failed.')}finally{setBusy(false)}};
 
+ const receiptHtml=order=>{
+  const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const money=value=>'KSh '+Number(value||0).toLocaleString('en-KE');
+  const date=value=>value?new Date(value).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'—';
+  const rows=(order.items||[]).map(item=>'<tr><td>'+esc(item.name)+(item.size?' <small>· Size '+esc(item.size)+'</small>':'')+(item.color?' <small>· '+esc(item.color)+'</small>':'')+'</td><td>'+Number(item.quantity||0)+'</td><td>'+money(item.unitPrice)+'</td><td>'+money(item.lineTotal??Number(item.quantity||0)*Number(item.unitPrice||0))+'</td></tr>').join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt '+esc(order.order_number)+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#24251f;margin:0;padding:28px;background:#fff}.receipt{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #24251f;padding-bottom:18px}.brand{font-size:24px;letter-spacing:3px;font-weight:700}.muted,small{color:#777}.label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#777}.meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.meta div{padding:12px;background:#f7f6f2}.meta b{display:block;margin-top:5px}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #ddd}th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#777}td:nth-child(n+2),th:nth-child(n+2){text-align:right}.total{margin-left:auto;max-width:300px;border-top:2px solid #24251f;padding-top:14px;display:flex;justify-content:space-between;font-size:18px;font-weight:700}.foot{border-top:1px solid #ddd;margin-top:30px;padding-top:16px;color:#777;font-size:12px}.actions{display:flex;gap:10px;margin:22px auto;max-width:760px}.actions button{padding:11px 18px;border:0;background:#24251f;color:white;border-radius:4px}@media print{body{padding:0}.actions{display:none}.receipt{max-width:none}.meta div{background:#f7f6f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}@media(max-width:560px){body{padding:16px}.top{flex-direction:column}.meta{grid-template-columns:1fr}th,td{padding:9px 4px;font-size:12px}}</style></head><body><main class="receipt"><header class="top"><div><div class="brand">SHOESHOP</div><p class="muted">Customer order receipt</p></div><div style="text-align:right"><div class="label">Receipt</div><h2>'+esc(order.order_number)+'</h2></div></header><section class="meta"><div><span class="label">Customer</span><b>'+esc(session?.user?.name||session?.user?.user_metadata?.full_name||'Customer')+'</b><span>'+esc(session?.user?.email||'')+'</span></div><div><span class="label">Order date</span><b>'+esc(date(order.created_at))+'</b><span class="muted">Order status: '+esc(statusLabel(order.status))+'</span></div><div><span class="label">Payment method</span><b>'+esc(order.payment_method||'Not specified')+'</b></div><div><span class="label">Payment status</span><b>'+esc(statusLabel(order.payment_status))+'</b></div></section><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="total"><span>Order total</span><span>'+money(order.subtotal_kes)+'</span></div><footer class="foot">Thank you for shopping with Shoeshop. Keep this receipt for your records. This receipt reflects the order details recorded by the shop at the time of purchase.</footer></main><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div></body></html>';
+ };
+ const downloadReceipt=order=>{
+  const blob=new Blob([receiptHtml(order)],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='Shoeshop-receipt-'+String(order.order_number||'order').replace(/[^a-z0-9_-]/gi,'-')+'.html';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ const printReceipt=order=>{
+  const popup=window.open('','_blank');
+  if(!popup){setReorderMessage('Allow pop-ups for Shoeshop to open the print-friendly receipt, or use Download receipt.');return}
+  popup.document.open();popup.document.write(receiptHtml(order));popup.document.close();
+  popup.focus();setTimeout(()=>popup.print(),350);
+ };
+ const reorderOrder=async order=>{
+  if(!order?.items?.length||reorderBusy)return;
+  setReorderBusy(order.order_number);setReorderMessage('');
+  try{
+   const response=await fetch('/api/products',{cache:'no-store'});
+   const payload=await response.json();
+   if(!response.ok||!Array.isArray(payload.products))throw new Error(payload.error||'The current catalogue is unavailable. Please try again.');
+   const current=payload.products,cartItems=[],unavailable=[];
+   for(const old of order.items){
+    const product=current.find(p=>p.slug===old.slug||p.name===old.name);
+    if(!product){unavailable.push(old.name);continue}
+    const variant=product.variants?.find(v=>String(v.size)===String(old.size||'')&&String(v.color)===String(old.color||''));
+    const stock=product.variants?.length?Number(variant?.stock_quantity||0):Number(product.stock_quantity??10);
+    if((product.variants?.length&&!variant)||stock<=0){unavailable.push(old.name);continue}
+    const quantity=Math.max(1,Math.min(10,Number(old.quantity)||1,stock));
+    cartItems.push({slug:product.slug,quantity,size:old.size||'',color:old.color||'',product:{
+     id:product.id,slug:product.slug,name:product.name,category:product.category,
+     price:Number(product.price_kes),tag:product.tag,tone:product.tone,desc:product.description||'',
+     image_url:product.image_url,stock_quantity:product.stock_quantity,variants:product.variants||[]
+    }});
+   }
+   if(!cartItems.length)throw new Error('None of the items in this order are currently available. Browse the shop for alternatives.');
+   localStorage.setItem('shoeshop_cart',JSON.stringify(cartItems));
+   const note=unavailable.length?' Some unavailable items were left out: '+unavailable.join(', ')+'.':'';
+   setReorderMessage('Your bag has been rebuilt using today’s catalogue prices and available stock.'+note+' Opening the shop…');
+   window.location.href='/?reorder=1#shop';
+  }catch(error){setReorderMessage(error.message||'Could not reorder this purchase.')}
+  finally{setReorderBusy('')}
+ };
  const ownerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{await api('/api/admin/login',{email:email.trim().toLowerCase(),password});window.location.href='/admin'}catch(error){setMessage(error.message)}finally{setBusy(false)}};
  const signOut=async()=>{setBusy(true);try{await authClient.signOut();setSession(null);window.location.href='/'}catch(error){setMessage(error.message||'Could not sign out.')}finally{setBusy(false)}};
 
@@ -165,14 +213,14 @@ function AuthPage(){
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
-   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div><button type="button" className="admin-secondary account-refresh" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading} aria-label="Refresh order history">{ordersLoading?<><RefreshCw size={14} className="account-refresh-spinning"/> Refreshing…</>:<><RefreshCw size={14}/> Refresh</>}</button></div>
-    {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.map(order=><article className="account-order" key={order.order_number}>
+   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div><button type="button" className="admin-secondary account-refresh" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading} aria-label="Refresh order history">{ordersLoading?<><RefreshCw size={14} className="account-refresh-spinning"/> Refreshing…</>:<><RefreshCw size={14}/> Refresh</>}</button></div><div className="account-order-filters" aria-label="Filter order history">{['all','pending','processing','ready','completed','cancelled'].map(filter=><button type="button" key={filter} className={orderFilter===filter?'active':''} aria-pressed={orderFilter===filter} onClick={()=>setOrderFilter(filter)}>{filter==='all'?'All':statusLabel(filter)}</button>)}</div>{reorderMessage&&<p className="admin-alert" role="status">{reorderMessage}</p>}
+    {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).length===0?<p role="status">No orders match this filter.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).map(order=><article className="account-order" key={order.order_number}>
      <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
      <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
      {order.status==='cancelled'?<div className="account-order-cancelled"><b>This order was cancelled.</b><span>{orderStatusHelp(order.status)}</span></div>:<><div className="account-order-progress" aria-label="Order progress">{ORDER_STAGES.map((stage,index)=>{const current=ORDER_STAGES.findIndex(item=>item.status===order.status);const done=current>=0&&index<current;const active=index===current;return <div className={'account-order-progress-step'+(done?' done':'')+(active?' active':'')} key={stage.status} aria-current={active?'step':undefined}><span>{done?'✓':index+1}</span><small>{stage.label}</small></div>})}</div><p className="account-order-status-help" role="status">{orderStatusHelp(order.status)}</p></>}
      <div className="account-order-payment"><span>Payment: <b className={'account-payment-label '+String(order.payment_status||'').toLowerCase()}>{statusLabel(order.payment_status)}</b></span><small>{paymentStatusHelp(order.payment_status)}</small></div>
      {(order.status_history||[]).length>0&&<div className="account-order-history"><b>Order updates</b>{order.status_history.map((event,i)=><p key={i}><span>{statusLabel(event.status)}</span><small>{new Date(event.changed_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</small></p>)}</div>}
-     <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span><a className="admin-secondary account-track-link" href={'/?order='+encodeURIComponent(order.order_number)+'#track-order'}>Track order <ArrowRight size={14}/></a></div>
+     <div className="account-order-foot"><b>KSh {Number(order.subtotal_kes).toLocaleString('en-KE')}</b><span>{new Date(order.created_at).toLocaleDateString('en-KE',{dateStyle:'medium'})}</span><button type="button" className="admin-secondary account-track-link" onClick={()=>reorderOrder(order)} disabled={Boolean(reorderBusy)}>{reorderBusy===order.order_number?'Preparing bag…':'Reorder'} <ArrowRight size={14}/></button><a className="admin-secondary account-track-link" href={'/?order='+encodeURIComponent(order.order_number)+'#track-order'}>Track order <ArrowRight size={14}/></a><button type="button" className="admin-secondary account-track-link" onClick={()=>printReceipt(order)}>Print receipt</button><button type="button" className="admin-secondary account-track-link" onClick={()=>downloadReceipt(order)}>Download receipt</button></div>
     </article>)}
    </div>
    <div className="account-orders account-service-requests"><div className="account-orders-head"><div className="account-orders-title"><h2>Your workshop requests</h2><span>{requests.length} {requests.length===1?'request':'requests'}</span></div></div>
