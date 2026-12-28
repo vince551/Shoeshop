@@ -27,15 +27,3 @@ self.addEventListener('notificationclick',event=>{
     await clients.openWindow(target);
   })());
 });
-self.addEventListener('pushsubscriptionchange',event=>{
-  event.waitUntil((async()=>{
-    try{
-      const response=await fetch('/api/orders?resource=push');
-      const config=await response.json();
-      if(!config.public_key)return;
-      const decode=value=>Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-      const subscription=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(config.public_key)});
-      await fetch('/api/orders?resource=push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
-    }catch(error){console.error('Push subscription renewal failed',error)}
-  })());
-});
