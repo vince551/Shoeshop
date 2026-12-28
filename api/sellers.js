@@ -83,6 +83,7 @@ export default async function handler(req,res) {
       if(Number(pending.pending)>0) return res.status(409).json({error:'You already have a pending or approved withdrawal. Wait for it to be processed before requesting another.'});
       if(amount!==available||available<1) return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
       const [request]=await sql`INSERT INTO marketplace_payout_requests(seller_id,amount_kes,phone) VALUES(${seller.id},${amount},${phone}) RETURNING id,amount_kes,phone,status,created_at`;
+      await sql`UPDATE marketplace_commission_ledger SET payout_status='requested',payout_requested_at=NOW() WHERE seller_id=${seller.id} AND payout_status='eligible'`;
       return res.status(201).json({request,message:'Withdrawal request submitted. The administrator will review and process it.'});
     }
     return res.status(400).json({error:'Unknown seller action.'});
