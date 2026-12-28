@@ -4095,3 +4095,73 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .admin-shell-sidebar .admin-order-tools{grid-template-columns:1fr}
  .admin-shell-sidebar .admin-sidebar>button{width:auto;white-space:nowrap}
 }
+
+
+/* Customer notification panel — keep the card inside the viewport on phones */
+[role="dialog"][aria-label="Customer notifications"]{
+  width:min(380px,calc(100vw - 32px)) !important;
+  max-width:calc(100vw - 32px);
+  max-height:min(480px,calc(100dvh - 112px)) !important;
+  overscroll-behavior:contain;
+}
+[role="dialog"][aria-label="Customer notifications"] > div{
+  min-width:0;
+}
+[role="dialog"][aria-label="Customer notifications"] button{
+  min-height:34px;
+  max-width:100%;
+  touch-action:manipulation;
+}
+[role="dialog"][aria-label="Customer notifications"] strong,
+[role="dialog"][aria-label="Customer notifications"] p,
+[role="dialog"][aria-label="Customer notifications"] span{
+  overflow-wrap:anywhere;
+}
+[role="dialog"][aria-label="Customer notifications"] > div:last-child{
+  min-height:0;
+  overscroll-behavior:contain;
+}
+@media(max-width:620px){
+  [role="dialog"][aria-label="Customer notifications"]{
+    position:fixed !important;
+    top:calc(env(safe-area-inset-top) + 104px) !important;
+    right:12px !important;
+    left:auto !important;
+    width:calc(100vw - 24px) !important;
+    max-width:420px;
+    max-height:calc(100dvh - env(safe-area-inset-top) - 120px) !important;
+    border-radius:12px;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:first-child{
+    padding:12px;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:nth-child(2){
+    align-items:flex-start !important;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:nth-child(2) > div{
+    flex:1;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:nth-child(3){
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:nth-child(3)::-webkit-scrollbar{
+    display:none;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:nth-child(4){
+    gap:6px 12px !important;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:last-child{
+    padding:7px;
+  }
+  [role="dialog"][aria-label="Customer notifications"] > div:last-child > div{
+    padding:10px;
+  }
+}
+@media(max-width:360px){
+  [role="dialog"][aria-label="Customer notifications"]{
+    right:8px !important;
+    width:calc(100vw - 16px) !important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - 108px) !important;
+  }
+}
