@@ -75,7 +75,28 @@ export default async function handler(req, res) {
         COALESCE((
           SELECT json_agg(json_build_object('status', h.status, 'changed_at', h.changed_at) ORDER BY h.changed_at ASC, h.id ASC)
           FROM order_status_history h WHERE h.order_id = o.id
-        ), '[]'::json) AS status_history
+        ), '[]'::json) AS status_history,
+        COALESCE((
+          SELECT json_agg(json_build_object(
+            'seller_order_id', so.id,
+            'seller_name', ms.display_name,
+            'status', so.status,
+            'created_at', so.created_at,
+            'updated_at', so.updated_at,
+            'items', COALESCE((
+              SELECT json_agg(json_build_object('name', oi.product_name, 'quantity', oi.quantity, 'size', oi.variant_size, 'color', oi.variant_color))
+              FROM order_items oi JOIN products p ON p.id=oi.product_id
+              WHERE oi.order_id=o.id AND p.seller_id=so.seller_id
+            ), '[]'::json),
+            'status_history', COALESCE((
+              SELECT json_agg(json_build_object('status', sh.status, 'changed_at', sh.changed_at) ORDER BY sh.changed_at ASC, sh.id ASC)
+              FROM marketplace_seller_order_history sh WHERE sh.seller_order_id=so.id
+            ), '[]'::json)
+          ) ORDER BY ms.display_name)
+          FROM marketplace_seller_orders so
+          JOIN marketplace_sellers ms ON ms.id=so.seller_id
+          WHERE so.order_id=o.id
+        ), '[]'::json) AS seller_fulfilments
       FROM orders o
       LEFT JOIN order_items i ON i.order_id = o.id
       WHERE o.order_number = ${orderNumber}
