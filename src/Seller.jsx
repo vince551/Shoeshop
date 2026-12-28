@@ -49,7 +49,6 @@ function SellerPage(){
  </>}
  </>}
  <div className="seller-row" style={{justifyContent:'flex-end',marginTop:12}}><button className="seller-btn light" onClick={refresh}><RefreshCw size={14} style={{verticalAlign:'middle',marginRight:6}}/>Refresh data</button><a className="seller-btn light" href="/" style={{textDecoration:'none'}}>Back to shop</a></div>
- </>}
  </div></main>
 }
 createRoot(document.getElementById('root')).render(<SellerPage/>);
