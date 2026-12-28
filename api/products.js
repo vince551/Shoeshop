@@ -28,11 +28,14 @@ export default async function handler(req, res) {
   try {
     const products = await sql`
       SELECT p.id, p.slug, p.name, p.category, p.description, p.price_kes, p.tag, p.tone, p.image_url, p.stock_quantity,
+        COALESCE(ms.display_name,'Shoeshop') AS seller_name,
+        (p.seller_id IS NOT NULL) AS marketplace_listing,
         COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity) ORDER BY pv.size,pv.color)
           FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
       FROM products p
-      WHERE active = TRUE
-      ORDER BY id ASC
+      LEFT JOIN marketplace_sellers ms ON ms.id=p.seller_id
+      WHERE p.active = TRUE AND (p.seller_id IS NULL OR (ms.status='approved' AND p.listing_status='approved'))
+      ORDER BY p.id ASC
     `;
 
     return res.status(200).json({ products });
