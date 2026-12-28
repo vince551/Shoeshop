@@ -59,6 +59,8 @@ function MarketplaceAdmin(){
 }
 @media(max-width:380px){.market-admin{padding-inline:7px}.market-admin-header{padding:13px}.market-admin-card{padding:13px 9px}}
 
+
+@media(max-width:760px){.market-admin-card:has(.market-admin-table){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.market-admin-card .market-admin-table{min-width:760px}}
 `}</style><style>{`
 /* Shoeshop marketplace administration brand alignment */
 .market-admin{background:#f5f3ed;color:#292a24;font-family:'DM Sans',Inter,system-ui,sans-serif;padding:24px 18px 48px}
