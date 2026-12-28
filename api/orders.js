@@ -70,12 +70,12 @@ export default async function handler(req, res) {
         if(!deleted)return res.status(404).json({error:'Notification not found.'});
         return res.status(200).json({deleted:true});
       }
-      if(action==='clear-read' || action==='clear-all') {
+      if(action==='clear-read' || action==='clear-unread' || action==='clear-all') {
         const [result]=await sql`
           WITH deleted AS (
             DELETE FROM marketplace_customer_order_notifications n USING orders o
             WHERE n.order_id=o.id AND o.customer_user_id=${userId}
-              AND (${action==='clear-all'} OR n.read_at IS NOT NULL)
+              AND (${action==='clear-all'} OR (${action==='clear-read'} AND n.read_at IS NOT NULL) OR (${action==='clear-unread'} AND n.read_at IS NULL))
             RETURNING n.id
           ) SELECT COUNT(*)::int AS deleted_count FROM deleted
         `;
