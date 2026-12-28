@@ -4050,3 +4050,48 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .admin-shell-sidebar .admin-top .admin-view-shop{display:none}
  .admin-shell-sidebar .admin-stats>article>b{font-size:18px}
 }
+
+
+/* Owner admin navigation, order triage and status system */
+.admin-shell-sidebar .admin-sidebar{background:#292a24;border-right:1px solid #45453d;color:#f5f3ed}
+.admin-shell-sidebar .admin-sidebar-label{color:#bd805f;font-size:9px;font-weight:800;letter-spacing:.16em}
+.admin-shell-sidebar .admin-sidebar>button{display:flex;align-items:center;gap:11px;width:100%;min-height:45px;margin:3px 0;padding:10px 13px;border:1px solid transparent;border-radius:4px;background:transparent;color:#d6d0c5;text-align:left;font-size:12px;font-weight:650;transition:background .18s,border-color .18s,color .18s}
+.admin-shell-sidebar .admin-sidebar>button svg{flex:0 0 auto;color:#b9a999}
+.admin-shell-sidebar .admin-sidebar>button:hover{border-color:#51483f;background:#35352e;color:#fff}
+.admin-shell-sidebar .admin-sidebar>button.active{border-color:#81513e;background:#49372f;color:#fff}
+.admin-shell-sidebar .admin-sidebar>button.active svg{color:#e0a17e}
+.admin-shell-sidebar .admin-sidebar>button:focus-visible{outline:2px solid #d39a78;outline-offset:2px}
+.admin-shell-sidebar .admin-sidebar-bottom{border-top:1px solid #45453d}
+.admin-shell-sidebar .admin-sidebar-shop{color:#e0b69d;font-size:11px;font-weight:700}
+.admin-shell-sidebar .admin-alert{margin:0 0 18px;border:1px solid #e8cbbd;border-left:4px solid #a65c3d;border-radius:5px;background:#fbf3ee;color:#68422f;line-height:1.6}
+.admin-shell-sidebar .admin-order-priority-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;padding:0;border:0;background:transparent}
+.admin-shell-sidebar .admin-order-priority-summary>div{display:grid;gap:6px;min-width:0;padding:15px;border:1px solid #e4dfd5;border-radius:5px;background:#fff}
+.admin-shell-sidebar .admin-order-priority-summary b{color:#292a24;font-size:23px;font-variant-numeric:tabular-nums}
+.admin-shell-sidebar .admin-order-priority-summary span{color:#777166;font-size:10px;line-height:1.5}
+.admin-shell-sidebar .admin-order-next-action{display:grid;gap:4px;margin:10px 0;padding:11px 13px;border:1px solid #e8dfd2;border-left:3px solid #bd805f;border-radius:4px;background:#faf7f1}
+.admin-shell-sidebar .admin-order-next-action>b{color:#6f4b37;font-size:11px}
+.admin-shell-sidebar .admin-order-next-action>span{color:#777166;font-size:10px;line-height:1.5}
+.admin-shell-sidebar .admin-order-next-action.priority-high{border-left-color:#a64d3c;background:#fbf2ef}
+.admin-shell-sidebar .admin-order-next-action.priority-high>b{color:#8c3d30}
+.admin-shell-sidebar .admin-order-next-action.priority-medium{border-left-color:#b17a36;background:#fbf7ed}
+.admin-shell-sidebar .admin-order-next-action.priority-low{border-left-color:#648269;background:#f4f8f2}
+.admin-shell-sidebar .admin-order-state .admin-status-pill{min-height:27px;padding:5px 10px;border-radius:4px;font-size:9px;letter-spacing:.045em}
+.admin-shell-sidebar .admin-order-state .pending,.admin-shell-sidebar .admin-order-state .processing,.admin-shell-sidebar .admin-order-state .payment-pending{border-color:#ead9bd;background:#fbf5e9;color:#88612e}
+.admin-shell-sidebar .admin-order-state .confirmed,.admin-shell-sidebar .admin-order-state .ready{border-color:#d4e2e9;background:#eff5f7;color:#456575}
+.admin-shell-sidebar .admin-order-state .completed,.admin-shell-sidebar .admin-order-state .payment-paid{border-color:#d4e3d1;background:#edf4ea;color:#365b39}
+.admin-shell-sidebar .admin-order-state .cancelled,.admin-shell-sidebar .admin-order-state .payment-refunded,.admin-shell-sidebar .admin-order-state .payment-failed{border-color:#ead7cf;background:#f8eeea;color:#8b4c36}
+.admin-shell-sidebar .admin-request-quote-status{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+.admin-shell-sidebar .admin-request-decision{display:inline-flex;align-items:center;min-height:27px;padding:5px 10px;border:1px solid #e2ddd4;border-radius:4px;background:#f5f2ec;color:#645d52;font-size:9px;font-weight:750;letter-spacing:.035em}
+.admin-shell-sidebar .admin-request-decision.accepted{border-color:#d4e3d1;background:#edf4ea;color:#365b39}
+.admin-shell-sidebar .admin-request-decision.declined{border-color:#ead7cf;background:#f8eeea;color:#8b4c36}
+.admin-shell-sidebar .admin-request-decision.not-quoted{border-color:#e1ddd6;background:#f1efeb;color:#777066}
+.admin-shell-sidebar .admin-contact-link{color:#92583d;font-weight:700;text-decoration:underline;text-decoration-color:#d9b49e;text-underline-offset:3px}
+.admin-shell-sidebar .admin-list-tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));align-items:end;padding:14px;border:1px solid #e7e1d7;border-radius:5px;background:#faf8f3}
+.admin-shell-sidebar .admin-order-tools{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+@media(max-width:760px){
+ .admin-shell-sidebar .admin-order-priority-summary{grid-template-columns:1fr}
+ .admin-shell-sidebar .admin-order-priority-summary>div{grid-template-columns:auto 1fr;align-items:center;column-gap:12px;padding:11px 12px}
+ .admin-shell-sidebar .admin-order-priority-summary b{grid-row:span 2;font-size:21px}
+ .admin-shell-sidebar .admin-order-tools{grid-template-columns:1fr}
+ .admin-shell-sidebar .admin-sidebar>button{width:auto;white-space:nowrap}
+}
