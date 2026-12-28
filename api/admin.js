@@ -11,8 +11,9 @@ import restocks from '../lib/admin/restocks.js';
 import suppliers from '../lib/admin/suppliers.js';
 import quotations from '../lib/admin/quotations.js';
 import supplierInvoices from '../lib/admin/supplierInvoices.js';
+import marketplace from '../lib/admin/marketplace.js';
 
-const handlers = { analytics, login, logout, me, orders, products, requests, restocks, suppliers, quotations, supplierInvoices, settings, upload };
+const handlers = { analytics, login, logout, me, orders, products, requests, restocks, suppliers, quotations, supplierInvoices, settings, upload, marketplace };
 
 export default async function handler(req, res) {
   const resource = String(req.query?.resource || '');
