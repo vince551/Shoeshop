@@ -40,8 +40,57 @@ export default async function handler(req,res) {
         WHERE so.seller_id=${seller.id} GROUP BY so.id,o.id ORDER BY o.created_at DESC LIMIT 200`;
       const payments = await sql`SELECT lp.id,lp.package_code,p.name AS package_name,lp.amount_kes,lp.payment_status,lp.payment_reference,lp.verified_at,lp.created_at,lp.product_ids,p.product_limit,p.billing_type,p.duration_days FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.seller_id=${seller.id} ORDER BY lp.created_at DESC`;
       const payouts = await sql`SELECT id,amount_kes,phone,status,admin_note,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
-      const [earnings] = await sql`SELECT COALESCE(SUM(gross_sales_kes),0)::int AS gross_sales_kes,COALESCE(SUM(commission_kes),0)::int AS commission_kes,COALESCE(SUM(seller_amount_kes),0)::int AS seller_amount_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status='eligible'),0)::int AS available_kes,COALESCE(SUM(seller_amount_kes) FILTER (WHERE payout_status='paid'),0)::int AS paid_out_kes FROM marketplace_commission_ledger WHERE seller_id=${seller.id}`;
-      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,subscription});
+      const [earnings] = await sql`SELECT
+        COALESCE(SUM(l.gross_sales_kes),0)::int AS gross_sales_kes,
+        COALESCE(SUM(l.commission_kes),0)::int AS commission_kes,
+        COALESCE(SUM(l.seller_amount_kes),0)::int AS seller_amount_kes,
+        COALESCE(SUM(l.seller_amount_kes) FILTER (WHERE l.payout_status='eligible'),0)::int AS available_kes,
+        COALESCE(SUM(l.seller_amount_kes) FILTER (WHERE l.payout_status='paid'),0)::int AS paid_out_kes
+        FROM marketplace_commission_ledger l
+        JOIN orders o ON o.id=l.order_id
+        WHERE l.seller_id=${seller.id} AND o.payment_status='paid'
+          AND l.payout_status NOT IN ('refunded','disputed')`;
+      const [analytics] = await sql`SELECT
+        COUNT(*)::int AS total_orders,
+        COUNT(*) FILTER (WHERE status='pending')::int AS pending_orders,
+        COUNT(*) FILTER (WHERE status IN ('accepted','preparing','ready'))::int AS processing_orders,
+        COUNT(*) FILTER (WHERE status='delivered')::int AS delivered_orders,
+        COUNT(*) FILTER (WHERE status='cancelled')::int AS cancelled_orders
+        FROM marketplace_seller_orders WHERE seller_id=${seller.id}`;
+      const topProducts = await sql`SELECT p.id,p.name,
+        COALESCE(SUM(oi.quantity),0)::int AS units_sold,
+        COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
+        FROM marketplace_commission_ledger l
+        JOIN orders o ON o.id=l.order_id AND o.payment_status='paid'
+        JOIN order_items oi ON oi.order_id=o.id
+        JOIN products p ON p.id=oi.product_id AND p.seller_id=l.seller_id
+        WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed')
+        GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC LIMIT 5`;
+      const monthlySales = await sql`WITH months AS (
+        SELECT generate_series(date_trunc('month',CURRENT_DATE)-interval '5 months',
+          date_trunc('month',CURRENT_DATE),interval '1 month') AS month_start
+      ), totals AS (
+        SELECT date_trunc('month',l.created_at) AS month_start,
+          SUM(l.gross_sales_kes)::int AS gross_sales_kes,
+          SUM(l.commission_kes)::int AS commission_kes,
+          SUM(l.seller_amount_kes)::int AS seller_amount_kes
+        FROM marketplace_commission_ledger l
+        JOIN orders o ON o.id=l.order_id AND o.payment_status='paid'
+        WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed')
+          AND l.created_at>=date_trunc('month',CURRENT_DATE)-interval '5 months'
+        GROUP BY 1
+      )
+      SELECT to_char(m.month_start,'Mon YYYY') AS month,
+        COALESCE(t.gross_sales_kes,0)::int AS gross_sales_kes,
+        COALESCE(t.commission_kes,0)::int AS commission_kes,
+        COALESCE(t.seller_amount_kes,0)::int AS seller_amount_kes
+      FROM months m LEFT JOIN totals t USING(month_start) ORDER BY m.month_start`;
+      const analyticsPayload = {
+        ...analytics,
+        top_products: topProducts,
+        monthly_sales: monthlySales
+      };
+      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,analytics:analyticsPayload,subscription});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
