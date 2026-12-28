@@ -1,4 +1,5 @@
 import { sql } from '../lib/db.js';
+import { sendCustomerOrderPush } from '../lib/customerPush.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
@@ -193,6 +194,8 @@ export default async function handler(req,res) {
       if(!(transitions[current.status]||[]).includes(status)) return res.status(409).json({error:'That order status transition is not allowed.'});
       const [updated]=await sql`UPDATE marketplace_seller_orders SET status=${status},updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,order_id,status`;
       await sql`INSERT INTO marketplace_seller_order_history(seller_order_id,status) VALUES(${id},${status})`;
+      try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
+      catch(pushError) { console.error('Customer order push dispatch failed:',pushError); }
       return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
     }
     if(body.action==='payout') {
