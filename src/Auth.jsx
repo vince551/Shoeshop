@@ -145,7 +145,7 @@ function AuthPage(){
   document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  const printReceipt=order=>{
-  const popup=window.open('','_blank','noopener,noreferrer');
+  const popup=window.open('','_blank');
   if(!popup){setReorderMessage('Allow pop-ups for Shoeshop to open the print-friendly receipt, or use Download receipt.');return}
   popup.document.open();popup.document.write(receiptHtml(order));popup.document.close();
   popup.focus();setTimeout(()=>popup.print(),350);
