@@ -3918,3 +3918,58 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .product-title h3{font-size:15px}
 }
+
+
+/* Storefront phase 1B — hero composition and product detail refinement */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(18,19,16,.28),transparent 68%)}
+.hero-copy{position:relative;z-index:2;max-width:610px}
+.hero-copy .eyebrow{color:#d7b69d;letter-spacing:.2em}
+.hero h1 em{color:#d4a080;font-style:italic}
+.hero-desc{max-width:42ch;color:#e0ddd5}
+.hero-actions{align-items:center;gap:22px}
+.hero-actions .btn{box-shadow:0 10px 28px #0002}
+.hero-actions .text-link{font-size:11px;letter-spacing:.04em}
+.hero-note{color:#c9c2b5;letter-spacing:.12em}
+.hero-visual{isolation:isolate}
+.hero-visual:before,.hero-visual:after{pointer-events:none}
+.hero-stamp{border-color:#d5b59a;color:#e4c5aa;background:#292a2470;backdrop-filter:blur(8px)}
+.hero-caption{color:#d0c6b7;letter-spacing:.16em}
+@media(min-width:1100px){
+ .hero{grid-template-columns:minmax(0,1fr) minmax(390px,.95fr);gap:clamp(36px,6vw,90px)}
+ .hero-visual{min-height:470px}
+ .hero-visual .hero-photo{max-height:460px}
+}
+.modal:has(.product-detail-view){width:min(940px,calc(100vw - 40px));max-height:min(88dvh,850px);padding:clamp(20px,3vw,34px);border:1px solid #e3ddd2;border-radius:8px;background:#fbfaf6}
+.modal:has(.product-detail-view)>.drawer-head{padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid #e5dfd4}
+.modal:has(.product-detail-view)>.drawer-head h2{font:500 clamp(24px,3vw,34px)/1.15 'Playfair Display',serif;color:var(--ink)}
+.product-detail-view{align-items:stretch;gap:clamp(22px,4vw,42px)}
+.product-detail-image{min-height:350px;border:1px solid #e4ded2;border-radius:4px;background:linear-gradient(145deg,#f2eee6,#e8e2d7)}
+.product-detail-image img{height:clamp(300px,42vw,460px);padding:clamp(16px,3vw,30px)}
+.product-detail-info{justify-content:center;gap:16px}
+.product-detail-info>.eyebrow{font-size:9px;letter-spacing:.13em;color:#8a7563;line-height:1.6}
+.product-detail-info h3{font:500 clamp(27px,3.2vw,38px)/1.12 'Playfair Display',serif;letter-spacing:-.025em;color:var(--ink)}
+.product-detail-info .product-detail-price{font-size:21px;font-weight:700;color:var(--rust)}
+.product-detail-info>p:not(.product-detail-stock){max-width:48ch;font-size:13px;line-height:1.85;color:#69645a}
+.product-detail-info>.product-detail-stock{padding:9px 11px;border-left:2px solid var(--copper);background:#f2eee6;color:#5f5a50;font-size:10px;letter-spacing:.04em;text-transform:none}
+.product-detail-info .variant-selectors{width:100%;padding:16px;border:1px solid #e3ddd2;border-radius:4px;background:#f6f3ec}
+.product-detail-info .variant-selectors select{border-radius:3px;border-color:#d7d0c4;background:#fff}
+.product-detail-info .variant-stock{font-size:11px;color:#5f5a50}
+.product-detail-info>.btn.full{width:100%;min-height:50px;justify-content:center;border-radius:3px;background:var(--rust);color:#fff;font-weight:700;letter-spacing:.03em}
+.product-detail-info>.btn.full:hover:not(:disabled){background:#87472f}
+@media(max-width:640px){
+ .hero-copy .eyebrow{font-size:9px}
+ .hero-desc{max-width:36ch}
+ .hero-actions{align-items:flex-start;gap:14px}
+ .hero-note{font-size:8px;letter-spacing:.09em}
+ .modal:has(.product-detail-view){width:100%;max-height:92dvh;padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0}
+ .modal:has(.product-detail-view)>.drawer-head{margin-bottom:15px;padding-bottom:13px}
+ .product-detail-view{gap:15px}
+ .product-detail-image{min-height:210px}
+ .product-detail-image img{height:clamp(210px,58vw,290px);min-height:210px;padding:12px}
+ .product-detail-info{gap:11px}
+ .product-detail-info h3{font-size:27px}
+ .product-detail-info .product-detail-price{font-size:19px}
+ .product-detail-info>p:not(.product-detail-stock){font-size:12px;line-height:1.7}
+ .product-detail-info .variant-selectors{padding:12px}
+}
