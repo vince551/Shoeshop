@@ -34,7 +34,7 @@ export default async function handler(req, res) {
           FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
       FROM products p
       LEFT JOIN marketplace_sellers ms ON ms.id=p.seller_id
-      WHERE p.active = TRUE AND (p.seller_id IS NULL OR (ms.status='approved' AND p.listing_status='approved'))
+      WHERE p.active = TRUE AND (p.seller_id IS NULL OR (ms.status='approved' AND p.listing_status='approved' AND (p.listing_plan_type='one_time' OR EXISTS (SELECT 1 FROM marketplace_seller_subscriptions ss WHERE ss.seller_id=p.seller_id AND ss.status='active' AND ss.expires_at>NOW()))))
       ORDER BY p.id ASC
     `;
 
