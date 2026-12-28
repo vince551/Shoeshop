@@ -4,8 +4,8 @@ self.addEventListener('push',event=>{
   const title=data.title||'Shoeshop order update';
   const options={
     body:data.body||'Your order has a new update.',
-    icon:'/images/icon-192.png',
-    badge:'/images/icon-192.png',
+    icon:'/images/hero-shoe.webp',
+    badge:'/images/hero-shoe.webp',
     tag:data.tag||'shoeshop-order-update',
     renotify:true,
     data:data.data||{url:'/'}
