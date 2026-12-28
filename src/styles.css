@@ -2911,8 +2911,12 @@ img,svg,video{max-width:100%}
   filter:drop-shadow(0 14px 14px rgba(0,0,0,.24));
 }
 .cart-product-photo.has-studio-photo{
-  background:#292a24;
-  background-image:radial-gradient(ellipse at 50% 58%,#45443d 0%,#292a24 72%);
+  background:#eeeae1;
+  background-image:none;
+  filter:none;
+  padding:7px;
+  border:1px solid #e4dfd5;
+  border-radius:4px;
 }
 .shop-section .product-image.has-studio-photo .product-tag{
   background:#f5f1e8;
