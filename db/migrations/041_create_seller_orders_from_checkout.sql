@@ -31,11 +31,3 @@ CREATE TRIGGER order_items_create_marketplace_seller_order
 AFTER INSERT ON public.order_items
 FOR EACH ROW
 EXECUTE FUNCTION public.create_marketplace_seller_order_from_item();
-
--- Idempotent repair for any existing marketplace order lines missing fulfilment rows.
-INSERT INTO public.marketplace_seller_orders(order_id, seller_id, status)
-SELECT DISTINCT oi.order_id, p.seller_id, 'pending'
-FROM public.order_items oi
-JOIN public.products p ON p.id = oi.product_id
-WHERE p.seller_id IS NOT NULL
-ON CONFLICT (order_id, seller_id) DO NOTHING;
