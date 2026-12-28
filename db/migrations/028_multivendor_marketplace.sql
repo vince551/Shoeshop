@@ -98,8 +98,9 @@ CREATE TABLE IF NOT EXISTS marketplace_payout_requests (
 -- Owner-listed products (seller_id NULL) are also included in the platform share.
 CREATE OR REPLACE FUNCTION public.record_marketplace_commission()
 RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE v_commission INTEGER;
-DECLARE v_seller_total INTEGER;
+DECLARE
+  v_commission INTEGER;
+  v_seller_total INTEGER;
 BEGIN
   IF NEW.payment_status = 'paid'
      AND OLD.payment_status IS DISTINCT FROM 'paid'
