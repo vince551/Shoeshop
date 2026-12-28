@@ -25,6 +25,8 @@ export default async function handler(req,res) {
       const seller = await sellerFor(userId);
       const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages,subscription:null});
+      const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
+      const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       await sql`UPDATE marketplace_seller_subscriptions SET status='expired' WHERE seller_id=${seller.id} AND status='active' AND expires_at<=NOW()`;
       await sql`UPDATE products SET active=FALSE WHERE seller_id=${seller.id} AND listing_plan_type='subscription' AND listing_status='approved' AND NOT EXISTS (SELECT 1 FROM marketplace_seller_subscriptions ss WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW())`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
@@ -90,7 +92,7 @@ export default async function handler(req,res) {
         top_products: topProducts,
         monthly_sales: monthlySales
       };
-      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,analytics:analyticsPayload,subscription});
+      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,analytics:analyticsPayload,subscription,notifications,unread_notifications:notificationCount?.unread_count||0});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -106,6 +108,17 @@ export default async function handler(req,res) {
     }
     const seller=await sellerFor(userId);
     if(!seller) return res.status(403).json({error:'Submit a seller application before using seller tools.'});
+    if(body.action==='notification-read') {
+      const id=Number(body.notification_id);
+      if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
+      const [notification]=await sql`UPDATE marketplace_seller_notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=${id} AND seller_id=${seller.id} RETURNING id,read_at`;
+      if(!notification) return res.status(404).json({error:'Notification not found.'});
+      return res.status(200).json({notification,message:'Notification marked as read.'});
+    }
+    if(body.action==='notifications-read-all') {
+      const [result]=await sql`WITH updated AS (UPDATE marketplace_seller_notifications SET read_at=NOW() WHERE seller_id=${seller.id} AND read_at IS NULL RETURNING id) SELECT COUNT(*)::int AS updated_count FROM updated`;
+      return res.status(200).json({updated_count:result.updated_count,message:'All notifications marked as read.'});
+    }
     if(seller.status!=='approved') return res.status(403).json({error:seller.status==='suspended'?'Your seller account is suspended. Contact the administrator.':'Your seller application must be approved before you can list products.'});
 
     if(body.action==='listing-payment') {
