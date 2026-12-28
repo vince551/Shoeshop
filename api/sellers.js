@@ -8,7 +8,7 @@ const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
 
 async function sellerFor(userId) {
-  const [seller] = await sql`SELECT id,user_id,display_name,phone,email,bio,status,terms_version,terms_accepted_at,created_at FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
+  const [seller] = await sql`SELECT id,user_id,display_name,phone,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
   return seller || null;
 }
 
@@ -129,6 +129,17 @@ export default async function handler(req,res) {
     if(body.action==='notifications-read-all') {
       const [result]=await sql`WITH updated AS (UPDATE marketplace_seller_notifications SET read_at=NOW() WHERE seller_id=${seller.id} AND read_at IS NULL RETURNING id) SELECT COUNT(*)::int AS updated_count FROM updated`;
       return res.status(200).json({updated_count:result.updated_count,message:'All notifications marked as read.'});
+    }
+    if(body.action==='receipt-settings') {
+      const businessAddress=clean(body.business_address,300);
+      const taxPin=clean(body.tax_pin,40).toUpperCase();
+      const receiptLogoUrl=clean(body.receipt_logo_url,1000);
+      const receiptFooter=clean(body.receipt_footer,240);
+      const returnPolicy=clean(body.return_policy,500);
+      if(receiptLogoUrl && !/^https:\/\//i.test(receiptLogoUrl)) return res.status(400).json({error:'The logo must use a secure HTTPS image URL.'});
+      if(taxPin && !/^[A-Z0-9-]{4,40}$/.test(taxPin)) return res.status(400).json({error:'Enter a valid-looking tax PIN or leave it blank.'});
+      const [updated]=await sql`UPDATE marketplace_sellers SET business_address=${businessAddress},tax_pin=${taxPin},receipt_logo_url=${receiptLogoUrl},receipt_footer=${receiptFooter},return_policy=${returnPolicy},updated_at=NOW() WHERE id=${seller.id} RETURNING id,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy`;
+      return res.status(200).json({seller:updated,message:'Receipt settings saved.'});
     }
     if(seller.status!=='approved') return res.status(403).json({error:seller.status==='suspended'?'Your seller account is suspended. Contact the administrator.':'Your seller application must be approved before you can list products.'});
 
