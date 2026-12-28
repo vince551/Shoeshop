@@ -3816,3 +3816,36 @@ footer>p{font-size:12px;color:#c6c0b4}
  .admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame)>div:first-child{padding-bottom:12px!important}
  .admin-shell-sidebar .admin-footer{margin-left:0}
 }
+
+
+
+/* Shoeshop visual system refinement — styling only */
+:root{--ink:#292a24;--cream:#f5f3ed;--rust:#a65c3d;--copper:#bd805f;--line:#dedbd2;--surface:#fff}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink)}
+button,a,input,select,textarea{accent-color:var(--rust)}
+button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #bd805f88;outline-offset:2px}
+.product-card{transition:transform .25s ease,box-shadow .25s ease}
+.product-card:hover{transform:translateY(-3px)}
+.admin-shell-sidebar{background:#f5f3ed}
+.admin-workspace{background:#f5f3ed}
+.admin-sidebar{background:#292a24;border-right-color:#3b3b33}
+.admin-sidebar-label{color:#c1b9aa}
+.admin-sidebar>button{color:#e3dfd5;border-radius:8px}
+.admin-sidebar>button:hover{background:#3a3b33;color:#fff}
+.admin-sidebar>button.active{background:#a65c3d;color:#fff;box-shadow:0 5px 16px #0002}
+.admin-sidebar-bottom{border-top-color:#48473f}
+.admin-sidebar-shop{color:#e8d8ca}
+.admin-shell-sidebar .admin-main{color:#292a24}
+.admin-shell-sidebar .admin-heading h1{color:#292a24}
+.admin-shell-sidebar .admin-panel,.admin-shell-sidebar .admin-stats>article{border-color:#e3dfd5;border-radius:12px;box-shadow:0 8px 26px #292a2409}
+.admin-shell-sidebar .admin-primary{background:#a65c3d;border-color:#a65c3d}
+.admin-shell-sidebar .admin-primary:hover{background:#8f4c32}
+.admin-shell-sidebar .admin-secondary{border-radius:8px}
+.admin-shell-sidebar .admin-marketplace-frame{background:#f5f3ed}
+@media(max-width:760px){
+ .admin-sidebar{background:#292a24}
+ .admin-shell-sidebar .admin-main{padding:18px 12px 34px}
+ .admin-shell-sidebar .admin-heading{flex-wrap:wrap}
+}
