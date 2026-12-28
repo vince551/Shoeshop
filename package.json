@@ -15,7 +15,8 @@
     "@neondatabase/serverless": "^1.0.2",
     "@vercel/blob": "^1.1.1",
     "@neon/auth": "^0.9.0",
-    "jose": "^6.1.0"
+    "jose": "^6.1.0",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
