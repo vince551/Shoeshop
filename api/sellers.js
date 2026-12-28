@@ -41,7 +41,7 @@ export default async function handler(req,res) {
       await sql`UPDATE marketplace_seller_subscriptions SET status='expired' WHERE seller_id=${seller.id} AND status='active' AND expires_at<=NOW()`;
       await sql`UPDATE products SET active=FALSE WHERE seller_id=${seller.id} AND listing_plan_type='subscription' AND listing_status='approved' AND NOT EXISTS (SELECT 1 FROM marketplace_seller_subscriptions ss WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW())`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
-      const products = await sql`SELECT id,slug,name,category,description,price_kes,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
+      const products = await sql`SELECT id,slug,name,category,description,price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
       await sql`INSERT INTO marketplace_seller_orders(order_id,seller_id)
         SELECT DISTINCT oi.order_id,p.seller_id FROM order_items oi JOIN products p ON p.id=oi.product_id
         WHERE p.seller_id=${seller.id} ON CONFLICT(order_id,seller_id) DO NOTHING`;
@@ -163,8 +163,12 @@ export default async function handler(req,res) {
     }
     if(body.action==='product') {
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
+      const originalPrice=body.original_price_kes===''||body.original_price_kes==null?null:Number(body.original_price_kes);
+      const promoStart=body.promotion_starts_at?new Date(body.promotion_starts_at):null, promoEnd=body.promotion_ends_at?new Date(body.promotion_ends_at):null;
       const description=clean(body.description,2000), image=clean(body.image_url,250000), stock=body.stock_quantity===''||body.stock_quantity==null?null:Number(body.stock_quantity);
       if(name.length<2||!category||!Number.isSafeInteger(price)||price<1||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0))) return res.status(400).json({error:'Enter a product name, category, valid price and stock quantity.'});
+      if(originalPrice!==null&&(!Number.isSafeInteger(originalPrice)||originalPrice<=price||!promoStart||!promoEnd||Number.isNaN(promoStart.getTime())||Number.isNaN(promoEnd.getTime())||promoEnd<=promoStart)) return res.status(400).json({error:'A promotion needs an original price higher than the selling price and a valid start and end date/time.'});
+      if(originalPrice===null&&(body.promotion_starts_at||body.promotion_ends_at)) return res.status(400).json({error:'Enter an original price before setting a promotion period.'});
       const secureImageUrl=!image||/^https:\/\//i.test(image); const uploadedImage=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)&&image.length<=250000&&Math.floor((image.split(',')[1]?.length||0)*3/4)<=180*1024; if(!secureImageUrl&&!uploadedImage) return res.status(400).json({error:'Upload a PNG, JPG or WebP photo up to 180 KB, or use a secure HTTPS image URL.'});
       const [subscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       let payment=null,planType='subscription',listingFee=0;
@@ -176,7 +180,7 @@ export default async function handler(req,res) {
         planType='one_time';listingFee=payment.amount_kes;
       }
       const slug=slugify(name)+'-'+Date.now().toString(36);
-      const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type) VALUES(${slug},${name},${category},${description},${price},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${listingFee},'paid',${planType}) RETURNING id,slug,name,category,price_kes,listing_status`;
+      const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type) VALUES(${slug},${name},${category},${description},${price},${originalPrice},${promoStart},${promoEnd},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${listingFee},'paid',${planType}) RETURNING id,slug,name,category,price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,listing_status`;
       if(payment) await sql`UPDATE marketplace_listing_payments SET product_ids=array_append(product_ids,${product.id}) WHERE id=${payment.id}`;
       return res.status(201).json({product,message:'Product submitted. It will appear publicly after administrator approval.'});
     }
