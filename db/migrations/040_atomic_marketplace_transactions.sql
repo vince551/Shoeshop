@@ -33,9 +33,11 @@ CREATE OR REPLACE FUNCTION public.marketplace_create_seller_product(
   p_stock_quantity INTEGER,p_slug TEXT,p_plan_type TEXT,p_listing_fee INTEGER
 ) RETURNS JSONB
 LANGUAGE plpgsql AS $$
-DECLARE v_payment marketplace_listing_payments%ROWTYPE;
-DECLARE v_package marketplace_listing_packages%ROWTYPE;
-DECLARE v_product products%ROWTYPE;
+DECLARE
+  v_payment marketplace_listing_payments%ROWTYPE;
+  v_package marketplace_listing_packages%ROWTYPE;
+  v_product products%ROWTYPE;
+  v_listing_fee INTEGER;
 BEGIN
   PERFORM 1 FROM marketplace_sellers WHERE id=p_seller_id AND status='approved' FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('result','seller_unavailable'); END IF;
@@ -53,11 +55,13 @@ BEGIN
     IF cardinality(v_payment.product_ids)>=v_package.product_limit THEN
       RETURN jsonb_build_object('result','credit_used');
     END IF;
+    v_listing_fee:=v_payment.amount_kes;
   ELSIF p_plan_type='subscription' THEN
     IF NOT EXISTS(SELECT 1 FROM marketplace_seller_subscriptions
       WHERE seller_id=p_seller_id AND status='active' AND expires_at>NOW()) THEN
       RETURN jsonb_build_object('result','subscription_expired');
     END IF;
+    v_listing_fee:=0;
   ELSE
     RETURN jsonb_build_object('result','invalid_plan');
   END IF;
@@ -67,7 +71,7 @@ BEGIN
     seller_id,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type)
   VALUES(p_slug,p_name,p_category,p_description,p_price,p_original_price,
     p_promotion_starts_at,p_promotion_ends_at,p_tag,p_tone,p_image_url,p_stock_quantity,
-    FALSE,p_seller_id,'pending_review',p_listing_fee,'paid',p_plan_type)
+    FALSE,p_seller_id,'pending_review',v_listing_fee,'paid',p_plan_type)
   RETURNING * INTO v_product;
 
   IF p_plan_type='one_time' THEN
@@ -113,8 +117,10 @@ CREATE OR REPLACE FUNCTION public.marketplace_decide_seller_payout(
   p_payout_id BIGINT,p_new_status TEXT,p_reference TEXT,p_note TEXT
 ) RETURNS JSONB
 LANGUAGE plpgsql AS $$
-DECLARE v_seller_id BIGINT; v_request marketplace_payout_requests%ROWTYPE;
-DECLARE v_reserved INTEGER;
+DECLARE
+  v_seller_id BIGINT;
+  v_request marketplace_payout_requests%ROWTYPE;
+  v_reserved INTEGER;
 BEGIN
   SELECT seller_id INTO v_seller_id FROM marketplace_payout_requests WHERE id=p_payout_id;
   IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
@@ -153,9 +159,12 @@ CREATE OR REPLACE FUNCTION public.marketplace_verify_listing_payment(
   p_payment_id BIGINT,p_new_status TEXT,p_admin_note TEXT
 ) RETURNS JSONB
 LANGUAGE plpgsql AS $$
-DECLARE v_seller_id BIGINT; v_payment marketplace_listing_payments%ROWTYPE;
-DECLARE v_package marketplace_listing_packages%ROWTYPE;
-DECLARE v_starts_at TIMESTAMPTZ; v_duration INTEGER;
+DECLARE
+  v_seller_id BIGINT;
+  v_payment marketplace_listing_payments%ROWTYPE;
+  v_package marketplace_listing_packages%ROWTYPE;
+  v_starts_at TIMESTAMPTZ;
+  v_duration INTEGER;
 BEGIN
   SELECT seller_id INTO v_seller_id FROM marketplace_listing_payments WHERE id=p_payment_id;
   IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
