@@ -187,7 +187,6 @@ export default async function handler(req,res) {
     }
     if(body.action==='order-status') {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
-      const transitions={pending:['accepted','cancelled'],accepted:['preparing','cancelled'],preparing:['ready','cancelled'],ready:['delivered','cancelled']};
       if(!Number.isSafeInteger(id)||id<1||!['accepted','preparing','ready','delivered','cancelled'].includes(status)) return res.status(400).json({error:'Invalid seller order update.'});
       const [result]=await sql`SELECT marketplace_update_seller_order_status(${seller.id},${id},${status}) AS outcome`;
       const outcome=result?.outcome||{};
