@@ -42,7 +42,7 @@ export default async function handler(req, res) {
         if (!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
         const [updated]=await sql`
           UPDATE marketplace_customer_order_notifications n
-          SET read_at=${action==='read'?sql`NOW()`:sql`NULL`}
+          SET read_at=CASE WHEN ${action==='read'} THEN NOW() ELSE NULL END
           FROM orders o
           WHERE n.order_id=o.id AND o.customer_user_id=${userId} AND n.id=${id}
           RETURNING n.id,n.read_at
