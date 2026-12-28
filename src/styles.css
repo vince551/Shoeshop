@@ -4517,3 +4517,23 @@ footer:not(.admin-footer) a:focus-visible{
   .header>.header-actions .icon-btn{width:36px;height:36px;min-width:36px}
   .header>.header-actions .bag-btn{padding:7px}
 }
+
+
+/* Mobile storefront drawer — reduce panel width without changing desktop */
+@media(max-width:760px){
+  .nav-drawer{
+    width:min(290px,78vw);
+    flex-basis:min(290px,78vw);
+    max-width:calc(100vw - 48px);
+    padding-inline:17px;
+  }
+  .nav-drawer-head strong{font-size:25px}
+}
+@media(max-width:380px){
+  .nav-drawer{
+    width:min(270px,80vw);
+    flex-basis:min(270px,80vw);
+    max-width:calc(100vw - 40px);
+    padding-inline:15px;
+  }
+}
