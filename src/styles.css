@@ -4199,3 +4199,97 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .nav-backdrop,.nav-drawer{animation:none}
  .menu-toggle{transition:none}
 }
+
+/* Storefront footer — premium hierarchy and responsive layout */
+footer:not(.admin-footer){
+  display:grid;
+  grid-template-columns:minmax(190px,1fr) minmax(220px,.9fr) auto;
+  align-items:center;
+  column-gap:clamp(22px,4vw,58px);
+  row-gap:22px;
+  padding:clamp(34px,5vw,58px) clamp(22px,9vw,132px) 22px;
+  background:#20211d;
+  color:#c6c0b4;
+  border-top:3px solid #a65c3d;
+}
+footer:not(.admin-footer) .footer-brand{
+  width:max-content;
+  color:#f5f3ed;
+  font-size:clamp(20px,2vw,24px);
+  letter-spacing:2.2px;
+  line-height:1;
+}
+footer:not(.admin-footer) .footer-brand>span{color:#bd805f}
+footer:not(.admin-footer) .footer-brand small{
+  margin-top:8px;
+  color:#a9a294;
+  font-size:8px;
+  letter-spacing:2.5px;
+}
+footer:not(.admin-footer)>p{
+  max-width:290px;
+  margin:0;
+  color:#c6c0b4;
+  font-size:12px;
+  line-height:1.85;
+}
+footer:not(.admin-footer) .footer-seller-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:46px;
+  padding:0 17px;
+  border:1px solid #80604e;
+  color:#f5e9df;
+  background:#292a24;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:650;
+  line-height:1.5;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;
+}
+footer:not(.admin-footer) .footer-seller-link svg{flex:0 0 auto;color:#d59a78}
+footer:not(.admin-footer) .footer-seller-link:hover{
+  background:#a65c3d;
+  border-color:#a65c3d;
+  color:#fff;
+  transform:translateY(-2px);
+}
+footer:not(.admin-footer)>span{
+  grid-column:1/-1;
+  display:block;
+  padding-top:18px;
+  border-top:1px solid #ffffff20;
+  color:#99958b;
+  font-size:10px;
+  line-height:1.7;
+  letter-spacing:.2px;
+}
+footer:not(.admin-footer) a:focus-visible{
+  outline:2px solid #d59a78;
+  outline-offset:4px;
+}
+@media(max-width:760px){
+  footer:not(.admin-footer){
+    grid-template-columns:minmax(0,1fr);
+    gap:18px;
+    padding:34px 22px 18px;
+  }
+  footer:not(.admin-footer) .footer-brand{font-size:21px}
+  footer:not(.admin-footer)>p{max-width:360px;font-size:12px}
+  footer:not(.admin-footer) .footer-seller-link{
+    justify-self:start;
+    width:min(100%,330px);
+    min-height:48px;
+  }
+  footer:not(.admin-footer)>span{
+    grid-column:1;
+    padding-top:15px;
+    font-size:9px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  footer:not(.admin-footer) .footer-seller-link{transition:none}
+}
+
