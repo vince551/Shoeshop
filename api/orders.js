@@ -27,7 +27,9 @@ export default async function handler(req, res) {
         const sub=body.subscription||{};
         const endpoint=String(sub.endpoint||'');
         const p256dh=String(sub.keys?.p256dh||''), auth=String(sub.keys?.auth||'');
-        if(!endpoint.startsWith('https://')||endpoint.length>3000||!p256dh||!auth||p256dh.length>500||auth.length>500)
+        let pushHost='';try{pushHost=new URL(endpoint).hostname.toLowerCase()}catch{}
+        const trustedPushHost=pushHost==='fcm.googleapis.com'||pushHost==='web.push.apple.com'||pushHost.endsWith('.push.services.mozilla.com')||pushHost==='push.services.mozilla.com'||pushHost.endsWith('.notify.windows.com');
+        if(!endpoint.startsWith('https://')||endpoint.length>3000||!trustedPushHost||!p256dh||!auth||p256dh.length>500||auth.length>500)
           return res.status(400).json({error:'Invalid browser push subscription.'});
         await sql`INSERT INTO marketplace_customer_push_subscriptions(user_id,endpoint,p256dh,auth)
           VALUES(${userId},${endpoint},${p256dh},${auth})
