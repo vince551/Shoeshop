@@ -79,7 +79,8 @@ export default async function handler(req,res) {
       if(!Number.isSafeInteger(amount)||amount<1||!phoneValid(phone)) return res.status(400).json({error:'Enter a valid withdrawal amount and M-Pesa phone number.'});
       const [balance]=await sql`SELECT COALESCE(SUM(seller_amount_kes),0)::int AS available FROM marketplace_commission_ledger WHERE seller_id=${seller.id} AND payout_status='eligible'`;
       const [pending]=await sql`SELECT COALESCE(SUM(amount_kes),0)::int AS pending FROM marketplace_payout_requests WHERE seller_id=${seller.id} AND status IN ('pending','approved')`;
-      const available=Math.max(0,Number(balance.available)-Number(pending.pending));
+      const available=Number(balance.available);
+      if(Number(pending.pending)>0) return res.status(409).json({error:'You already have a pending or approved withdrawal. Wait for it to be processed before requesting another.'});
       if(amount!==available||available<1) return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
       const [request]=await sql`INSERT INTO marketplace_payout_requests(seller_id,amount_kes,phone) VALUES(${seller.id},${amount},${phone}) RETURNING id,amount_kes,phone,status,created_at`;
       return res.status(201).json({request,message:'Withdrawal request submitted. The administrator will review and process it.'});
