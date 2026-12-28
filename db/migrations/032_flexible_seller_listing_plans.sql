@@ -33,3 +33,5 @@ CREATE TABLE IF NOT EXISTS marketplace_seller_subscriptions (
 );
 CREATE INDEX IF NOT EXISTS marketplace_seller_subscriptions_active_idx
  ON marketplace_seller_subscriptions(seller_id,status,expires_at DESC);
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS listing_plan_type TEXT NOT NULL DEFAULT 'one_time' CHECK (listing_plan_type IN ('one_time','subscription'));
