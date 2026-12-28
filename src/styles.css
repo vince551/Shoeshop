@@ -4715,3 +4715,7 @@ footer:not(.admin-footer) a:focus-visible{
 @media(prefers-reduced-motion:reduce){
  .product-detail-info>.btn.full{scroll-behavior:auto}
 }
+
+/* Product-first storefront layout */
+.shop-section{padding-top:54px}
+@media(max-width:620px){.shop-section{padding-top:46px}}
