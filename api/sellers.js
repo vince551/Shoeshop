@@ -133,7 +133,7 @@ export default async function handler(req,res) {
     if(body.action==='receipt-settings') {
       const businessAddress=clean(body.business_address,300);
       const taxPin=clean(body.tax_pin,40).toUpperCase();
-      const receiptLogoUrl=clean(body.receipt_logo_url,1000);
+      const receiptLogoUrl=clean(body.receipt_logo_url,205000);
       const receiptFooter=clean(body.receipt_footer,240);
       const returnPolicy=clean(body.return_policy,500);
       const validLogoUrl=!receiptLogoUrl||/^https:\/\//i.test(receiptLogoUrl); const validLogoUpload=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(receiptLogoUrl)&&receiptLogoUrl.length<=205000; if(!validLogoUrl&&!validLogoUpload) return res.status(400).json({error:'Upload a PNG, JPG or WebP logo up to 150 KB, or use a secure HTTPS image URL.'});
