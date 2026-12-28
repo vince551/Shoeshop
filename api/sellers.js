@@ -172,28 +172,30 @@ export default async function handler(req,res) {
       if(originalPrice===null&&(body.promotion_starts_at||body.promotion_ends_at)) return res.status(400).json({error:'Enter an original price before setting a promotion period.'});
       const secureImageUrl=!image||/^https:\/\//i.test(image); const uploadedImage=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)&&image.length<=250000&&Math.floor((image.split(',')[1]?.length||0)*3/4)<=180*1024; if(!secureImageUrl&&!uploadedImage) return res.status(400).json({error:'Upload a PNG, JPG or WebP photo up to 180 KB, or use a secure HTTPS image URL.'});
       const [subscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
-      let payment=null,planType='subscription',listingFee=0;
-      if(!subscription) {
-        if(!Number.isSafeInteger(paymentId)||paymentId<1) return res.status(403).json({error:'Choose a verified Pay per product payment or activate a subscription first.'});
-        payment=(await sql`SELECT lp.id,lp.package_code,lp.payment_status,lp.amount_kes,p.product_limit,p.billing_type,cardinality(lp.product_ids) AS used FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.id=${paymentId} AND lp.seller_id=${seller.id} FOR UPDATE`)[0];
-        if(!payment||payment.payment_status!=='paid'||payment.billing_type!=='one_time') return res.status(403).json({error:'A verified Pay per product payment is required.'});
-        if(Number(payment.used)>=Number(payment.product_limit)) return res.status(409).json({error:'This payment has already been used for a product listing.'});
-        planType='one_time';listingFee=payment.amount_kes;
-      }
+      const planType=subscription?'subscription':'one_time';
+      if(!subscription&&(!Number.isSafeInteger(paymentId)||paymentId<1)) return res.status(403).json({error:'Choose a verified Pay per product payment or activate a subscription first.'});
       const slug=slugify(name)+'-'+Date.now().toString(36);
-      const [product]=await sql`INSERT INTO products(slug,name,category,description,price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,tag,tone,image_url,stock_quantity,active,seller_id,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type) VALUES(${slug},${name},${category},${description},${price},${originalPrice},${promoStart},${promoEnd},'Seller listing','tan',${image||null},${stock},FALSE,${seller.id},'pending_review',${listingFee},'paid',${planType}) RETURNING id,slug,name,category,price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,listing_status`;
-      if(payment) await sql`UPDATE marketplace_listing_payments SET product_ids=array_append(product_ids,${product.id}) WHERE id=${payment.id}`;
-      return res.status(201).json({product,message:'Product submitted. It will appear publicly after administrator approval.'});
+      const [created]=await sql`SELECT marketplace_create_seller_product(
+        ${seller.id},${subscription?null:paymentId},${name},${category},${description},${price},
+        ${originalPrice},${promoStart},${promoEnd},'Seller listing','tan',${image||null},
+        ${stock},${slug},${planType},${subscription?0:50}) AS outcome`;
+      const outcome=created?.outcome||{};
+      if(outcome.result==='seller_unavailable') return res.status(403).json({error:'Your seller account is not approved for listings.'});
+      if(outcome.result==='payment_required'||outcome.result==='payment_invalid') return res.status(403).json({error:'A verified Pay per product payment is required.'});
+      if(outcome.result==='credit_used') return res.status(409).json({error:'This payment has already been used for a product listing.'});
+      if(outcome.result==='subscription_expired') return res.status(403).json({error:'Your listing subscription has expired. Renew it before adding products.'});
+      if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
+      return res.status(201).json({product:outcome.product,message:'Product submitted. It will appear publicly after administrator approval.'});
     }
     if(body.action==='order-status') {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
-      const transitions={pending:['accepted','cancelled'],accepted:['preparing','cancelled'],preparing:['ready','cancelled'],ready:['delivered','cancelled']};
       if(!Number.isSafeInteger(id)||id<1||!['accepted','preparing','ready','delivered','cancelled'].includes(status)) return res.status(400).json({error:'Invalid seller order update.'});
-      const [current]=await sql`SELECT id,status FROM marketplace_seller_orders WHERE id=${id} AND seller_id=${seller.id}`;
-      if(!current) return res.status(404).json({error:'Seller order not found.'});
-      if(!(transitions[current.status]||[]).includes(status)) return res.status(409).json({error:'That order status transition is not allowed.'});
-      const [updated]=await sql`UPDATE marketplace_seller_orders SET status=${status},updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,order_id,status`;
-      await sql`INSERT INTO marketplace_seller_order_history(seller_order_id,status) VALUES(${id},${status})`;
+      const [result]=await sql`SELECT marketplace_update_seller_order_status(${seller.id},${id},${status}) AS outcome`;
+      const outcome=result?.outcome||{};
+      if(outcome.result==='not_found') return res.status(404).json({error:'Seller order not found.'});
+      if(outcome.result==='invalid_transition') return res.status(409).json({error:'That order status transition is not allowed.'});
+      if(outcome.result!=='updated') return res.status(409).json({error:'The seller order could not be updated. Refresh and try again.'});
+      const updated=outcome.seller_order;
       try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
       catch(pushError) { console.error('Customer order push dispatch failed:',pushError); }
       return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
@@ -201,14 +203,13 @@ export default async function handler(req,res) {
     if(body.action==='payout') {
       const amount=Number(body.amount_kes), phone=clean(body.phone,30);
       if(!Number.isSafeInteger(amount)||amount<1||!phoneValid(phone)) return res.status(400).json({error:'Enter a valid withdrawal amount and M-Pesa phone number.'});
-      const [balance]=await sql`SELECT COALESCE(SUM(seller_amount_kes),0)::int AS available FROM marketplace_commission_ledger WHERE seller_id=${seller.id} AND payout_status='eligible'`;
-      const [pending]=await sql`SELECT COALESCE(SUM(amount_kes),0)::int AS pending FROM marketplace_payout_requests WHERE seller_id=${seller.id} AND status IN ('pending','approved')`;
-      const available=Number(balance.available);
-      if(Number(pending.pending)>0) return res.status(409).json({error:'You already have a pending or approved withdrawal. Wait for it to be processed before requesting another.'});
-      if(amount!==available||available<1) return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
-      const [request]=await sql`INSERT INTO marketplace_payout_requests(seller_id,amount_kes,phone) VALUES(${seller.id},${amount},${phone}) RETURNING id,amount_kes,phone,status,created_at`;
-      await sql`UPDATE marketplace_commission_ledger SET payout_status='requested',payout_requested_at=NOW() WHERE seller_id=${seller.id} AND payout_status='eligible'`;
-      return res.status(201).json({request,message:'Withdrawal request submitted. The administrator will review and process it.'});
+      const [created]=await sql`SELECT marketplace_request_seller_payout(${seller.id},${amount},${phone}) AS outcome`;
+      const outcome=created?.outcome||{};
+      if(outcome.result==='pending_exists') return res.status(409).json({error:'You already have a pending or approved withdrawal. Wait for it to be processed before requesting another.'});
+      if(outcome.result==='balance_changed') return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
+      if(outcome.result==='seller_unavailable') return res.status(403).json({error:'Your seller account is not approved for withdrawals.'});
+      if(outcome.result!=='created') return res.status(409).json({error:'The withdrawal request could not be created. Refresh and try again.'});
+      return res.status(201).json({request:outcome.request,message:'Withdrawal request submitted. The administrator will review and process it.'});
     }
     return res.status(400).json({error:'Unknown seller action.'});
   } catch(error) {
