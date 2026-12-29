@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,Heart,Trash2}from'lucide-react';
+import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,Heart}from'lucide-react';
 import{authClient}from'./authClient.js';
 import'./styles.css';
 
@@ -218,8 +218,8 @@ function AuthPage(){
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
-   <div className="account-orders account-saved-favourites">
-    <div className="account-orders-head"><div className="account-orders-title"><h2>Saved favourites</h2><span>{favorites.length} {favorites.length===1?'product':'products'}</span></div><a className="admin-secondary account-track-link" href="/#shop">Browse the shop <ArrowRight size={14}/></a></div>
+   <div className="account-orders account-saved-favourites" id="saved-favourites">
+    <div className="account-orders-head"><div className="account-orders-title"><h2><Heart size={17}/> Saved favourites</h2><span>{favorites.length} {favorites.length===1?'product':'products'}</span></div><a className="admin-secondary account-track-link" href="/#shop">Browse the shop <ArrowRight size={14}/></a></div>
     <p>Products you save while browsing are kept here in your customer account.</p>
     {favoritesError&&<p className="admin-alert" role="alert">{favoritesError}</p>}
     {favoritesLoading?<p role="status">Loading your saved favourites…</p>:favorites.length===0?<p>You have not saved any products yet. Browse the shop and tap the heart on a product you like.</p>:<div className="account-favorites-grid">{favorites.map(favorite=><article className="account-favorite-card" key={favorite.id}>
