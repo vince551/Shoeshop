@@ -239,6 +239,63 @@ function SellerPage(){
  .seller-sidebar.closed{transform:translateX(calc(-100% - 18px))}
  .seller-main,.seller-wrap:has(.seller-sidebar.closed) .seller-main{margin-left:0!important}
 }
+
+/* Responsive seller workspace: compact navigation, fluid cards and contained tables */
+.seller-shell{box-sizing:border-box;width:100%;padding:18px clamp(12px,2.2vw,28px) 44px!important;overflow-x:clip}
+.seller-wrap{width:100%;max-width:1600px!important;margin:0 auto;padding:0!important;min-width:0}
+.seller-top{width:100%;box-sizing:border-box}
+.seller-sidebar{width:232px!important;left:clamp(12px,2vw,28px)!important;padding:12px!important;gap:3px!important}
+.seller-sidebar button{min-height:43px!important;padding:9px 10px!important;gap:10px!important;font-size:11px!important}
+.seller-sidebar button svg{width:17px;height:17px;flex:0 0 17px}
+.seller-sidebar-foot{padding-top:12px}
+.seller-back-shop,.seller-signout{min-height:41px;padding:9px 10px;font-size:11px}
+.seller-main{width:auto;min-width:0;margin-left:250px!important;display:grid;gap:16px;align-content:start}
+.seller-wrap:has(.seller-sidebar.closed) .seller-main{margin-left:0!important}
+.seller-main>*{min-width:0;max-width:100%;box-sizing:border-box}
+.seller-main>.seller-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seller-main .seller-stat,.seller-main .seller-panel{min-width:0;max-width:100%;box-sizing:border-box}
+.seller-main .seller-stat h2,.seller-main h2,.seller-main h3,.seller-main p,.seller-main td,.seller-main th{overflow-wrap:anywhere}
+.seller-main .seller-panel{padding:clamp(16px,1.8vw,24px)}
+.seller-main .seller-table{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;white-space:normal}
+.seller-main .seller-table thead,.seller-main .seller-table tbody{width:max-content;min-width:100%}
+.seller-main .seller-table th,.seller-main .seller-table td{min-width:92px;padding:11px 10px;white-space:normal;overflow-wrap:anywhere}
+.seller-main .seller-table th:first-child,.seller-main .seller-table td:first-child{min-width:125px}
+.seller-main .seller-table td:last-child{min-width:105px}
+.seller-main .seller-row{min-width:0}
+.seller-main .seller-row>*{min-width:0}
+.seller-main .seller-form{max-width:760px}
+.seller-main input,.seller-main select,.seller-main textarea{box-sizing:border-box;min-width:0}
+.seller-main .seller-grid .seller-stat{overflow-wrap:anywhere}
+@media(max-width:1000px){
+ .seller-main{margin-left:250px!important}
+ .seller-sidebar{width:232px!important}
+ .seller-main>.seller-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .seller-shell{padding:12px 10px 28px!important}
+ .seller-top{gap:9px;padding:9px 11px!important}
+ .seller-main,.seller-wrap:has(.seller-sidebar.closed) .seller-main{margin-left:0!important;gap:12px}
+ .seller-main>.seller-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .seller-main>.seller-panel{padding:15px 12px}
+ .seller-main .seller-stat{padding:13px 11px}
+ .seller-main .seller-stat h2{font-size:clamp(17px,5vw,22px)}
+ .seller-main .seller-table{min-width:0}
+ .seller-main .seller-table th,.seller-main .seller-table td{padding:10px 8px;font-size:10px}
+ .seller-main .seller-row{gap:8px}
+ .seller-main .seller-row>button{max-width:100%;white-space:normal}
+ .seller-main .seller-notice{align-items:flex-start;flex-direction:column}
+ .seller-main .seller-notice>button{width:100%}
+ .seller-sidebar{top:78px!important;left:10px!important;bottom:10px!important;width:min(270px,84vw)!important;transform:translateX(calc(-100% - 18px))}
+ .seller-sidebar.open{transform:translateX(0)}
+ .seller-sidebar.closed{transform:translateX(calc(-100% - 18px))}
+}
+@media(max-width:420px){
+ .seller-main>.seller-grid{grid-template-columns:1fr}
+ .seller-main .seller-panel{padding:14px 11px}
+ .seller-main .seller-table th,.seller-main .seller-table td{min-width:86px}
+ .seller-top .seller-brand strong{font-size:15px!important}
+}
+
 `}</style><div className="seller-wrap">
  <header className="seller-top">{session?.user&&data?.seller?.status==='approved'&&<button className="seller-menu-toggle" type="button" aria-label={sidebarOpen?'Collapse navigation':'Open navigation'} aria-expanded={sidebarOpen} aria-controls="seller-sidebar" onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={19}/>:<Menu size={19}/>}</button>}<div className="seller-brand"><div className="seller-mark"><Store size={23}/></div><div><strong style={{fontSize:19}}>Shoeshop Marketplace</strong><div className="seller-muted">Seller workspace</div></div></div>{session?.user&&data?.seller?.status==='approved'&&<button className="seller-bell" type="button" aria-label="Open notifications" onClick={()=>{setTab('notifications');if(window.innerWidth<=760)setSidebarOpen(false)}}><Bell size={19}/>{Number(data?.unread_notifications)>0&&<span>{Number(data.unread_notifications)>9?'9+':data.unread_notifications}</span>}</button>}</header>
  {session?.user&&data?.seller?.status==='approved'&&sidebarOpen&&<button className="seller-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}/>}
