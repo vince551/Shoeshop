@@ -177,9 +177,9 @@ export default async function handler(req,res) {
       if(originalPrice===null&&(body.promotion_starts_at||body.promotion_ends_at)) return res.status(400).json({error:'Enter an original price before setting a promotion period.'});
       const validUrl=!image||/^https:\/\//i.test(image),validUpload=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)&&image.length<=250000&&Math.floor((image.split(',')[1]?.length||0)*3/4)<=180*1024;
       if(!validUrl&&!validUpload)return res.status(400).json({error:'Use a secure HTTPS image URL or upload a compressed PNG, JPG or WebP photo up to 180 KB.'});
-      const [existing]=await sql`SELECT id,listing_status FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
+      const [existing]=await sql`SELECT id,listing_status,EXISTS(SELECT 1 FROM product_variants WHERE product_id=products.id) AS has_variants FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
       if(!existing)return res.status(404).json({error:'That product was not found in your shop.'});
-      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=${stock},listing_status='pending_review',active=FALSE,listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status`;
+      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=CASE WHEN ${existing.has_variants} THEN (SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}) ELSE ${stock} END,listing_status='pending_review',active=FALSE,listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status`;
       return res.status(200).json({product:updated,message:'Product changes saved and sent for administrator review. The listing is hidden until it is approved again.'});
     }
     if(body.action==='product-variants') {
