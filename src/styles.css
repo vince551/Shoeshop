@@ -4864,3 +4864,33 @@ footer:not(.admin-footer) a:focus-visible{
 .seller-password-field .seller-input{width:100%;padding-right:48px}
 .seller-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:transparent;color:#756e62;cursor:pointer}
 @media(max-width:620px){.auth-page{justify-content:flex-start}.auth-card{min-height:calc(100vh - 36px);margin:0 auto}.auth-card>.admin-back{min-height:40px}}
+
+/* Collapsible owner navigation — preserves the existing Shoeshop admin identity */
+.admin-nav-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #dedbd2;border-radius:8px;background:#f5f3ed;color:#292a24}
+.admin-top{position:sticky;top:0;z-index:60}
+.admin-workspace.sidebar-closed{grid-template-columns:minmax(0,1fr)}
+.admin-workspace.sidebar-closed>.admin-sidebar{display:none}
+.admin-workspace.sidebar-closed+.admin-footer{margin-left:0}
+.admin-workspace.sidebar-closed .admin-main{width:100%;max-width:none}
+.admin-workspace.sidebar-open .admin-sidebar{display:flex}
+@media(max-width:760px){
+ .admin-workspace{grid-template-columns:minmax(0,1fr)!important}
+ .admin-sidebar{position:fixed!important;top:70px!important;left:0!important;bottom:0!important;width:min(290px,84vw)!important;height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:20px 14px 24px!important;overflow-y:auto!important;overflow-x:hidden!important;transform:translateX(-110%);transition:transform .22s ease;z-index:55!important;box-shadow:12px 0 32px #0002}
+ .admin-workspace.sidebar-open>.admin-sidebar{transform:translateX(0)}
+ .admin-workspace.sidebar-closed>.admin-sidebar{display:flex!important}
+ .admin-sidebar-label{display:block!important}
+ .admin-sidebar-bottom{display:block!important}
+ .admin-sidebar>button{width:100%!important;flex:0 0 auto!important;min-height:46px!important;justify-content:flex-start!important}
+ .admin-workspace.sidebar-open:before{content:'';position:fixed;inset:70px 0 0;background:#17191477;z-index:48}
+ .admin-top{display:flex;align-items:center;gap:12px}
+ .admin-top .brand{margin-right:auto}
+ .admin-workspace.sidebar-closed .admin-sidebar{pointer-events:none}
+}
+@media(min-width:761px){.admin-nav-toggle{margin-right:8px}.admin-workspace.sidebar-closed .admin-main{grid-column:1/-1}.admin-workspace.sidebar-closed+.admin-footer{margin-left:0}}
+
+
+/* Keep administrator sign-out in the persistent sidebar footer */
+.admin-sidebar-bottom{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.admin-sidebar-logout{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:0 10px;border:1px solid #665044;border-radius:7px;background:#382d28;color:#f0d8ca;font:700 12px inherit;text-align:left;cursor:pointer}
+.admin-sidebar-logout:hover{border-color:#bd805f;background:#49372f;color:#fff}
+.admin-sidebar-logout:focus-visible{outline:2px solid #d39a78;outline-offset:2px}
