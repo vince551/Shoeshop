@@ -4848,3 +4848,18 @@ footer:not(.admin-footer) a:focus-visible{
   .modal .variant-colors,
   .modal .variant-stock{grid-column:1}
 }
+
+/* Authentication card navigation and password visibility controls */
+.auth-page{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.auth-card{width:min(560px,100%);padding:clamp(22px,4vw,38px);margin:auto;min-height:min(680px,calc(100vh - 2 * clamp(20px,5vw,48px)));justify-content:center}
+.auth-card>.admin-back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;color:#8f5139;text-decoration:none;font-size:12px;font-weight:700;padding:8px 0;margin-bottom:2px}
+.auth-card>.admin-back:hover{color:#633522;text-decoration:underline}
+.auth-password-field{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+.auth-password-field input{width:100%;min-width:0;padding-right:50px!important}
+.auth-password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:4px;background:transparent;color:#756e62;cursor:pointer}
+.auth-password-toggle:hover,.seller-password-toggle:hover{background:#eeeae2;color:#a65c3d}
+.auth-password-toggle:focus-visible,.seller-password-toggle:focus-visible{outline:2px solid #a65c3d;outline-offset:2px}
+.seller-password-field{position:relative;display:flex;align-items:center;width:100%;min-width:0}
+.seller-password-field .seller-input{width:100%;padding-right:48px}
+.seller-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:4px;background:transparent;color:#756e62;cursor:pointer}
+@media(max-width:620px){.auth-page{justify-content:flex-start}.auth-card{min-height:calc(100vh - 36px);margin:0 auto}.auth-card>.admin-back{min-height:40px}}
