@@ -59,13 +59,13 @@ function AuthPage(){
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0),[orderFilter,setOrderFilter]=useState('all'),[reorderBusy,setReorderBusy]=useState(''),[reorderMessage,setReorderMessage]=useState('');
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
- const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
+ const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[profileImage,setProfileImage]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
  const resetToken=new URLSearchParams(window.location.search).get('token')||'';
  const api=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Unable to complete sign in.');return d};
 
  useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&path==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
- useEffect(()=>{if(session?.user){setProfileName(session.user.name||'');setProfileEmail(session.user.email||'')}},[session?.user?.id]);
+ useEffect(()=>{if(session?.user){setProfileName(session.user.name||'');setProfileEmail(session.user.email||'');setProfileImage(session.user.image||'')}},[session?.user?.id]);
  useEffect(()=>{if(mode==='account'&&sessionChecked&&!session?.user)window.location.replace('/login')},[mode,sessionChecked,session?.user?.id]);
  useEffect(()=>{
   if(mode!=='account'||!session?.user)return;
@@ -116,7 +116,7 @@ function AuthPage(){
  const saveProfile=async e=>{e.preventDefault();setBusy(true);setProfileMessage('');try{
   const cleanName=profileName.trim();
   if(cleanName.length<2)throw new Error('Enter your full name.');
-  const{error:updateError}=await authClient.updateUser({name:cleanName});
+  const{error:updateError}=await authClient.updateUser({name:cleanName,image:profileImage||null});
   if(updateError)throw new Error(updateError.message||'Could not update your name.');
   setProfileMessage('Your account details have been updated.');
   const{data}=await authClient.getSession();if(data?.user)setSession(data);
@@ -196,6 +196,7 @@ function AuthPage(){
    <div className="account-orders account-settings">
     <div className="account-orders-head"><h2>Account details</h2><span>Personal information</span></div>
     <form className="auth-form" onSubmit={saveProfile}>
+     <div className="account-avatar-editor">{profileImage?<img src={profileImage} alt="Your profile" className="account-avatar-preview"/>:<div className="account-avatar-placeholder"><UserRound size={28}/></div>}<label>Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Choose a PNG, JPG or WebP image under 5 MB.');const url=URL.createObjectURL(file);const img=new Image();img.src=url;await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});const scale=Math.min(1,600/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.78));if(!blob||blob.size>180*1024)throw new Error('Please choose a simpler image under 180 KB after compression.');const reader=new FileReader();reader.onload=()=>setProfileImage(String(reader.result||''));reader.readAsDataURL(blob)}catch(error){setProfileMessage(error.message||'Could not read that image.')}e.target.value=''}}/></label></div>
      <label>Full name<input required minLength="2" autoComplete="name" value={profileName} onChange={e=>setProfileName(e.target.value)} placeholder="Your full name"/></label>
      <label>Account email<input type="email" value={session.user.email||''} readOnly aria-readonly="true"/></label>
      <small>Your email is your sign-in identity. Contact the shop owner if it needs correcting.</small>
