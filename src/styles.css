@@ -4887,3 +4887,10 @@ footer:not(.admin-footer) a:focus-visible{
  .admin-workspace.sidebar-closed .admin-sidebar{pointer-events:none}
 }
 @media(min-width:761px){.admin-nav-toggle{margin-right:8px}.admin-workspace.sidebar-closed .admin-main{grid-column:1/-1}.admin-workspace.sidebar-closed+.admin-footer{margin-left:0}}
+
+
+/* Keep administrator sign-out in the persistent sidebar footer */
+.admin-sidebar-bottom{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.admin-sidebar-logout{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:0 10px;border:1px solid #665044;border-radius:7px;background:#382d28;color:#f0d8ca;font:700 12px inherit;text-align:left;cursor:pointer}
+.admin-sidebar-logout:hover{border-color:#bd805f;background:#49372f;color:#fff}
+.admin-sidebar-logout:focus-visible{outline:2px solid #d39a78;outline-offset:2px}
