@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff}from'lucide-react';
+import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,Heart,Trash2}from'lucide-react';
 import{authClient}from'./authClient.js';
 import'./styles.css';
 
@@ -58,6 +58,7 @@ function AuthPage(){
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[orderFilter,setOrderFilter]=useState('all'),[reorderBusy,setReorderBusy]=useState(''),[reorderMessage,setReorderMessage]=useState(''),[orderCancelBusy,setOrderCancelBusy]=useState('');
+ const[favorites,setFavorites]=useState([]),[favoritesLoading,setFavoritesLoading]=useState(false),[favoritesError,setFavoritesError]=useState(''),[favoriteRemoveBusy,setFavoriteRemoveBusy]=useState('');
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[profileImage,setProfileImage]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
@@ -81,6 +82,8 @@ function AuthPage(){
   return()=>{live=false};
  },[mode,session?.user?.id]);
 
+ useEffect(()=>{if(mode!=='account'||!session?.user)return;let live=true;(async()=>{setFavoritesLoading(true);setFavoritesError('');try{const{data,error}=await authClient.token();if(error||!data?.token)throw new Error(error?.message||'Please sign in again to load saved favourites.');const response=await fetch('/api/favorites',{headers:{Authorization:'Bearer '+data.token}});const result=await response.json();if(!response.ok)throw new Error(result.error||'Unable to load saved favourites.');if(live)setFavorites(Array.isArray(result.favorites)?result.favorites:[])}catch(error){if(live)setFavoritesError(error.message||'Saved favourites are unavailable.')}finally{if(live)setFavoritesLoading(false)}})();return()=>{live=false}},[mode,session?.user?.id]);
+ const removeFavorite=async favorite=>{if(!favorite?.id||favoriteRemoveBusy)return;setFavoriteRemoveBusy(String(favorite.id));setFavoritesError('');try{const{data,error}=await authClient.token();if(error||!data?.token)throw new Error(error?.message||'Please sign in again.');const response=await fetch('/api/favorites',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.token},body:JSON.stringify({product_id:favorite.id})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Could not remove this favourite.');setFavorites(current=>current.filter(item=>Number(item.id)!==Number(favorite.id)))}catch(error){setFavoritesError(error.message||'Could not remove this favourite.')}finally{setFavoriteRemoveBusy('')}};
  const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
   if(mode==='register'){
    const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});
@@ -214,6 +217,17 @@ function AuthPage(){
      <button className="admin-primary" disabled={busy}>{busy?'Updating…':'Change password'} <ShieldCheck size={15}/></button>
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
+   </div>
+   <div className="account-orders account-saved-favourites">
+    <div className="account-orders-head"><div className="account-orders-title"><h2>Saved favourites</h2><span>{favorites.length} {favorites.length===1?'product':'products'}</span></div><a className="admin-secondary account-track-link" href="/#shop">Browse the shop <ArrowRight size={14}/></a></div>
+    <p>Products you save while browsing are kept here in your customer account.</p>
+    {favoritesError&&<p className="admin-alert" role="alert">{favoritesError}</p>}
+    {favoritesLoading?<p role="status">Loading your saved favourites…</p>:favorites.length===0?<p>You have not saved any products yet. Browse the shop and tap the heart on a product you like.</p>:<div className="account-favorites-grid">{favorites.map(favorite=><article className="account-favorite-card" key={favorite.id}>
+      <img src={favorite.image_url||'/images/raba.jpeg'} alt={favorite.name} loading="lazy" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src='/images/raba.jpeg'}}/>
+      <h3>{favorite.name}</h3><p>{favorite.category||'Footwear'} · KSh {Number(favorite.price_kes||0).toLocaleString('en-KE')}</p>
+      {!favorite.active&&<span className="account-favorite-unavailable">Currently unavailable</span>}
+      <div className="account-favorite-actions"><a href={'/?product='+encodeURIComponent(favorite.slug)+'#shop'}>View in shop <ArrowRight size={13}/></a><button type="button" onClick={()=>removeFavorite(favorite)} disabled={Boolean(favoriteRemoveBusy)}>{favoriteRemoveBusy===String(favorite.id)?'Removing…':'Remove'}</button></div>
+     </article>)}</div>}
    </div>
    <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div></div><div className="account-order-filters" aria-label="Filter order history">{['all','pending','confirmed','processing','ready','completed','cancelled'].map(filter=><button type="button" key={filter} className={orderFilter===filter?'active':''} aria-pressed={orderFilter===filter} onClick={()=>setOrderFilter(filter)}>{filter==='all'?'All':statusLabel(filter)}</button>)}</div>{reorderMessage&&<p className="admin-alert" role="status">{reorderMessage}</p>}
     {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).length===0?<p role="status">No orders match this filter.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).map(order=><article className="account-order" key={order.order_number}>
