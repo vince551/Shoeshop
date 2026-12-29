@@ -2692,18 +2692,6 @@ footer{gap:24px}
 }
 
 
-/* Customer order history refresh control */
-.account-orders-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.account-orders-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
-.account-orders-title h2{margin:0}
-.account-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #ded7ca;border-radius:8px;background:#f7f4ed;color:#51483d;font:600 10px 'DM Sans',sans-serif;white-space:nowrap}
-.account-refresh:hover:not(:disabled){background:#292a24;border-color:#292a24;color:#fff}
-.account-refresh:focus-visible{outline:2px solid #a65c3d;outline-offset:3px}
-.account-refresh:disabled{opacity:.58;cursor:wait}
-.account-refresh-spinning{animation:account-refresh-spin 1s linear infinite}
-@keyframes account-refresh-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.account-refresh-spinning{animation:none}}
-@media(max-width:420px){.account-orders-head{align-items:flex-start}.account-refresh{min-height:40px;padding:8px 10px}.account-orders-title{gap:5px}}
 
 
 /* Customer workshop request progress and quotation clarity */
