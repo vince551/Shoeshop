@@ -267,8 +267,8 @@ function SellerPage(){
 .seller-main input,.seller-main select,.seller-main textarea{box-sizing:border-box;min-width:0}
 .seller-main .seller-grid .seller-stat{overflow-wrap:anywhere}
 @media(max-width:1000px){
- .seller-main{margin-left:0!important}
- .seller-sidebar{width:min(260px,84vw)!important}
+ .seller-main{margin-left:250px!important}
+ .seller-sidebar{width:232px!important}
  .seller-main>.seller-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
