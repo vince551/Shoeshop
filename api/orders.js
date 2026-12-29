@@ -131,15 +131,28 @@ export default async function handler(req, res) {
   }
 
   if (req.query?.resource === 'account') {
-    if (req.method !== 'GET') {
-      res.setHeader('Allow', 'GET');
-      return res.status(405).json({ error: 'Method not allowed.' });
-    }
     try {
       const userId = await getCustomerUserId(req);
       if (!userId) return res.status(401).json({ error: 'Please sign in to view your orders.' });
+      if (req.method === 'POST') {
+        const body=req.body||{};
+        if (body.action !== 'cancel') return res.status(400).json({error:'Unsupported order action.'});
+        const id=Number(body.order_id);
+        if (!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid order.'});
+        const [owned]=await sql`SELECT id,status,payment_status,order_number FROM orders WHERE id=${id} AND customer_user_id=${userId} FOR UPDATE`;
+        if(!owned)return res.status(404).json({error:'Order not found in your account.'});
+        if(['cancelled','completed'].includes(String(owned.status||'').toLowerCase()))return res.status(409).json({error:'This order can no longer be cancelled.'});
+        if(String(owned.payment_status||'').toLowerCase()==='paid')return res.status(409).json({error:'This order has been paid. Please contact Shoeshop to arrange a refund before cancellation.'});
+        const [updated]=await sql`SELECT set_shop_order_status(${id},'cancelled') AS order`;
+        if(!updated?.order)return res.status(409).json({error:'The order could not be cancelled. Please refresh and try again.'});
+        return res.status(200).json({order:updated.order});
+      }
+      if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET, POST');
+        return res.status(405).json({ error: 'Method not allowed.' });
+      }
       const orders = await sql`
-        SELECT o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
+        SELECT o.id,o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
           COALESCE(json_agg(json_build_object(
             'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes
           )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items,
