@@ -139,13 +139,31 @@ export default async function handler(req, res) {
         if (body.action !== 'cancel') return res.status(400).json({error:'Unsupported order action.'});
         const id=Number(body.order_id);
         if (!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid order.'});
-        const [owned]=await sql`SELECT id,status,payment_status,order_number FROM orders WHERE id=${id} AND customer_user_id=${userId} FOR UPDATE`;
-        if(!owned)return res.status(404).json({error:'Order not found in your account.'});
-        if(['cancelled','completed'].includes(String(owned.status||'').toLowerCase()))return res.status(409).json({error:'This order can no longer be cancelled.'});
-        if(String(owned.payment_status||'').toLowerCase()==='paid')return res.status(409).json({error:'This order has been paid. Please contact Shoeshop to arrange a refund before cancellation.'});
-        const [updated]=await sql`SELECT set_shop_order_status(${id},'cancelled') AS order`;
-        if(!updated?.order)return res.status(409).json({error:'The order could not be cancelled. Please refresh and try again.'});
-        return res.status(200).json({order:updated.order});
+        const [result]=await sql`
+          WITH owned AS MATERIALIZED (
+            SELECT id,status,payment_status,order_number
+            FROM orders
+            WHERE id=${id} AND customer_user_id=${userId}
+            FOR UPDATE
+          ), changed AS MATERIALIZED (
+            SELECT set_shop_order_status(id,'cancelled') AS order
+            FROM owned
+            WHERE status NOT IN ('cancelled','completed')
+              AND payment_status <> 'paid'
+          )
+          SELECT
+            (SELECT order FROM changed) AS order,
+            (SELECT status FROM owned) AS existing_status,
+            (SELECT payment_status FROM owned) AS existing_payment_status,
+            (SELECT order_number FROM owned) AS order_number
+        `;
+        if(!result?.order){
+          if(!result?.order_number)return res.status(404).json({error:'Order not found in your account.'});
+          if(['cancelled','completed'].includes(String(result.existing_status||'').toLowerCase()))return res.status(409).json({error:'This order can no longer be cancelled.'});
+          if(String(result.existing_payment_status||'').toLowerCase()==='paid')return res.status(409).json({error:'This order has been paid. Please contact Shoeshop to arrange a refund before cancellation.'});
+          return res.status(409).json({error:'The order could not be cancelled. Please refresh and try again.'});
+        }
+        return res.status(200).json({order:result.order});
       }
       if (req.method !== 'GET') {
         res.setHeader('Allow', 'GET, POST');
