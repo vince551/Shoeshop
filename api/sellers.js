@@ -40,7 +40,7 @@ export default async function handler(req,res) {
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
-      const products = await sql`SELECT id,slug,name,category,description,CASE WHEN original_price_kes IS NOT NULL AND promotion_starts_at<=NOW() AND promotion_ends_at>NOW() THEN price_kes ELSE COALESCE(original_price_kes,price_kes) END AS price_kes,price_kes AS promotion_price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,(original_price_kes IS NOT NULL AND promotion_starts_at<=NOW() AND promotion_ends_at>NOW()) AS promotion_active,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
+      const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
       const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.payment_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
@@ -166,6 +166,31 @@ export default async function handler(req,res) {
       const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
       if(!payment) return res.status(404).json({error:'Listing payment was not found or has already been verified.'});
       return res.status(200).json({payment,message:'Payment reference submitted. The administrator must verify it before your product can be published.'});
+    }
+    if(body.action==='product-update') {
+      const id=Number(body.product_id),name=clean(body.name,140),category=clean(body.category,60),price=Number(body.price_kes);
+      const originalPrice=body.original_price_kes===''||body.original_price_kes==null?null:Number(body.original_price_kes);
+      const promoStart=body.promotion_starts_at?new Date(body.promotion_starts_at):null,promoEnd=body.promotion_ends_at?new Date(body.promotion_ends_at):null;
+      const description=clean(body.description,2000),image=clean(body.image_url,250000),stock=body.stock_quantity===''||body.stock_quantity==null?null:Number(body.stock_quantity);
+      if(!Number.isSafeInteger(id)||id<1||name.length<2||!category||!Number.isSafeInteger(price)||price<1||(stock!==null&&(!Number.isSafeInteger(stock)||stock<0))) return res.status(400).json({error:'Enter a valid product, name, category, price and stock quantity.'});
+      if(originalPrice!==null&&(!Number.isSafeInteger(originalPrice)||originalPrice<=price||!promoStart||!promoEnd||Number.isNaN(promoStart.getTime())||Number.isNaN(promoEnd.getTime())||promoEnd<=promoStart)) return res.status(400).json({error:'A promotion needs a higher original price and valid start/end times.'});
+      if(originalPrice===null&&(body.promotion_starts_at||body.promotion_ends_at)) return res.status(400).json({error:'Enter an original price before setting a promotion period.'});
+      const validUrl=!image||/^https:\/\//i.test(image),validUpload=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)&&image.length<=250000&&Math.floor((image.split(',')[1]?.length||0)*3/4)<=180*1024;
+      if(!validUrl&&!validUpload)return res.status(400).json({error:'Use a secure HTTPS image URL or upload a compressed PNG, JPG or WebP photo up to 180 KB.'});
+      const [existing]=await sql`SELECT id,listing_status FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
+      if(!existing)return res.status(404).json({error:'That product was not found in your shop.'});
+      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=${stock},listing_status='pending_review',active=FALSE,listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status`;
+      return res.status(200).json({product:updated,message:'Product changes saved and sent for administrator review. The listing is hidden until it is approved again.'});
+    }
+    if(body.action==='product-variants') {
+      const id=Number(body.product_id),variants=body.variants;
+      if(!Number.isSafeInteger(id)||id<1||!Array.isArray(variants)||variants.length>100)return res.status(400).json({error:'Choose a product and provide up to 100 size/colour options.'});
+      const [owned]=await sql`SELECT id FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
+      if(!owned)return res.status(404).json({error:'That product was not found in your shop.'});
+      if(variants.some(v=>!v||typeof v.size!=='string'||typeof v.color!=='string'||typeof v.color_hex!=='string'||!Number.isSafeInteger(Number(v.stock_quantity))||Number(v.stock_quantity)<0))return res.status(400).json({error:'Each option needs a size, colour, valid swatch and non-negative stock.'});
+      await sql`SELECT save_product_variants(${id},${JSON.stringify(variants)}::jsonb)`;
+      const [updated]=await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}),updated_at=NOW() WHERE id=${id} RETURNING id,stock_quantity`;
+      return res.status(200).json({product:updated,message:'Size, colour and stock options saved.'});
     }
     if(body.action==='product') {
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
