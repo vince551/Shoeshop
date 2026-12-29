@@ -167,6 +167,13 @@ export default async function handler(req,res) {
       if(!payment) return res.status(404).json({error:'Listing payment was not found or has already been verified.'});
       return res.status(200).json({payment,message:'Payment reference submitted. The administrator must verify it before your product can be published.'});
     }
+    if(body.action==='product-remove') {
+      const id=Number(body.product_id);
+      if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid product.'});
+      const [removed]=await sql`UPDATE products SET active=FALSE,listing_status='rejected',listing_review_note='Unpublished by seller',updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name`;
+      if(!removed) return res.status(404).json({error:'That product was not found in your shop.'});
+      return res.status(200).json({product:removed,message:'Listing removed from the shop. Its order and sales history has been preserved.'});
+    }
     if(body.action==='product-update') {
       const id=Number(body.product_id),name=clean(body.name,140),category=clean(body.category,60),price=Number(body.price_kes);
       const originalPrice=body.original_price_kes===''||body.original_price_kes==null?null:Number(body.original_price_kes);
