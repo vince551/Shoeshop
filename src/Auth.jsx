@@ -63,6 +63,7 @@ function AuthPage(){
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[profileImage,setProfileImage]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
  const resetToken=new URLSearchParams(window.location.search).get('token')||'';
+ const postAuthDestination=()=>{const next=new URLSearchParams(window.location.search).get('next')||'/';return next.startsWith('/')&&!next.startsWith('//')?next:'/'};
  const api=async(url,body)=>{const r=await fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Unable to complete sign in.');return d};
 
  useEffect(()=>{let live=true;authClient.getSession().then(({data,error})=>{if(live&&!error){setSession(data?.user?data:null);if(data?.user&&path==='/account')setMode('account')}if(live)setSessionChecked(true)}).catch(()=>{if(live)setSessionChecked(true)});return()=>{live=false}},[]);
@@ -89,7 +90,7 @@ function AuthPage(){
    const{data,error}=await authClient.signUp.email({email:email.trim().toLowerCase(),password,name:name.trim()});
    if(error)throw new Error(error.message||'Registration failed.');
    const{data:sessionData}=await authClient.getSession();
-   if(sessionData?.user){setSession(sessionData);window.location.href='/';return;}
+   if(sessionData?.user){setSession(sessionData);window.location.href=postAuthDestination();return;}
    setMode('login');setPassword('');
    setMessage('Your account has been created. If email verification is required, check your inbox and verify your address before signing in.');
    return;
@@ -99,7 +100,7 @@ function AuthPage(){
   if(ownerResponse.status!==401){const ownerError=await ownerResponse.json().catch(()=>({}));throw new Error(ownerError.error||'Unable to verify sign-in. Please try again.')}
   const{data,error}=await authClient.signIn.email({email:email.trim().toLowerCase(),password});
   if(error)throw new Error(error.message||'Sign in failed.');
-  setSession(data?.user?{user:data.user}:null);window.location.href='/';
+  setSession(data?.user?{user:data.user}:null);window.location.href=postAuthDestination();
  }catch(error){setMessage(error.message||'Authentication failed.')}finally{setBusy(false)}};
 
  const requestPasswordReset=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
