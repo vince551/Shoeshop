@@ -125,12 +125,12 @@ export default async function handler(req,res) {
       const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,email,bio,status`;
       return res.status(200).json({seller:updated,message:'Business profile updated.'});
     }
-    if(body.action==='notification-read') {
-      const id=Number(body.notification_id);
+    if(body.action==='notification-read'||body.action==='notification-unread') {
+      const id=Number(body.notification_id),read=body.action==='notification-read';
       if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
-      const [notification]=await sql`UPDATE marketplace_seller_notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=${id} AND seller_id=${seller.id} RETURNING id,read_at`;
+      const [notification]=await sql`UPDATE marketplace_seller_notifications SET read_at=CASE WHEN ${read} THEN COALESCE(read_at,NOW()) ELSE NULL END WHERE id=${id} AND seller_id=${seller.id} RETURNING id,read_at`;
       if(!notification) return res.status(404).json({error:'Notification not found.'});
-      return res.status(200).json({notification,message:'Notification marked as read.'});
+      return res.status(200).json({notification,message:read?'Notification marked as read.':'Notification marked as unread.'});
     }
     if(body.action==='notifications-read-all') {
       const [result]=await sql`WITH updated AS (UPDATE marketplace_seller_notifications SET read_at=NOW() WHERE seller_id=${seller.id} AND read_at IS NULL RETURNING id) SELECT COUNT(*)::int AS updated_count FROM updated`;
