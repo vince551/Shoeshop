@@ -133,7 +133,43 @@ function SellerPage(){
 
 
 @media(max-width:700px){.seller-panel:has(.seller-table){max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.seller-panel .seller-table{min-width:640px}}
-`}</style><style>{`
+`}
+/* Final seller-tab consistency pass: presentation only */
+.seller-main{display:grid;gap:16px;align-content:start}
+.seller-main>.seller-grid{margin-bottom:0}
+.seller-main>.seller-panel{margin:0;min-width:0}
+.seller-main .seller-stat{transition:border-color .18s ease,box-shadow .18s ease}
+.seller-main .seller-stat:hover{border-color:#d4c5b5;box-shadow:0 8px 22px #292a240b}
+.seller-main .seller-panel h3{font-size:clamp(18px,2vw,22px);line-height:1.25;margin-top:0}
+.seller-main .seller-panel>p:first-of-type{max-width:820px}
+.seller-main .seller-row{row-gap:10px}
+.seller-main .seller-pill{white-space:nowrap}
+.seller-main .seller-table-wrap{width:100%;overflow-x:auto}
+.seller-main .seller-table{min-width:600px}
+.seller-main .seller-table td{line-height:1.5}
+.seller-main .seller-table td .seller-muted{margin-top:3px}
+.seller-main .seller-notice{align-items:center}
+.seller-main .seller-notice>button{flex:0 0 auto}
+.seller-main .seller-alert,.seller-main .seller-success{margin:0 0 14px}
+.seller-main .seller-form{width:100%;max-width:680px}
+.seller-main .seller-form .seller-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seller-main input,.seller-main select,.seller-main textarea{max-width:100%}
+@media(max-width:760px){
+ .seller-main{gap:12px}
+ .seller-main>.seller-panel{padding:15px 13px}
+ .seller-main .seller-stat{padding:13px}
+ .seller-main .seller-form .seller-grid{grid-template-columns:1fr}
+ .seller-main .seller-notice{align-items:flex-start;flex-direction:column}
+ .seller-main .seller-notice>button{width:100%}
+ .seller-main .seller-row>button{max-width:100%}
+ .seller-main .seller-table{min-width:560px}
+ .seller-main .seller-panel:has(.seller-table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:380px){
+ .seller-main .seller-grid{grid-template-columns:1fr}
+ .seller-main .seller-stat h2{font-size:19px}
+}
+</style><style>{`
 /* Shoeshop seller workspace brand alignment */
 .seller-shell{background:#f5f3ed;color:#292a24;font-family:'DM Sans',Inter,system-ui,sans-serif}
 .seller-wrap{max-width:1240px}
