@@ -187,7 +187,7 @@ export default async function handler(req,res) {
       if(!Number.isSafeInteger(id)||id<1||!Array.isArray(variants)||variants.length>100)return res.status(400).json({error:'Choose a product and provide up to 100 size/colour options.'});
       const [owned]=await sql`SELECT id FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
       if(!owned)return res.status(404).json({error:'That product was not found in your shop.'});
-      if(variants.some(v=>!v||typeof v.size!=='string'||typeof v.color!=='string'||typeof v.color_hex!=='string'||!Number.isSafeInteger(Number(v.stock_quantity))||Number(v.stock_quantity)<0))return res.status(400).json({error:'Each option needs a size, colour, valid swatch and non-negative stock.'});
+      if(variants.some(v=>!v||typeof v.size!=='string'||!clean(v.size,20)||typeof v.color!=='string'||!clean(v.color,40)||typeof v.color_hex!=='string'||!/^#[0-9a-f]{6}$/i.test(v.color_hex)||!Number.isSafeInteger(Number(v.stock_quantity))||Number(v.stock_quantity)<0))return res.status(400).json({error:'Each option needs a size, colour, six-digit hex swatch and non-negative stock.'});
       await sql`SELECT save_product_variants(${id},${JSON.stringify(variants)}::jsonb)`;
       const [updated]=await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}),updated_at=NOW() WHERE id=${id} RETURNING id,stock_quantity`;
       return res.status(200).json({product:updated,message:'Size, colour and stock options saved.'});
