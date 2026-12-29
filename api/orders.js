@@ -240,6 +240,7 @@ export default async function handler(req, res) {
     }
 
     const userId = await getCustomerUserId(req);
+    if (!userId) return res.status(401).json({ error: 'Please sign in or create a customer account before placing an order.' });
     const [result] = await sql`
       SELECT place_shop_order(
         ${customerName},${phone},${deliveryLocation},
