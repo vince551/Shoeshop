@@ -39,13 +39,8 @@ export default async function handler(req,res) {
       }
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
-      await sql`UPDATE marketplace_seller_subscriptions SET status='expired' WHERE seller_id=${seller.id} AND status='active' AND expires_at<=NOW()`;
-      await sql`UPDATE products SET active=FALSE WHERE seller_id=${seller.id} AND listing_plan_type='subscription' AND listing_status='approved' AND NOT EXISTS (SELECT 1 FROM marketplace_seller_subscriptions ss WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW())`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       const products = await sql`SELECT id,slug,name,category,description,CASE WHEN original_price_kes IS NOT NULL AND promotion_starts_at<=NOW() AND promotion_ends_at>NOW() THEN price_kes ELSE COALESCE(original_price_kes,price_kes) END AS price_kes,price_kes AS promotion_price_kes,original_price_kes,promotion_starts_at,promotion_ends_at,(original_price_kes IS NOT NULL AND promotion_starts_at<=NOW() AND promotion_ends_at>NOW()) AS promotion_active,image_url,listing_status,listing_fee_kes,listing_payment_status,listing_plan_type,listing_review_note,created_at FROM products WHERE seller_id=${seller.id} ORDER BY created_at DESC`;
-      await sql`INSERT INTO marketplace_seller_orders(order_id,seller_id)
-        SELECT DISTINCT oi.order_id,p.seller_id FROM order_items oi JOIN products p ON p.id=oi.product_id
-        WHERE p.seller_id=${seller.id} ON CONFLICT(order_id,seller_id) DO NOTHING`;
       const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.payment_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
