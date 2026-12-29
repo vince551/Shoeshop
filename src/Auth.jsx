@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff,RefreshCw}from'lucide-react';
+import{ArrowLeft,ArrowRight,LogOut,ShieldCheck,UserRound,Eye,EyeOff}from'lucide-react';
 import{authClient}from'./authClient.js';
 import'./styles.css';
 
@@ -57,7 +57,7 @@ function AuthPage(){
  const[role]=useState(new URLSearchParams(window.location.search).get('owner')==='1'?'owner':'customer');
  const[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
  const[session,setSession]=useState(null),[sessionChecked,setSessionChecked]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[ordersReload,setOrdersReload]=useState(0),[orderFilter,setOrderFilter]=useState('all'),[reorderBusy,setReorderBusy]=useState(''),[reorderMessage,setReorderMessage]=useState('');
+ const[orders,setOrders]=useState([]),[requests,setRequests]=useState([]),[ordersLoading,setOrdersLoading]=useState(false),[ordersError,setOrdersError]=useState(''),[orderFilter,setOrderFilter]=useState('all'),[reorderBusy,setReorderBusy]=useState(''),[reorderMessage,setReorderMessage]=useState('');
  const[newPassword,setNewPassword]=useState(''),[confirmPassword,setConfirmPassword]=useState('');
  const[profileName,setProfileName]=useState(''),[profileEmail,setProfileEmail]=useState(''),[currentPassword,setCurrentPassword]=useState(''),[changePasswordValue,setChangePasswordValue]=useState(''),[confirmChangePassword,setConfirmChangePassword]=useState('');
  const[profileMessage,setProfileMessage]=useState(''),[passwordMessage,setPasswordMessage]=useState('');
@@ -79,7 +79,7 @@ function AuthPage(){
    if(live){setOrders(Array.isArray(result.orders)?result.orders:[]);setRequests(Array.isArray(result.requests)?result.requests:[]);}
   }catch(error){if(live)setOrdersError(error.message||'Account history is unavailable.')}finally{if(live)setOrdersLoading(false)}})();
   return()=>{live=false};
- },[mode,session?.user?.id,ordersReload]);
+ },[mode,session?.user?.id]);
 
  const customerSubmit=async e=>{e.preventDefault();setBusy(true);setMessage('');try{
   if(mode==='register'){
@@ -213,7 +213,7 @@ function AuthPage(){
     </form>
     {passwordMessage&&<p className="admin-alert" role="status">{passwordMessage}</p>}
    </div>
-   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div><button type="button" className="admin-secondary account-refresh" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading} aria-label="Refresh order history">{ordersLoading?<><RefreshCw size={14} className="account-refresh-spinning"/> Refreshing…</>:<><RefreshCw size={14}/> Refresh</>}</button></div><div className="account-order-filters" aria-label="Filter order history">{['all','pending','confirmed','processing','ready','completed','cancelled'].map(filter=><button type="button" key={filter} className={orderFilter===filter?'active':''} aria-pressed={orderFilter===filter} onClick={()=>setOrderFilter(filter)}>{filter==='all'?'All':statusLabel(filter)}</button>)}</div>{reorderMessage&&<p className="admin-alert" role="status">{reorderMessage}</p>}
+   <div className="account-orders"><div className="account-orders-head"><div className="account-orders-title"><h2>Your orders</h2><span>{orders.length} {orders.length===1?'order':'orders'}</span></div></div><div className="account-order-filters" aria-label="Filter order history">{['all','pending','confirmed','processing','ready','completed','cancelled'].map(filter=><button type="button" key={filter} className={orderFilter===filter?'active':''} aria-pressed={orderFilter===filter} onClick={()=>setOrderFilter(filter)}>{filter==='all'?'All':statusLabel(filter)}</button>)}</div>{reorderMessage&&<p className="admin-alert" role="status">{reorderMessage}</p>}
     {ordersLoading?<p role="status" aria-live="polite">Loading your order history…</p>:ordersError?<div className="account-load-error"><p className="admin-alert" role="alert">{ordersError}</p><button type="button" className="admin-secondary account-retry" onClick={()=>setOrdersReload(value=>value+1)} disabled={ordersLoading}>Try again</button></div>:orders.length===0?<p role="status">You haven't placed an order while signed in yet. Your future purchases will appear here.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).length===0?<p role="status">No orders match this filter.</p>:orders.filter(order=>orderFilter==='all'||String(order.status||'').toLowerCase()===orderFilter).map(order=><article className="account-order" key={order.order_number}>
      <div className="account-order-top"><b>{order.order_number}</b><span className={'tracking-status '+order.status}>{statusLabel(order.status)}</span></div>
      <div className="account-order-items">{(order.items||[]).map((item,i)=><p key={i}>{item.quantity} × {item.name}{item.size?' · EU '+item.size:''}{item.color?' · '+item.color:''}</p>)}</div>
