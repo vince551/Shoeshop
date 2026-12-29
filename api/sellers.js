@@ -115,6 +115,16 @@ export default async function handler(req,res) {
     }
     const seller=await sellerFor(userId);
     if(!seller) return res.status(403).json({error:'Submit a seller application before using seller tools.'});
+    if(body.action==='profile-update') {
+      const displayName=clean(body.display_name,120);
+      const phone=clean(body.phone,30);
+      const email=clean(body.email,180);
+      const bio=clean(body.bio,1000);
+      if(displayName.length<2||!phoneValid(phone)) return res.status(400).json({error:'Enter a shop name and a valid contact phone number.'});
+      if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid business email address.'});
+      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,email,bio,status`;
+      return res.status(200).json({seller:updated,message:'Business profile updated.'});
+    }
     if(body.action==='notification-read') {
       const id=Number(body.notification_id);
       if(!Number.isSafeInteger(id)||id<1) return res.status(400).json({error:'Choose a valid notification.'});
