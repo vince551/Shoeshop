@@ -4902,3 +4902,12 @@ footer:not(.admin-footer) a:focus-visible{
 .seller-account-avatar{display:flex;align-items:center;gap:15px;margin:8px 0 16px}
 .seller-account-avatar img,.seller-account-avatar-empty{width:76px;height:76px;border-radius:50%;object-fit:cover;border:1px solid #ded8cc;background:#f4f1e9;display:grid;place-items:center;color:#827a6c;font-size:10px}
 .seller-account-avatar .seller-label{flex:1;min-width:0}
+
+/* Separate mobile camera capture from gallery selection for product photos. */
+.admin-photo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-photo-action{display:grid;gap:7px;padding:10px;border:1px solid #d8cfc1;border-radius:8px;background:#faf8f3;color:#514b42;font-size:12px;font-weight:700}
+.admin-photo-action input[type=file]{width:100%;min-width:0}
+.seller-photo-actions{display:flex;flex-wrap:wrap;gap:9px;margin:8px 0}
+.seller-photo-actions label{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 13px;border:1px solid #d9dfdf;border-radius:4px;background:#f7f8f8;color:#253333;font-size:12px;font-weight:700;cursor:pointer}
+.seller-photo-actions input[type=file]{display:none}
+@media(max-width:480px){.admin-photo-actions{grid-template-columns:1fr}.seller-photo-actions label{flex:1 1 140px}}
