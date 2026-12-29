@@ -3793,7 +3793,7 @@ footer>p{font-size:12px;color:#c6c0b4}
 /* Owner admin: persistent sidebar and full-page workspace */
 .admin-shell-sidebar{max-width:none!important;width:100%;min-height:100vh;background:#f5f6f8}
 .admin-shell-sidebar .admin-top{position:sticky;top:0;z-index:30}
-.admin-workspace{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 76px);align-items:stretch}
+.admin-workspace{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 76px);align-items:stretch}
 .admin-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);min-height:520px;display:flex;flex-direction:column;gap:6px;padding:24px 15px;background:#171c24;border-right:1px solid #29313d;overflow-y:auto}
 .admin-sidebar-label{margin:0 10px 12px;color:#9ba6b6;font-size:10px;font-weight:800;letter-spacing:.16em}
 .admin-sidebar>button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 13px;border:0;border-radius:10px;background:transparent;color:#c5ccd6;text-align:left;font:600 13px inherit;cursor:pointer;transition:background .18s,color .18s}
@@ -3808,7 +3808,7 @@ footer>p{font-size:12px;color:#c6c0b4}
 .admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame){padding:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important}
 .admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame)>div:first-child{padding:0 0 16px!important}
 .admin-shell-sidebar .admin-panel:has(.admin-marketplace-frame) .admin-marketplace-frame{height:calc(100vh - 190px)}
-.admin-shell-sidebar .admin-footer{margin-left:248px}
+.admin-shell-sidebar .admin-footer{margin-left:210px}
 @media(max-width:760px){
  .admin-workspace{grid-template-columns:1fr}
  .admin-sidebar{position:sticky;top:66px;z-index:25;height:auto;min-height:0;display:flex;flex-direction:row;gap:6px;padding:9px 12px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid #29313d}
@@ -4894,3 +4894,15 @@ footer:not(.admin-footer) a:focus-visible{
 .admin-sidebar-logout{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:0 10px;border:1px solid #665044;border-radius:7px;background:#382d28;color:#f0d8ca;font:700 12px inherit;text-align:left;cursor:pointer}
 .admin-sidebar-logout:hover{border-color:#bd805f;background:#49372f;color:#fff}
 .admin-sidebar-logout:focus-visible{outline:2px solid #d39a78;outline-offset:2px}
+
+
+/* Compact owner navigation and clear order cancellation action */
+.admin-workspace{grid-template-columns:210px minmax(0,1fr)}
+.admin-sidebar{padding:20px 11px}
+.admin-sidebar>button{gap:9px;padding:0 10px;font-size:12px}
+.admin-sidebar-label{margin-left:8px}
+.admin-shell-sidebar .admin-footer{margin-left:210px}
+.admin-order-cancel{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:8px 0 4px;padding:8px 13px;border:1px solid #b45b43;border-radius:7px;background:#fff8f5;color:#94442f;font-size:11px;font-weight:750;cursor:pointer}
+.admin-order-cancel:hover:not(:disabled){background:#94442f;color:#fff}
+.admin-order-cancel:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.admin-workspace{grid-template-columns:1fr}.admin-shell-sidebar .admin-footer{margin-left:0}}
