@@ -4931,10 +4931,10 @@ footer:not(.admin-footer) a:focus-visible{
 .account-favorite-unavailable{font-size:11px;color:#9b3f36}
 
 
-/* Product photography: replace the dark studio stage with a soft blurred photo backdrop.
-   The duplicate image is blurred behind the original, keeping the actual shoe crisp. */
-.shop-section .product-image.has-studio-photo,
-.product-detail-image.has-studio-photo{
+/* Product photography: apply an instant soft blurred backdrop to every uploaded shoe image.
+   This is CSS-only presentation; the original uploaded file remains unchanged. */
+.shop-section .product-image,
+.product-detail-image{
   position:relative;
   isolation:isolate;
   overflow:hidden;
