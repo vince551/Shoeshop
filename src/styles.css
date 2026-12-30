@@ -4929,3 +4929,43 @@ footer:not(.admin-footer) a:focus-visible{
 .account-favorite-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .account-favorite-actions a,.account-favorite-actions button{font:inherit;font-size:11px;padding:8px 10px;border:1px solid var(--line,#dedbd2);background:transparent;color:inherit;text-decoration:none;cursor:pointer}
 .account-favorite-unavailable{font-size:11px;color:#9b3f36}
+
+
+/* Product photography: replace the dark studio stage with a soft blurred photo backdrop.
+   The duplicate image is blurred behind the original, keeping the actual shoe crisp. */
+.shop-section .product-image.has-studio-photo,
+.product-detail-image.has-studio-photo{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#f1efe9;
+  background-image:radial-gradient(ellipse at 50% 55%,#fff 0%,#f2f0e9 58%,#e8e4da 100%);
+}
+.product-photo-backdrop{
+  position:absolute!important;
+  inset:-12%!important;
+  z-index:0!important;
+  width:124%!important;
+  height:124%!important;
+  max-width:none!important;
+  max-height:none!important;
+  min-height:0!important;
+  padding:0!important;
+  object-fit:cover!important;
+  opacity:.34;
+  filter:blur(20px) saturate(.78);
+  transform:scale(1.04);
+  mix-blend-mode:normal!important;
+  pointer-events:none;
+}
+.shop-section .product-image.has-studio-photo .product-photo:not(.product-photo-backdrop),
+.product-detail-image.has-studio-photo img:not(.product-photo-backdrop){
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  padding:clamp(12px,2vw,22px);
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 10px 12px rgba(35,30,23,.16));
+}
