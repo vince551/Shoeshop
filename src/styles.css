@@ -2883,20 +2883,20 @@ img,svg,video{max-width:100%}
 }
 
 
-/* Studio-backed catalogue photography: blend the photo edge into a consistent dark stage */
+/* Studio-backed catalogue photography: light, clean image stage */
 .shop-section .product-image.has-studio-photo,
 .product-detail-image.has-studio-photo{
-  background:#292a24;
-  background-image:radial-gradient(ellipse at 50% 58%,#45443d 0%,#292a24 72%);
+  background:#f1efe9;
+  background-image:radial-gradient(ellipse at 50% 55%,#fff 0%,#f2f0e9 58%,#e8e4da 100%);
 }
 .shop-section .product-image.has-studio-photo .product-photo{
   padding:clamp(12px,2vw,22px);
   mix-blend-mode:normal;
-  filter:drop-shadow(0 12px 12px rgba(0,0,0,.2));
+  filter:drop-shadow(0 10px 12px rgba(35,30,23,.16));
 }
 .product-detail-image.has-studio-photo img{
-  background:#292a24;
-  filter:drop-shadow(0 14px 14px rgba(0,0,0,.24));
+  background:transparent;
+  filter:drop-shadow(0 10px 12px rgba(35,30,23,.16));
 }
 .cart-product-photo.has-studio-photo{
   background:#eeeae1;
