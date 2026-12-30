@@ -8,7 +8,7 @@ const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 const when=v=>new Date(v).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'});
 const localDateTime=v=>{if(!v)return '';const d=new Date(v);if(Number.isNaN(d.getTime()))return '';const offset=d.getTimezoneOffset();return new Date(d.getTime()-offset*60000).toISOString().slice(0,16)};
 const whatsappPhone=value=>{let digits=String(value||'').replace(/\D/g,'');if(digits.startsWith('0'))digits='254'+digits.slice(1);else if(digits.startsWith('7')||digits.startsWith('1'))digits='254'+digits;return digits;};
-const orderWhatsAppLink=o=>{const phone=whatsappPhone(o.phone);const statusLabel=String(o.status||'pending').replaceAll('_',' ');const message='Hello '+(o.customer_name||'')+', an update on your Shoeshop order '+o.order_number+': your order is now '+statusLabel+'. Order total: '+money(o.subtotal_kes)+'. You can view the latest progress here: https://shoeshop-rosy.vercel.app/#track-order. Use your order reference and checkout phone number to track it. Thank you.';return phone.length>=10?'https://wa.me/'+phone+'?text='+encodeURIComponent(message):'';};
+const orderWhatsAppLink=o=>{const phone=whatsappPhone(o.phone);const statusLabel=String(o.status||'pending').replaceAll('_',' ');const message='Hello '+(o.customer_name||'')+', an update on your Shoeshop order '+o.order_number+': your order is now '+statusLabel+'. Order total: '+money(o.subtotal_kes)+'. You can view the latest progress here: https://shoeshop-git-main-v667225s-projects.vercel.app/#track-order. Use your order reference and checkout phone number to track it. Thank you.';return phone.length>=10?'https://wa.me/'+phone+'?text='+encodeURIComponent(message):'';};
 const requestWhatsAppCopy=r=>{
  const kind=r.request_type==='repair'?'repair request':'custom shoe request';
  const decision=String(r.customer_decision||'pending').toLowerCase();
@@ -22,7 +22,7 @@ const requestWhatsAppCopy=r=>{
  else if(r.status==='in_progress')update='Work on your request is currently in progress. We will share another update as it moves forward.';
  else if(r.status==='contacted')update='We are following up on your request. Please reply if you have any additional details to share.';
  else update='Your request is currently '+status+'. We will contact you when there is an update.';
- const message='Hello '+(r.customer_name||'')+', regarding your Shoeshop '+kind+' ('+r.request_number+'): '+update+' You can review your request here: https://shoeshop-rosy.vercel.app/#service-quote. Use your request reference and the phone number you submitted. Thank you.';
+ const message='Hello '+(r.customer_name||'')+', regarding your Shoeshop '+kind+' ('+r.request_number+'): '+update+' You can review your request here: https://shoeshop-git-main-v667225s-projects.vercel.app/#service-quote. Use your request reference and the phone number you submitted. Thank you.';
  return message;
 };
 const requestWhatsAppLink=r=>{const phone=whatsappPhone(r.phone);return phone.length>=10?'https://wa.me/'+phone+'?text='+encodeURIComponent(requestWhatsAppCopy(r)):'';};
