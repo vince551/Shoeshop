@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{authClient}from'./authClient.js';
-import{Store,PackagePlus,Wallet,ShieldCheck,LogOut,PlusCircle,AlertCircle,CheckCircle2,Bell,CheckCheck,Menu,X,LayoutDashboard,Eye,EyeOff,ArrowRight}from'lucide-react';
+import{Store,Check,PackagePlus,Wallet,ShieldCheck,LogOut,PlusCircle,AlertCircle,CheckCircle2,Bell,CheckCheck,Menu,X,LayoutDashboard,Eye,EyeOff,ArrowRight}from'lucide-react';
 import'./styles.css';
 import VariantBuilder from './VariantBuilder.jsx';
 
