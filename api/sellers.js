@@ -3,13 +3,13 @@ import { sendCustomerOrderPush } from '../lib/customerPush.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
-const TERMS_VERSION = '2026-12-28-v1';
+const TERMS_VERSION = '2026-12-31-v2';
 const clean = (v, max = 240) => String(v ?? '').trim().slice(0, max);
 const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
 
 async function sellerFor(userId) {
-  const [seller] = await sql`SELECT id,user_id,display_name,phone,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
+  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
   return seller || null;
 }
 
@@ -31,34 +31,62 @@ export default async function handler(req,res) {
         const end = String(req.query.end || '').slice(0,10);
         const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value+'T00:00:00Z'));
         if (!validDate(start) || !validDate(end) || start > end) return res.status(400).json({error:'Choose a valid report start and end date.'});
-        const [totals] = await sql`SELECT COALESCE(SUM(l.gross_sales_kes),0)::int AS gross_sales_kes, COALESCE(SUM(l.commission_kes),0)::int AS commission_kes, COALESCE(SUM(l.seller_amount_kes),0)::int AS seller_share_kes, COUNT(DISTINCT l.order_id)::int AS paid_orders FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day')`;
-        const monthly = await sql`SELECT to_char(date_trunc('month',l.created_at),'Mon YYYY') AS month, SUM(l.gross_sales_kes)::int AS gross_sales_kes, SUM(l.commission_kes)::int AS commission_kes, SUM(l.seller_amount_kes)::int AS seller_share_kes, COUNT(DISTINCT l.order_id)::int AS paid_orders FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day') GROUP BY date_trunc('month',l.created_at) ORDER BY date_trunc('month',l.created_at)`;
-        const products = await sql`SELECT p.name, SUM(oi.quantity)::int AS units_sold, SUM(oi.line_total_kes)::int AS gross_sales_kes FROM marketplace_commission_ledger l JOIN orders o ON o.id=l.order_id AND o.payment_status='paid' JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id AND p.seller_id=l.seller_id WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed') AND l.created_at >= ${start}::date AND l.created_at < (${end}::date + interval '1 day') GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC`;
-        const payoutsInRange = await sql`SELECT id,amount_kes,status,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} AND created_at >= ${start}::date AND created_at < (${end}::date + interval '1 day') ORDER BY created_at DESC`;
-        return res.status(200).json({start,end,totals,monthly,products,payouts:payoutsInRange});
+        const [totals] = await sql`
+          SELECT COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes,
+            COUNT(DISTINCT so.id)::int AS paid_orders
+          FROM marketplace_seller_orders so
+          JOIN orders o ON o.id=so.order_id
+          JOIN order_items oi ON oi.order_id=o.id
+          JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+          WHERE so.seller_id=${seller.id} AND so.payment_status='paid'
+            AND o.created_at >= ${start}::date AND o.created_at < (${end}::date + interval '1 day')
+        `;
+        const monthly = await sql`
+          SELECT to_char(date_trunc('month',o.created_at),'Mon YYYY') AS month,
+            SUM(oi.line_total_kes)::int AS gross_sales_kes, COUNT(DISTINCT so.id)::int AS paid_orders
+          FROM marketplace_seller_orders so
+          JOIN orders o ON o.id=so.order_id
+          JOIN order_items oi ON oi.order_id=o.id
+          JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+          WHERE so.seller_id=${seller.id} AND so.payment_status='paid'
+            AND o.created_at >= ${start}::date AND o.created_at < (${end}::date + interval '1 day')
+          GROUP BY date_trunc('month',o.created_at) ORDER BY date_trunc('month',o.created_at)
+        `;
+        const products = await sql`
+          SELECT p.name, SUM(oi.quantity)::int AS units_sold, SUM(oi.line_total_kes)::int AS gross_sales_kes
+          FROM marketplace_seller_orders so
+          JOIN orders o ON o.id=so.order_id
+          JOIN order_items oi ON oi.order_id=o.id
+          JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+          WHERE so.seller_id=${seller.id} AND so.payment_status='paid'
+            AND o.created_at >= ${start}::date AND o.created_at < (${end}::date + interval '1 day')
+          GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC
+        `;
+        return res.status(200).json({start,end,totals,monthly,products});
       }
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
-      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.payment_status,o.created_at AS order_created_at,
+      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
         FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
         JOIN order_items oi ON oi.order_id=o.id JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
         WHERE so.seller_id=${seller.id} GROUP BY so.id,o.id ORDER BY o.created_at DESC LIMIT 200`;
       const payments = await sql`SELECT lp.id,lp.package_code,p.name AS package_name,lp.amount_kes,lp.payment_status,lp.payment_reference,lp.verified_at,lp.created_at,lp.product_ids,p.product_limit,p.billing_type,p.duration_days FROM marketplace_listing_payments lp JOIN marketplace_listing_packages p ON p.code=lp.package_code WHERE lp.seller_id=${seller.id} ORDER BY lp.created_at DESC`;
-      const payouts = await sql`SELECT id,amount_kes,phone,status,admin_note,payment_reference,created_at,updated_at FROM marketplace_payout_requests WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
-      const [earnings] = await sql`SELECT
-        COALESCE(SUM(l.gross_sales_kes),0)::int AS gross_sales_kes,
-        COALESCE(SUM(l.commission_kes),0)::int AS commission_kes,
-        COALESCE(SUM(l.seller_amount_kes),0)::int AS seller_amount_kes,
-        COALESCE(SUM(l.seller_amount_kes) FILTER (WHERE l.payout_status='eligible'),0)::int AS available_kes,
-        COALESCE(SUM(l.seller_amount_kes) FILTER (WHERE l.payout_status='paid'),0)::int AS paid_out_kes
-        FROM marketplace_commission_ledger l
-        JOIN orders o ON o.id=l.order_id
-        WHERE l.seller_id=${seller.id} AND o.payment_status='paid'
-          AND l.payout_status NOT IN ('refunded','disputed')`;
+      const [earnings] = await sql`
+        SELECT
+          COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes,
+          COALESCE(SUM(oi.line_total_kes) FILTER (WHERE so.payment_status='paid'),0)::int AS paid_sales_kes,
+          COALESCE(SUM(oi.line_total_kes) FILTER (WHERE so.payment_status='pending'),0)::int AS awaiting_payment_kes,
+          COUNT(DISTINCT so.id) FILTER (WHERE so.payment_status='paid')::int AS paid_orders
+        FROM marketplace_seller_orders so
+        JOIN orders o ON o.id=so.order_id
+        JOIN order_items oi ON oi.order_id=o.id
+        JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+        WHERE so.seller_id=${seller.id}
+      `;
       const [analytics] = await sql`SELECT
         COUNT(*)::int AS total_orders,
         COUNT(*) FILTER (WHERE status='pending')::int AS pending_orders,
@@ -66,40 +94,41 @@ export default async function handler(req,res) {
         COUNT(*) FILTER (WHERE status='delivered')::int AS delivered_orders,
         COUNT(*) FILTER (WHERE status='cancelled')::int AS cancelled_orders
         FROM marketplace_seller_orders WHERE seller_id=${seller.id}`;
-      const topProducts = await sql`SELECT p.id,p.name,
-        COALESCE(SUM(oi.quantity),0)::int AS units_sold,
-        COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
-        FROM marketplace_commission_ledger l
-        JOIN orders o ON o.id=l.order_id AND o.payment_status='paid'
+      const topProducts = await sql`
+        SELECT p.id,p.name,COALESCE(SUM(oi.quantity),0)::int AS units_sold,
+          COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
+        FROM marketplace_seller_orders so
+        JOIN orders o ON o.id=so.order_id
         JOIN order_items oi ON oi.order_id=o.id
-        JOIN products p ON p.id=oi.product_id AND p.seller_id=l.seller_id
-        WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed')
-        GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC LIMIT 5`;
+        JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+        WHERE so.seller_id=${seller.id} AND so.payment_status='paid'
+        GROUP BY p.id,p.name ORDER BY gross_sales_kes DESC LIMIT 5
+      `;
       const monthlySales = await sql`WITH months AS (
         SELECT generate_series(date_trunc('month',CURRENT_DATE)-interval '5 months',
           date_trunc('month',CURRENT_DATE),interval '1 month') AS month_start
       ), totals AS (
-        SELECT date_trunc('month',l.created_at) AS month_start,
-          SUM(l.gross_sales_kes)::int AS gross_sales_kes,
-          SUM(l.commission_kes)::int AS commission_kes,
-          SUM(l.seller_amount_kes)::int AS seller_amount_kes
-        FROM marketplace_commission_ledger l
-        JOIN orders o ON o.id=l.order_id AND o.payment_status='paid'
-        WHERE l.seller_id=${seller.id} AND l.payout_status NOT IN ('refunded','disputed')
-          AND l.created_at>=date_trunc('month',CURRENT_DATE)-interval '5 months'
+        SELECT date_trunc('month',o.created_at) AS month_start,
+          SUM(oi.line_total_kes)::int AS gross_sales_kes,
+          COUNT(DISTINCT so.id)::int AS paid_orders
+        FROM marketplace_seller_orders so
+        JOIN orders o ON o.id=so.order_id
+        JOIN order_items oi ON oi.order_id=o.id
+        JOIN products p ON p.id=oi.product_id AND p.seller_id=so.seller_id
+        WHERE so.seller_id=${seller.id} AND so.payment_status='paid'
+          AND o.created_at>=date_trunc('month',CURRENT_DATE)-interval '5 months'
         GROUP BY 1
       )
       SELECT to_char(m.month_start,'Mon YYYY') AS month,
         COALESCE(t.gross_sales_kes,0)::int AS gross_sales_kes,
-        COALESCE(t.commission_kes,0)::int AS commission_kes,
-        COALESCE(t.seller_amount_kes,0)::int AS seller_amount_kes
+        COALESCE(t.paid_orders,0)::int AS paid_orders
       FROM months m LEFT JOIN totals t USING(month_start) ORDER BY m.month_start`;
       const analyticsPayload = {
         ...analytics,
         top_products: topProducts,
         monthly_sales: monthlySales
       };
-      return res.status(200).json({seller,packages,products,orders,payments,payouts,earnings,analytics:analyticsPayload,subscription,notifications,unread_notifications:notificationCount?.unread_count||0});
+      return res.status(200).json({seller,packages,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,unread_notifications:notificationCount?.unread_count||0});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -107,10 +136,10 @@ export default async function handler(req,res) {
     if (body.action==='register') {
       const existing=await sellerFor(userId);
       if (existing) return res.status(409).json({error:'A seller application already exists for this account.'});
-      const name=clean(body.display_name,120), phone=clean(body.phone,30), email=clean(body.email,180), bio=clean(body.bio,1000);
-      if(name.length<2||!phoneValid(phone)) return res.status(400).json({error:'Enter a shop name and a valid contact phone number.'});
+      const name=clean(body.display_name,120), phone=clean(body.phone,30), mpesaNumber=clean(body.mpesa_number,30), email=clean(body.email,180), bio=clean(body.bio,1000);
+      if(name.length<2||!phoneValid(phone)||!phoneValid(mpesaNumber)) return res.status(400).json({error:'Enter a shop name, valid contact phone and valid M-Pesa payment number.'});
       if(body.terms_version!==TERMS_VERSION||body.accept_terms!==true) return res.status(400).json({error:'You must accept the current seller terms before applying.'});
-      const [seller]=await sql`INSERT INTO marketplace_sellers(user_id,display_name,phone,email,bio,terms_version) VALUES(${userId},${name},${phone},${email},${bio},${TERMS_VERSION}) RETURNING id,user_id,display_name,phone,email,bio,status,terms_version,terms_accepted_at,created_at`;
+      const [seller]=await sql`INSERT INTO marketplace_sellers(user_id,display_name,phone,mpesa_number,email,bio,terms_version) VALUES(${userId},${name},${phone},${mpesaNumber},${email},${bio},${TERMS_VERSION}) RETURNING id,user_id,display_name,phone,mpesa_number,email,bio,status,terms_version,terms_accepted_at,created_at`;
       return res.status(201).json({seller,message:'Your seller application has been submitted for administrator review.'});
     }
     const seller=await sellerFor(userId);
@@ -118,11 +147,12 @@ export default async function handler(req,res) {
     if(body.action==='profile-update') {
       const displayName=clean(body.display_name,120);
       const phone=clean(body.phone,30);
+      const mpesaNumber=clean(body.mpesa_number,30);
       const email=clean(body.email,180);
       const bio=clean(body.bio,1000);
-      if(displayName.length<2||!phoneValid(phone)) return res.status(400).json({error:'Enter a shop name and a valid contact phone number.'});
+      if(displayName.length<2||!phoneValid(phone)||!phoneValid(mpesaNumber)) return res.status(400).json({error:'Enter a shop name, valid contact phone and valid M-Pesa payment number.'});
       if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid business email address.'});
-      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,email,bio,status`;
+      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},mpesa_number=${mpesaNumber},email=${email},bio=${bio},updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,mpesa_number,email,bio,status`;
       return res.status(200).json({seller:updated,message:'Business profile updated.'});
     }
     if(body.action==='notification-read'||body.action==='notification-unread') {
@@ -163,7 +193,7 @@ export default async function handler(req,res) {
     if(body.action==='submit-reference') {
       const id=Number(body.payment_id), reference=clean(body.payment_reference,80).toUpperCase();
       if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter a valid payment and M-Pesa transaction code.'});
-      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
+      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
       if(!payment) return res.status(404).json({error:'Listing payment was not found or has already been verified.'});
       return res.status(200).json({payment,message:'Payment reference submitted. The administrator must verify it before your product can be published.'});
     }
@@ -224,6 +254,21 @@ export default async function handler(req,res) {
       if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
       return res.status(201).json({product:outcome.product,message:'Product submitted. It will appear publicly after administrator approval.'});
     }
+    if(body.action==='confirm-payment') {
+      const id=Number(body.seller_order_id), reference=clean(body.payment_reference,80).toUpperCase();
+      if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter the seller order and the M-Pesa transaction reference.'});
+      const [updated]=await sql`
+        UPDATE marketplace_seller_orders
+        SET payment_status='paid',payment_reference=${reference},payment_confirmed_at=NOW(),updated_at=NOW()
+        WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid'
+        RETURNING id,order_id,payment_status,payment_reference,payment_confirmed_at
+      `;
+      if(!updated) return res.status(404).json({error:'Seller order not found or payment already confirmed.'});
+      await sql`INSERT INTO marketplace_customer_order_notifications(order_id,seller_order_id,status,title,message)
+        VALUES(${updated.order_id},${updated.id},'payment_paid','Seller payment confirmed',
+          'The seller has confirmed receiving your direct M-Pesa payment for this order.')`;
+      return res.status(200).json({seller_order:updated,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
+    }
     if(body.action==='order-status') {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
       if(!Number.isSafeInteger(id)||id<1||!['accepted','preparing','ready','delivered','cancelled'].includes(status)) return res.status(400).json({error:'Invalid seller order update.'});
@@ -236,17 +281,6 @@ export default async function handler(req,res) {
       try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
       catch(pushError) { console.error('Customer order push dispatch failed:',pushError); }
       return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
-    }
-    if(body.action==='payout') {
-      const amount=Number(body.amount_kes), phone=clean(body.phone,30);
-      if(!Number.isSafeInteger(amount)||amount<1||!phoneValid(phone)) return res.status(400).json({error:'Enter a valid withdrawal amount and M-Pesa phone number.'});
-      const [created]=await sql`SELECT marketplace_request_seller_payout(${seller.id},${amount},${phone}) AS outcome`;
-      const outcome=created?.outcome||{};
-      if(outcome.result==='pending_exists') return res.status(409).json({error:'You already have a pending or approved withdrawal. Wait for it to be processed before requesting another.'});
-      if(outcome.result==='balance_changed') return res.status(409).json({error:'For now, withdrawals must be requested for the full available completed-sale balance. Refresh your balance and try again.'});
-      if(outcome.result==='seller_unavailable') return res.status(403).json({error:'Your seller account is not approved for withdrawals.'});
-      if(outcome.result!=='created') return res.status(409).json({error:'The withdrawal request could not be created. Refresh and try again.'});
-      return res.status(201).json({request:outcome.request,message:'Withdrawal request submitted. The administrator will review and process it.'});
     }
     return res.status(400).json({error:'Unknown seller action.'});
   } catch(error) {

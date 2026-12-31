@@ -80,6 +80,10 @@ export default async function handler(req, res) {
           SELECT json_agg(json_build_object(
             'seller_order_id', so.id,
             'seller_name', ms.display_name,
+            'seller_phone', ms.phone,
+            'mpesa_number', ms.mpesa_number,
+            'payment_status', so.payment_status,
+            'payment_confirmed_at', so.payment_confirmed_at,
             'status', so.status,
             'created_at', so.created_at,
             'updated_at', so.updated_at,
