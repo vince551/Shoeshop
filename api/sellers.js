@@ -241,6 +241,8 @@ export default async function handler(req,res) {
       return res.status(200).json({product:updated,message:'Size, colour and stock options saved.'});
     }
     if(body.action==='product') {
+      const incomingVariants=Array.isArray(body.variants)?body.variants:[];
+      if(incomingVariants.length>100||incomingVariants.some(v=>!v||!String(v.size||'').trim()||!String(v.color||'').trim()||!/^#[0-9a-f]{6}$/i.test(String(v.color_hex||''))||!Number.isSafeInteger(Number(v.stock_quantity))||Number(v.stock_quantity)<0)||new Set(incomingVariants.map(v=>String(v.size).trim().toLowerCase()+'|'+String(v.color).trim().toLowerCase())).size!==incomingVariants.length)return res.status(400).json({error:'Check the size/colour options. Each combination must be unique and have a valid swatch and whole-number stock.'});
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
       const originalPrice=body.original_price_kes===''||body.original_price_kes==null?null:Number(body.original_price_kes);
       const promoStart=body.promotion_starts_at?new Date(body.promotion_starts_at):null, promoEnd=body.promotion_ends_at?new Date(body.promotion_ends_at):null;
@@ -263,6 +265,7 @@ export default async function handler(req,res) {
       if(outcome.result==='credit_used') return res.status(409).json({error:'This payment has already been used for a product listing.'});
       if(outcome.result==='subscription_expired') return res.status(403).json({error:'Your listing subscription has expired. Renew it before adding products.'});
       if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
+      if(incomingVariants.length){const productId=Number(outcome.product?.id);if(!Number.isSafeInteger(productId)||productId<1)return res.status(500).json({error:'Product was created but its size/colour inventory could not be attached. Contact support before retrying.'});await sql`SELECT save_product_variants(${productId},${JSON.stringify(incomingVariants)}::jsonb)`;await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${productId}) WHERE id=${productId} AND seller_id=${seller.id}`;}
       return res.status(201).json({product:outcome.product,message:'Product submitted. It will appear publicly after administrator approval.'});
     }
     if(body.action==='confirm-payment') {
