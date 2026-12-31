@@ -283,6 +283,50 @@ function SellerPage(){
  .seller-main .seller-table th,.seller-main .seller-table td{min-width:86px}
  .seller-top .seller-brand strong{font-size:15px!important}
 }
+/* Match the owner workspace's compact floating marketplace navigation */
+@media(max-width:760px){
+ .seller-sidebar{
+  top:84px!important;
+  left:12px!important;
+  bottom:12px!important;
+  width:min(248px,76vw)!important;
+  max-width:248px!important;
+  padding:18px 12px 18px!important;
+  gap:5px!important;
+  border:1px solid #51483c!important;
+  border-radius:26px!important;
+  box-sizing:border-box!important;
+  background:#292a24!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.28)!important;
+ }
+ .seller-sidebar button{
+  min-height:44px!important;
+  padding:10px 11px!important;
+  border-radius:10px!important;
+  color:#e8e2d7!important;
+  background:transparent!important;
+ }
+ .seller-sidebar button:hover{background:#37352e!important}
+ .seller-sidebar button.active{
+  background:#49372f!important;
+  border-color:#91664f!important;
+  color:#fff!important;
+ }
+ .seller-sidebar-foot{border-top:1px solid #51483c!important;padding-top:14px!important}
+ .seller-back-shop{
+  border-color:transparent!important;
+  background:transparent!important;
+  color:#d8b39d!important;
+ }
+ .seller-signout{
+  min-height:48px!important;
+  border:1px solid #665044!important;
+  border-radius:12px!important;
+  background:#382d28!important;
+  color:#f0d8ca!important;
+ }
+ .seller-nav-count{background:#bd805f!important}
+}
 /* Compact capsule header for the seller workspace */
 .seller-top{
  width:min(calc(100% - 28px), 980px)!important;
