@@ -106,6 +106,45 @@ function MarketplaceAdmin(){
  .market-admin-stats{grid-template-columns:1fr}
  .market-admin-actions{flex-wrap:wrap}
 }
+/* Marketplace management visual refresh */
+.market-admin{background:#f2f0e9;padding:26px clamp(12px,2.4vw,34px) 56px}
+.market-admin-header{max-width:1600px;margin:0 auto 22px;padding:22px 26px;border:1px solid #414239;border-radius:22px;background:linear-gradient(115deg,#292a24,#36372f);box-shadow:0 14px 36px #292a2418}
+.market-admin-header h1{font-size:clamp(21px,2.3vw,29px)!important;letter-spacing:-.5px}
+.market-admin-header svg{color:#bd805f}
+.market-admin-layout{max-width:1600px;margin:0 auto;grid-template-columns:210px minmax(0,1fr);gap:22px}
+.market-admin-nav{border-radius:26px;padding:14px 10px;background:#171c24;border-color:#29313d;box-shadow:0 14px 36px #171c2418}
+.market-admin-nav button{min-height:45px;padding:0 12px;border-radius:12px;font-size:11px}
+.market-admin-nav button.active{background:#e7b86a;border-color:#e7b86a;color:#171c24}
+.market-admin-content{min-width:0}
+.market-admin-stats{gap:12px;margin:0 0 18px}
+.market-admin-stat{min-width:0;padding:18px 19px;border:1px solid #e5dfd4;border-radius:17px;background:#fffefa;box-shadow:0 8px 22px #292a2408}
+.market-admin-stat h2{margin:9px 0 0;font-size:clamp(22px,2.5vw,31px);font-variant-numeric:tabular-nums}
+.market-admin-section{margin:0 0 18px;padding:24px;border:1px solid #e5dfd4;border-radius:20px;background:#fffefa;box-shadow:0 10px 28px #292a2408}
+.market-admin-section h2{margin:0 0 12px;padding:0 0 13px;border-bottom:1px solid #ebe6dc;font-size:clamp(19px,2vw,24px)}
+.market-admin-section>p{font-size:12px;line-height:1.8}
+.market-admin-btn{min-height:39px;border-radius:10px;font-size:11px;transition:transform .16s,border-color .16s,background .16s}
+.market-admin-btn:hover:not(:disabled){transform:translateY(-1px)}
+.market-admin-btn.primary{background:#a65c3d;border-color:#a65c3d;color:#fff}
+.market-admin-btn.primary:hover:not(:disabled){background:#8f4c32;color:#fff}
+.market-admin-table{border-collapse:separate;border-spacing:0;font-size:12px}
+.market-admin-table th{padding:13px 12px;background:#f1eee6;font-size:9px;letter-spacing:.09em}
+.market-admin-table th:first-child{border-radius:9px 0 0 9px}
+.market-admin-table th:last-child{border-radius:0 9px 9px 0}
+.market-admin-table td{padding:13px 12px;line-height:1.6}
+.market-admin-table tbody tr:last-child td{border-bottom:0}
+.market-admin-input{min-height:40px;border-radius:9px}
+.market-admin-nav-bottom{padding-top:16px}
+.market-admin-nav-bottom a,.market-admin-nav-bottom button{min-height:43px;border-radius:10px}
+.market-admin-alert,.market-admin-success{border-radius:12px}
+@media(max-width:760px){
+ .market-admin{padding:12px 10px 30px}
+ .market-admin-header{margin-bottom:14px;padding:15px 16px;border-radius:18px}
+ .market-admin-layout{gap:12px}
+ .market-admin-nav{border-radius:25px}
+ .market-admin-section{padding:18px 14px;border-radius:16px}
+ .market-admin-stat{padding:15px;border-radius:14px}
+ .market-admin-table{min-width:760px}
+}
 `}</style>
  <div className="market-admin-wrap"><header className="market-admin-header"><div style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}><button type="button" className="market-admin-menu-toggle" aria-label={sidebarOpen?'Close navigation':'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={18}/>:<Menu size={18}/>}</button><div><div style={{display:'flex',gap:10,alignItems:'center'}}><Store size={25}/><h1 style={{fontSize:23,margin:0}}>Marketplace administration</h1></div><div className="market-admin-muted">Seller approvals · listing subscriptions · direct seller payments</div></div></div></header>
  {error&&<div className="market-admin-alert">{error}</div>}{notice&&<div className="market-admin-success">{notice}</div>}
