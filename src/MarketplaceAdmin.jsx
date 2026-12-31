@@ -8,7 +8,7 @@ function MarketplaceAdmin(){
  const[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('overview'),[refs,setRefs]=useState({}),[planPrices,setPlanPrices]=useState({}),[sidebarOpen,setSidebarOpen]=useState(()=>window.innerWidth>760);
  const load=async()=>{setError('');try{const r=await fetch('/api/admin?resource=marketplace',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Administrator access required.');setData(d)}catch(e){setError(e.message)}};
  useEffect(()=>{load()},[]);
- useEffect(()=>{if(tab!=='sellers')return;const pending=(data?.adminNotifications||[]).find(n=>n.notification_type==='seller_pending'&&!n.read_at);if(!pending)return;let shown=false;try{shown=localStorage.getItem('shoeshop-admin-approval-popup-'+pending.id)==='shown'}catch{}if(!shown)setApprovalPopup(pending)},[data,tab]);
+ useEffect(()=>{const pending=(data?.adminNotifications||[]).filter(n=>n.notification_type==='seller_pending'&&!n.read_at).find(n=>{try{return localStorage.getItem('shoeshop-admin-approval-popup-'+n.id)!=='shown'}catch{return true}});if(pending)setApprovalPopup(pending)},[data]);
  const dismissApprovalPopup=()=>{if(approvalPopup){try{localStorage.setItem('shoeshop-admin-approval-popup-'+approvalPopup.id,'shown')}catch{}setApprovalPopup(null)}};
  const adminNotificationAction=async(actionName,notification)=>{await action({action:actionName,notification_id:notification.id})};
  const markAllAdminNotificationsRead=async()=>{await action({action:'admin-notifications-read-all'})};
