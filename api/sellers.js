@@ -9,7 +9,7 @@ const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
 
 async function sellerFor(userId) {
-  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
+  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
   return seller || null;
 }
 
@@ -136,10 +136,16 @@ export default async function handler(req,res) {
     if (body.action==='register') {
       const existing=await sellerFor(userId);
       if (existing) return res.status(409).json({error:'A seller application already exists for this account.'});
-      const name=clean(body.display_name,120), phone=clean(body.phone,30), mpesaNumber=clean(body.mpesa_number,30), email=clean(body.email,180), bio=clean(body.bio,1000);
-      if(name.length<2||!phoneValid(phone)||!phoneValid(mpesaNumber)) return res.status(400).json({error:'Enter a shop name, valid contact phone and valid M-Pesa payment number.'});
+      const name=clean(body.display_name,120), phone=clean(body.phone,30), email=clean(body.email,180), bio=clean(body.bio,1000);
+      const details=body.payment_details&&typeof body.payment_details==='object'&&!Array.isArray(body.payment_details)?body.payment_details:{};
+      const paymentDetails={mpesa_type:clean(details.mpesa_type,30),mpesa_number:clean(details.mpesa_number,30),pochi_number:clean(details.pochi_number,30),till_number:clean(details.till_number,30),paybill_number:clean(details.paybill_number,30),paybill_account:clean(details.paybill_account,80),account_name:clean(details.account_name,120),bank_name:clean(details.bank_name,120),bank_account:clean(details.bank_account,80),instructions:clean(details.instructions,500)};
+      const hasMethod=!!(paymentDetails.mpesa_number||paymentDetails.pochi_number||paymentDetails.till_number||paymentDetails.paybill_number||paymentDetails.bank_account);
+      if(name.length<2||!phoneValid(phone)||!hasMethod) return res.status(400).json({error:'Enter a shop name, valid contact phone and at least one customer payment method.'});
+      if(paymentDetails.mpesa_number&&!phoneValid(paymentDetails.mpesa_number))return res.status(400).json({error:'Enter a valid M-Pesa number.'});
+      if(paymentDetails.pochi_number&&!phoneValid(paymentDetails.pochi_number))return res.status(400).json({error:'Enter a valid Pochi la Biashara number.'});
+      if(paymentDetails.paybill_number&&!paymentDetails.paybill_account)return res.status(400).json({error:'Enter the Paybill account number.'});
       if(body.terms_version!==TERMS_VERSION||body.accept_terms!==true) return res.status(400).json({error:'You must accept the current seller terms before applying.'});
-      const [seller]=await sql`INSERT INTO marketplace_sellers(user_id,display_name,phone,mpesa_number,email,bio,terms_version) VALUES(${userId},${name},${phone},${mpesaNumber},${email},${bio},${TERMS_VERSION}) RETURNING id,user_id,display_name,phone,mpesa_number,email,bio,status,terms_version,terms_accepted_at,created_at`;
+      const [seller]=await sql`INSERT INTO marketplace_sellers(user_id,display_name,phone,mpesa_number,pending_payment_details,payment_details_status,email,bio,terms_version) VALUES(${userId},${name},${phone},${paymentDetails.mpesa_number},${JSON.stringify(paymentDetails)}::jsonb,'pending',${email},${bio},${TERMS_VERSION}) RETURNING id,user_id,display_name,phone,mpesa_number,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at`;
       return res.status(201).json({seller,message:'Your seller application has been submitted for administrator review.'});
     }
     const seller=await sellerFor(userId);
@@ -147,12 +153,17 @@ export default async function handler(req,res) {
     if(body.action==='profile-update') {
       const displayName=clean(body.display_name,120);
       const phone=clean(body.phone,30);
-      const mpesaNumber=clean(body.mpesa_number,30);
+      const details=body.payment_details&&typeof body.payment_details==='object'&&!Array.isArray(body.payment_details)?body.payment_details:{};
+      const paymentDetails={mpesa_type:clean(details.mpesa_type,30),mpesa_number:clean(details.mpesa_number,30),pochi_number:clean(details.pochi_number,30),till_number:clean(details.till_number,30),paybill_number:clean(details.paybill_number,30),paybill_account:clean(details.paybill_account,80),account_name:clean(details.account_name,120),bank_name:clean(details.bank_name,120),bank_account:clean(details.bank_account,80),instructions:clean(details.instructions,500)};
+      const hasMethod=!!(paymentDetails.mpesa_number||paymentDetails.pochi_number||paymentDetails.till_number||paymentDetails.paybill_number||paymentDetails.bank_account);
       const email=clean(body.email,180);
       const bio=clean(body.bio,1000);
-      if(displayName.length<2||!phoneValid(phone)||!phoneValid(mpesaNumber)) return res.status(400).json({error:'Enter a shop name, valid contact phone and valid M-Pesa payment number.'});
+      if(displayName.length<2||!phoneValid(phone)||!hasMethod) return res.status(400).json({error:'Enter a shop name, valid contact phone and at least one customer payment method.'});
+      if(paymentDetails.mpesa_number&&!phoneValid(paymentDetails.mpesa_number))return res.status(400).json({error:'Enter a valid M-Pesa number.'});
+      if(paymentDetails.pochi_number&&!phoneValid(paymentDetails.pochi_number))return res.status(400).json({error:'Enter a valid Pochi la Biashara number.'});
+      if(paymentDetails.paybill_number&&!paymentDetails.paybill_account)return res.status(400).json({error:'Enter the Paybill account number.'});
       if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid business email address.'});
-      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},mpesa_number=${mpesaNumber},email=${email},bio=${bio},updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,mpesa_number,email,bio,status`;
+      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},pending_payment_details=${JSON.stringify(paymentDetails)}::jsonb,payment_details_status='pending',updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status`;
       return res.status(200).json({seller:updated,message:'Business profile updated.'});
     }
     if(body.action==='notification-read'||body.action==='notification-unread') {
