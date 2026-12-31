@@ -145,6 +145,22 @@ function MarketplaceAdmin(){
  .market-admin-stat{padding:15px;border-radius:14px}
  .market-admin-table{min-width:760px}
 }
+
+/* Full-height fixed mobile navigation drawer */
+@media(max-width:760px){
+ .market-admin-nav{
+  position:fixed!important;top:0!important;bottom:0!important;left:0!important;
+  height:100vh;height:100dvh;max-height:none!important;min-height:0!important;
+  width:min(290px,84vw)!important;margin:0!important;
+  padding:24px 14px 28px!important;box-sizing:border-box;
+  border-radius:0 24px 24px 0!important;
+  transform:translateX(calc(-100% - 20px));
+  overflow-y:auto!important;overscroll-behavior:contain;
+ }
+ .market-admin-nav.open{transform:translateX(0)}
+ .market-admin-nav.closed{transform:translateX(calc(-100% - 20px))}
+ .market-admin-sidebar-backdrop{position:fixed!important;inset:0!important}
+}
 `}</style>
  <div className="market-admin-wrap"><header className="market-admin-header"><div style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}><button type="button" className="market-admin-menu-toggle" aria-label={sidebarOpen?'Close navigation':'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={18}/>:<Menu size={18}/>}</button><div><div style={{display:'flex',gap:10,alignItems:'center'}}><Store size={25}/><h1 style={{fontSize:23,margin:0}}>Marketplace administration</h1></div><div className="market-admin-muted">Seller approvals · listing subscriptions · direct seller payments</div></div></div></header>
  {error&&<div className="market-admin-alert">{error}</div>}{notice&&<div className="market-admin-success">{notice}</div>}
