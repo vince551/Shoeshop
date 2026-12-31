@@ -4969,3 +4969,7 @@ footer:not(.admin-footer) a:focus-visible{
   mix-blend-mode:normal;
   filter:drop-shadow(0 10px 12px rgba(35,30,23,.16));
 }
+
+
+/* Clear, responsive size/colour variant action. */
+.variant-add-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:8px;padding:11px 16px;border:1px solid #1f6b50;border-radius:12px;background:linear-gradient(135deg,#176b4c,#104b39);color:#fff;font:700 14px 'DM Sans',sans-serif;box-shadow:0 5px 14px rgba(16,75,57,.16);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}.variant-add-button>span{font-size:20px;line-height:1}.variant-add-button small{font-size:11px;font-weight:500;color:rgba(255,255,255,.8)}.variant-add-button:hover{filter:brightness(1.08);box-shadow:0 7px 18px rgba(16,75,57,.22);transform:translateY(-1px)}.variant-add-button:active{transform:translateY(0)}.variant-add-button:focus-visible{outline:3px solid #80c9a8;outline-offset:3px}.variant-add-success{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:#eaf7ef;color:#17623e;font-size:12px;font-weight:600}
