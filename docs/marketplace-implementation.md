@@ -1,42 +1,63 @@
-# Multi-vendor marketplace development
+# ShoeShop approved-seller marketplace
 
-## Branch and safety
-- Development branch: `marketplace/multivendor-commission`
-- Production branch `main` is unchanged.
-- Do not merge or deploy until the marketplace has passed review and staging tests.
+## Business model
 
-## New pages
-- `/seller.html`: seller sign-in, seller application, listing-plan payments (pay-per-product or subscriptions), product submissions, earnings and payout requests.
-- `/marketplace-admin.html`: admin-only seller, listing payment, product approval, commission and payout management.
+ShoeShop is an approved-seller marketplace. A seller must submit an application and be approved by an administrator before listing products. Sellers pay ShoeShop for marketplace access through the configured listing packages or time-limited subscriptions.
 
-## API
-- `GET/POST /api/sellers`: seller account, listing package and payout operations.
-- `GET/PATCH /api/admin?resource=marketplace`: admin marketplace operations.
-- `GET /api/products`: approved active listings, including seller attribution.
+There is no sales commission. Sellers keep the full product-sale amount and customers pay sellers directly.
 
-## Database migrations
-Apply in order on a **development Neon database only**:
-1. Existing migrations `001` through `027`.
-2. `028_multivendor_marketplace.sql`.
-3. `029_listing_payment_review_fields.sql`.
+## Payment flows
 
-Do not apply these migrations to production until explicitly approved. The commission trigger records a 10% platform commission when an order's payment status changes to paid. Seller funds become eligible only after the order is marked completed. Sellers can accept, prepare, mark ready and confirm delivery for their own order items; the administrator still records overall order completion.
+### Seller listing/subscription fees
+1. Seller selects an active listing package or subscription.
+2. Seller sends the exact amount to the ShoeShop M-Pesa number displayed in the seller dashboard.
+3. Seller submits the M-Pesa transaction reference.
+4. Administrator verifies the payment manually.
+5. The subscription starts or extends only after verification. Per-product credits are also activated only after verification.
 
-## M-Pesa and settlement limitation
-The seller UI currently supports manual Send Money to the configured number `+254718896349`, followed by transaction-reference submission and administrator verification. It does **not** initiate an STK Push or automatically transfer seller payouts. Those require an approved Daraja integration, business credentials, callback URLs and an appropriate M-Pesa receiving/disbursement account. Do not represent manual verification as automatic payment splitting.
+### Customer product purchases
+1. Customer places an order containing one or more marketplace seller products.
+2. Checkout groups marketplace items by seller and shows each seller's registered M-Pesa number and amount due.
+3. Customer pays each seller directly. ShoeShop does not receive, hold, split or disburse these product-sale funds.
+4. Seller checks their own M-Pesa account, records the transaction reference and confirms payment in the seller dashboard.
+5. Seller accepts the paid order, prepares the items and updates fulfilment status.
+6. Customer can see the seller's payment and fulfilment updates in order tracking.
 
-## Commission handling
-The ledger stores a 10% commission per seller's order lines and the corresponding 90% seller amount. For a seller payout, the current implementation requests the seller's full eligible balance at once; an administrator records the M-Pesa payout reference after sending the money. Listing fees and subscription fees are separate from sales commission. Suggested default prices are configurable by the administrator.
+If a seller has not provided a valid M-Pesa number, the checkout directs the customer to contact that seller instead of displaying an incomplete payment instruction. Sellers must keep their public payment number accurate.
 
-## Test checklist
-- Seller can create/login to a Neon Auth account and apply.
-- Admin approves seller.
-- Seller chooses Pay per product (KSh 50), Weekly (KSh 300 / 7 days), Monthly (KSh 800 / 30 days), or Yearly (KSh 7,500 / 365 days), then submits an M-Pesa reference.
-- Administrator can change each plan price and enable/disable plans from Marketplace administration.
-- Subscription access starts only after manual payment verification; renewals extend from the current expiry. Expired subscription-backed listings are hidden, not deleted. Pay-per-product listings remain independent.
-- Admin verifies payment.
-- Seller submits product; admin approves it.
-- Product appears publicly with seller attribution.
-- Mark an order paid and verify one commission ledger entry per seller.
-- Mark order completed; seller balance becomes eligible.
-- Seller requests payout; admin records paid reference.
+## Roles and controls
+
+- Seller: manages their own profile, M-Pesa number, products, stock, customer payments and fulfilment.
+- Administrator: approves or rejects seller applications, manages listing package prices, verifies listing/subscription payments, reviews products and monitors seller fulfilment.
+- Customer: places orders, pays sellers directly and tracks payment/fulfilment updates.
+
+## Subscription expiry
+
+Subscription-backed products are hidden when the seller's active subscription expires. They are not deleted, and order history remains. Renewing the subscription restores eligible approved listings. Pay-per-product listings remain governed by their verified listing credit and product approval.
+
+## Migration 044
+
+`044_direct_seller_payments.sql` adds:
+- `marketplace_sellers.mpesa_number`
+- `marketplace_seller_orders.payment_status`
+- `marketplace_seller_orders.payment_reference`
+- `marketplace_seller_orders.payment_confirmed_at`
+- `payment_paid` as a customer order notification status
+
+It removes the old commission and payout-release triggers. Historical commission and payout tables are intentionally retained for audit/history and are no longer used by the active marketplace.
+
+The migration was validated on an isolated temporary Neon branch. It has not been applied to production. Production migration and deployment require explicit release approval.
+
+## Verification checklist
+
+- New seller application requires a contact phone and a separate M-Pesa payment number.
+- Pending sellers cannot list products.
+- Administrator can approve or reject sellers.
+- Seller listing/subscription payments are paid to ShoeShop and manually verified by an administrator.
+- Customers see seller-specific payment numbers and seller-specific totals at checkout.
+- Each seller can confirm only their own seller-order payment and must record a transaction reference.
+- Seller cannot confirm payment on a cancelled seller order.
+- Seller can accept a paid order, prepare it, mark it ready and confirm delivery.
+- Customer order tracking shows seller payment confirmation and fulfilment updates.
+- Admin marketplace workspace contains no commission ledger or payout request controls.
+- No commission is created on customer product sales and ShoeShop never processes seller withdrawals.
