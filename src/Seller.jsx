@@ -417,6 +417,28 @@ function SellerPage(){
  .seller-main>.seller-panel{padding:19px 14px!important;border-radius:14px!important}
 }
 
+
+/* Seller pages: consistent website content and data presentation */
+.seller-main{min-width:0}
+.seller-main .seller-panel{overflow:hidden}
+.seller-main .seller-panel h2,.seller-main .seller-panel h3{color:#292a24;font-weight:650;letter-spacing:-.02em}
+.seller-main .seller-panel>p.seller-muted{max-width:780px;line-height:1.8}
+.seller-main .seller-panel table{width:100%;border-collapse:separate;border-spacing:0 5px}
+.seller-main .seller-panel table thead th{padding:13px 12px;background:#f0ede5;color:#655b4e;font-size:10px;letter-spacing:.07em;text-transform:uppercase;text-align:left;white-space:nowrap}
+.seller-main .seller-panel table tbody tr{background:#fff}
+.seller-main .seller-panel table tbody td{padding:13px 12px;border-top:1px solid #eee9df;border-bottom:1px solid #eee9df;vertical-align:middle;font-size:12px}
+.seller-main .seller-panel table tbody td:first-child{border-left:1px solid #eee9df;border-radius:9px 0 0 9px}
+.seller-main .seller-panel table tbody td:last-child{border-right:1px solid #eee9df;border-radius:0 9px 9px 0}
+.seller-main .seller-panel table tbody tr:hover td{background:#fcf8f1}
+.seller-main .seller-panel .seller-btn{border-radius:9px;background:#a65c3d}
+.seller-main .seller-panel .seller-btn.light{background:#eeeae1;color:#292a24}
+.seller-main .seller-panel .seller-input{border-radius:9px;border-color:#ded8cc;background:#fffefa}
+.seller-main .seller-panel .seller-label{font-size:11px;font-weight:700;color:#514b42}
+@media(max-width:760px){
+ .seller-main .seller-panel{overflow-x:auto}
+ .seller-main .seller-panel table{min-width:680px}
+}
+
 `}</style><div className="seller-wrap">
  <header className="seller-top">{session?.user&&data?.seller?.status==='approved'&&<button className="seller-menu-toggle" type="button" aria-label={sidebarOpen?'Collapse navigation':'Open navigation'} aria-expanded={sidebarOpen} aria-controls="seller-sidebar" onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={19}/>:<Menu size={19}/>}</button>}<div className="seller-brand"><div className="seller-mark"><Store size={23}/></div><div><strong style={{fontSize:19}}>Shoeshop Marketplace</strong><div className="seller-muted">Seller workspace</div></div></div>{session?.user&&data?.seller?.status==='approved'&&<button className="seller-bell" type="button" aria-label="Open notifications" onClick={()=>{setTab('notifications');if(window.innerWidth<=760)setSidebarOpen(false)}}><Bell size={19}/>{Number(data?.unread_notifications)>0&&<span>{Number(data.unread_notifications)>9?'9+':data.unread_notifications}</span>}</button>}</header>
  {session?.user&&data?.seller?.status==='approved'&&sidebarOpen&&<button className="seller-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}/>}
