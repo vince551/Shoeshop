@@ -65,7 +65,18 @@ function MarketplaceAdmin(){
 `}</style><style>{`
 /* Shoeshop marketplace administration brand alignment */
 .market-admin{background:#f5f3ed;color:#292a24;font-family:'DM Sans',Inter,system-ui,sans-serif;padding:24px 18px 48px}
-.market-admin-wrap{max-width:none;width:100%}.market-admin-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.market-admin-content{min-width:0}.market-admin-menu-toggle{display:none}.market-admin-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;align-self:start;min-width:0;overflow:visible;background:#292a24;border:1px solid #45453d;border-radius:10px;padding:12px}.market-admin-nav button{width:100%;min-height:42px;text-align:left;white-space:normal}.market-admin-nav button.active{background:#a65c3d;border-color:#a65c3d;color:#fff}.market-admin-nav-bottom{margin-top:auto;padding-top:18px;border-top:1px solid #555349;display:grid;gap:7px}.market-admin-nav-bottom a,.market-admin-nav-bottom button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-decoration:none;color:#eee9df;background:transparent;border:1px solid #555349;border-radius:7px;padding:10px 12px;font-size:11px;font-weight:700}.market-admin-sidebar-backdrop{display:none}
+.market-admin-wrap{max-width:none;width:100%}
+.market-admin-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.market-admin-content{min-width:0}
+.market-admin-menu-toggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #dedbd2;border-radius:8px;background:#f5f3ed;color:#292a24;cursor:pointer}
+.market-admin-nav{display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;align-self:start;width:210px;min-width:0;min-height:calc(100vh - 112px);overflow-y:auto;overflow-x:hidden;background:#171c24;color:#c5ccd6;border:1px solid #29313d;border-radius:24px;padding:20px 11px;box-shadow:0 12px 32px #171c2420}
+.market-admin-nav button{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:0 10px;text-align:left;white-space:normal;border:0;border-radius:10px;background:transparent;color:#c5ccd6;font:600 12px inherit;cursor:pointer;transition:background .18s,color .18s}
+.market-admin-nav button:hover{background:#252e3b;color:#fff}
+.market-admin-nav button.active{background:#e7b86a;border-color:#e7b86a;color:#171c24;box-shadow:0 5px 16px #0002}
+.market-admin-nav-bottom{margin-top:auto;padding:18px 1px 4px;border-top:1px solid #303946;display:grid;gap:9px}
+.market-admin-nav-bottom a,.market-admin-nav-bottom button{display:flex;align-items:center;gap:9px;justify-content:flex-start;width:100%;min-height:44px;text-decoration:none;color:#d7dee8;background:transparent;border:1px solid #454f5c;border-radius:9px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer}
+.market-admin-nav-bottom a:hover,.market-admin-nav-bottom button:hover{background:#252e3b;color:#fff}
+.market-admin-sidebar-backdrop{display:none}
 .market-admin-header{padding:18px 20px;background:#292a24;color:#fff;border-radius:10px}
 .market-admin-header h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.02em}
 .market-admin-header .market-admin-muted{color:#d2cabe}
@@ -81,13 +92,18 @@ function MarketplaceAdmin(){
 .market-admin-table th,.market-admin-table td{border-bottom-color:#e9e4da}
 .market-admin-alert{background:#f8eee4;color:#86502f;border:1px solid #ead5c5;border-radius:8px;padding:12px}
 .market-admin-success{background:#edf2e9;color:#365b3d;border:1px solid #d8e4d1;border-radius:8px;padding:12px}
-@media(max-width:700px){
+@media(max-width:760px){
  .market-admin{padding:12px 9px 30px}
-  .market-admin-layout{grid-template-columns:1fr;gap:12px}.market-admin-menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #5d594f;border-radius:7px;background:#36362f;color:#fff}.market-admin-nav{position:fixed;z-index:80;top:12px;left:10px;bottom:10px;width:min(285px,84vw);overflow-y:auto;transform:translateX(calc(-100% - 18px));transition:transform .22s ease;box-shadow:0 18px 55px #0004}.market-admin-nav.open{transform:translateX(0)}.market-admin-nav.closed{transform:translateX(calc(-100% - 18px))}.market-admin-sidebar-backdrop{display:block;position:fixed;inset:0;z-index:79;border:0;background:#17191480}.market-admin-header{align-items:center;flex-direction:row;padding:16px}
+ .market-admin-layout{grid-template-columns:1fr;gap:12px}
+ .market-admin-menu-toggle{display:inline-flex}
+ .market-admin-nav{position:fixed;z-index:80;top:12px;left:10px;bottom:12px;width:min(290px,84vw);min-height:0;max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:24px;padding:20px 14px 24px;transform:translateX(calc(-100% - 18px));transition:transform .22s ease;box-shadow:12px 0 32px #0004}
+ .market-admin-nav.open{transform:translateX(0)}
+ .market-admin-nav.closed{transform:translateX(calc(-100% - 18px))}
+ .market-admin-sidebar-backdrop{display:block;position:fixed;inset:0;z-index:79;border:0;background:#171c2480}
+ .market-admin-header{align-items:center;flex-direction:row;padding:16px}
  .market-admin-header h1{font-size:20px!important}
  .market-admin-section{padding:0;overflow:visible}.market-admin-section .market-admin-table-wrap{max-width:100%;overflow-x:auto}
  .market-admin-stats{grid-template-columns:1fr}
- .market-admin-nav{margin:12px 0;max-width:100%}
  .market-admin-actions{flex-wrap:wrap}
 }
 `}</style>
