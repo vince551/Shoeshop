@@ -173,6 +173,20 @@ export default async function handler(req,res) {
       if(!notification) return res.status(404).json({error:'Notification not found.'});
       return res.status(200).json({notification,message:read?'Notification marked as read.':'Notification marked as unread.'});
     }
+    if(body.action==='notification-clear') {
+      const id=Number(body.notification_id);
+      if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Choose a valid notification.'});
+      const [notification]=await sql`DELETE FROM marketplace_seller_notifications
+        WHERE id=${id} AND seller_id=${seller.id} RETURNING id`;
+      if(!notification)return res.status(404).json({error:'Notification not found.'});
+      return res.status(200).json({notification,message:'Notification cleared.'});
+    }
+    if(body.action==='notifications-clear-read') {
+      const [result]=await sql`WITH removed AS (
+        DELETE FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NOT NULL RETURNING id
+      ) SELECT COUNT(*)::int AS cleared_count FROM removed`;
+      return res.status(200).json({cleared_count:result.cleared_count,message:'Read notifications cleared.'});
+    }
     if(body.action==='notifications-read-all') {
       const [result]=await sql`WITH updated AS (UPDATE marketplace_seller_notifications SET read_at=NOW() WHERE seller_id=${seller.id} AND read_at IS NULL RETURNING id) SELECT COUNT(*)::int AS updated_count FROM updated`;
       return res.status(200).json({updated_count:result.updated_count,message:'All notifications marked as read.'});
