@@ -32,7 +32,7 @@ export default async function handler(req, res) {
         ms.phone AS seller_phone,
         CASE WHEN ms.status='approved' AND ms.payment_details_status='approved' THEN ms.payment_details ELSE '{}'::jsonb END AS seller_payment_details,
         (p.seller_id IS NOT NULL) AS marketplace_listing,
-        COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity) ORDER BY pv.size,pv.color)
+        COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity,'price_kes',pv.price_kes) ORDER BY pv.size,pv.color)
           FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
       FROM products p
       LEFT JOIN marketplace_sellers ms ON ms.id=p.seller_id
