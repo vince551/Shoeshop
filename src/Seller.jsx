@@ -4,7 +4,7 @@ import{authClient}from'./authClient.js';
 import{Store,PackagePlus,Wallet,ShieldCheck,LogOut,PlusCircle,AlertCircle,CheckCircle2,Bell,CheckCheck,Menu,X,LayoutDashboard,Eye,EyeOff}from'lucide-react';
 import'./styles.css';
 
-const TERMS_VERSION='2026-12-28-v1';
+const TERMS_VERSION='2026-12-31-v2';
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 const localDateTime=value=>{if(!value)return '';const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 
