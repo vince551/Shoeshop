@@ -260,7 +260,7 @@ export default async function handler(req,res) {
       const [updated]=await sql`
         UPDATE marketplace_seller_orders
         SET payment_status='paid',payment_reference=${reference},payment_confirmed_at=NOW(),updated_at=NOW()
-        WHERE id=${id} AND seller_id=${seller.id} AND payment_status<>'paid'
+        WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid'
         RETURNING id,order_id,payment_status,payment_reference,payment_confirmed_at
       `;
       if(!updated) return res.status(404).json({error:'Seller order not found or payment already confirmed.'});
