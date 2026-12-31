@@ -51,15 +51,19 @@ export default function VariantBuilder({ value = [], onChange, compact = false, 
     <button type="button" className="variant-add-button" onClick={addSizes} aria-label="Add one stock option for every entered size and this colour"><span aria-hidden="true">＋</span> Add these sizes <small>for {color.trim() || 'this colour'}</small></button>
     {error && <p role="alert" className="seller-alert">{error}</p>}
     {addedCount > 0 && <p className="variant-add-success" role="status">{addedCount} size option{addedCount===1?'':'s'} added. Adjust stock below if needed.</p>}
-    {value.length > 0 && <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-      {value.map((variant, index) => <div key={index} style={{ display: 'grid', gridTemplateColumns: '12px minmax(0,1fr) minmax(82px,110px) minmax(82px,110px) 42px', gap: 8, alignItems: 'center' }}>
-        <span aria-label={variant.color} title={variant.color} style={{ width: 12, height: 12, borderRadius: 99, background: variant.color_hex, border: '1px solid #999' }}/>
-        <span>{variant.color} · Size {variant.size}</span>
-        <input className="seller-input" aria-label={'Price in KSh for '+variant.color+' size '+variant.size} type="number" min="1" step="1" value={variant.price_kes ?? defaultPrice} onChange={e => updatePrice(index, e.target.value)} style={{ margin: 0 }}/>
-        <input className="seller-input" aria-label={'Stock for '+variant.color+' size '+variant.size} type="number" min="0" step="1" value={variant.stock_quantity} onChange={e => updateStock(index, e.target.value)} style={{ margin: 0 }}/>
-        <button type="button" className="seller-btn light" aria-label={'Remove '+variant.color+' size '+variant.size} onClick={() => remove(index)}>×</button>
-      </div>)}
-      <small className="seller-muted">Price and stock are editable independently for every size/colour row. {value.length} size/colour options · {value.reduce((sum,v)=>sum+Math.max(0,Number(v.stock_quantity)||0),0)} units total</small>
+    {value.length > 0 && <div className="variant-options-list">
+      <div className="variant-options-heading"><strong>Added size options</strong><span>{value.length} option{value.length===1?'':'s'}</span></div>
+      {value.map((variant, index) => <article className="variant-option-card" key={index}>
+        <div className="variant-option-top">
+          <div className="variant-option-name"><span aria-label={variant.color} title={variant.color} style={{ background: variant.color_hex }}/> <strong>{variant.color}</strong><span>Size {variant.size}</span></div>
+          <button type="button" className="variant-remove-button" aria-label={'Remove '+variant.color+' size '+variant.size} onClick={() => remove(index)}>Remove <span aria-hidden="true">×</span></button>
+        </div>
+        <div className="variant-option-fields">
+          <label className="seller-label">Selling price <small>(KSh)</small><input className="seller-input" aria-label={'Price in KSh for '+variant.color+' size '+variant.size} type="number" min="1" step="1" value={variant.price_kes ?? defaultPrice} onChange={e => updatePrice(index, e.target.value)} /></label>
+          <label className="seller-label">Stock quantity <small>(units)</small><input className="seller-input" aria-label={'Stock for '+variant.color+' size '+variant.size} type="number" min="0" step="1" value={variant.stock_quantity} onChange={e => updateStock(index, e.target.value)} /></label>
+        </div>
+      </article>)}
+      <div className="variant-options-summary"><span>Price and stock are managed independently for every size.</span><strong>{value.reduce((sum,v)=>sum+Math.max(0,Number(v.stock_quantity)||0),0)} units in stock</strong></div>
     </div>}
   </section>;
 }
