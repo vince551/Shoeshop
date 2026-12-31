@@ -4,7 +4,8 @@ import{Store,Check, X, ShieldCheck,Wallet,PackageCheck,Users,ArrowLeft,Menu,LogO
 import'./styles.css';
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 function MarketplaceAdmin(){
- const[approvalPopup,setApprovalPopup]=useState(null);\n const[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('overview'),[refs,setRefs]=useState({}),[planPrices,setPlanPrices]=useState({}),[sidebarOpen,setSidebarOpen]=useState(()=>window.innerWidth>760);
+ const[approvalPopup,setApprovalPopup]=useState(null);
+ const[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('overview'),[refs,setRefs]=useState({}),[planPrices,setPlanPrices]=useState({}),[sidebarOpen,setSidebarOpen]=useState(()=>window.innerWidth>760);
  const load=async()=>{setError('');try{const r=await fetch('/api/admin?resource=marketplace',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Administrator access required.');setData(d)}catch(e){setError(e.message)}};
  useEffect(()=>{load()},[]);
  useEffect(()=>{if(tab!=='sellers')return;const pending=(data?.adminNotifications||[]).find(n=>n.notification_type==='seller_pending'&&!n.read_at);if(!pending)return;let shown=false;try{shown=localStorage.getItem('shoeshop-admin-approval-popup-'+pending.id)==='shown'}catch{}if(!shown)setApprovalPopup(pending)},[data,tab]);
