@@ -249,7 +249,7 @@ export default async function handler(req, res) {
     `;
     const [sellerPaymentRows] = await sql`
       SELECT COALESCE(json_agg(json_build_object(
-        'sellerId',s.id,'sellerName',s.display_name,'mpesaNumber',s.mpesa_number,
+        'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',s.payment_details,'mpesaNumber',s.mpesa_number,
         'contactPhone',s.phone,'amountKes',totals.amount_kes
       ) ORDER BY s.display_name),'[]'::json) AS seller_payments
       FROM marketplace_sellers s
@@ -260,6 +260,7 @@ export default async function handler(req, res) {
         WHERE oi.order_id=${result.order.id} AND p.seller_id IS NOT NULL
         GROUP BY p.seller_id
       ) totals ON totals.seller_id=s.id
+      WHERE s.status='approved' AND s.payment_details_status='approved'
     `;
 
     return res.status(201).json({
