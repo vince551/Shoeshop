@@ -5007,3 +5007,44 @@ footer:not(.admin-footer) a:focus-visible{
  .variant-option-fields{grid-template-columns:minmax(0,1fr)}
  .variant-option-name{gap:7px;font-size:12px}
 }
+
+
+/* Compact, floating workshop header with softly rounded capsule edges. */
+.admin-top{
+  box-sizing:border-box;
+  width:calc(100% - 32px);
+  max-width:1180px;
+  height:76px;
+  min-height:76px;
+  margin:12px auto 0;
+  padding:0 22px!important;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;
+  background:linear-gradient(110deg,#292a24 0%,#24251f 100%)!important;
+  color:#f5f3ed;
+  box-shadow:0 9px 26px rgba(24,23,19,.16);
+}
+.admin-top .brand{color:#f5f3ed}
+.admin-top .brand>span{color:#bd8065}
+.admin-top .brand small{color:#c8c0b3}
+.admin-top a,.admin-top .admin-view-shop{color:#e8e2d8}
+.admin-top .admin-nav-toggle{border-color:#e2ddd2;background:#f5f3ed;color:#292a24}
+@media(max-width:760px){
+  .admin-top{
+    width:calc(100% - 20px);
+    height:68px;
+    min-height:68px;
+    margin:8px auto 0;
+    padding:0 14px!important;
+    border-radius:21px;
+    gap:10px;
+  }
+  .admin-top .brand{font-size:16px;letter-spacing:2px}
+  .admin-top .brand small{font-size:7px;letter-spacing:.13em;margin-top:5px}
+  .admin-top .admin-nav-toggle{width:42px;height:42px;flex:0 0 42px;border-radius:12px}
+  .admin-sidebar{top:84px!important}
+  .admin-workspace.sidebar-open:before{top:84px}
+}
+@media(max-width:380px){
+  .admin-top{width:calc(100% - 16px);padding:0 11px!important;border-radius:19px}
+}
