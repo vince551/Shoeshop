@@ -374,6 +374,22 @@ function SellerPage(){
  .seller-top .seller-brand{gap:9px}
 }
 
+
+/* Full-height fixed seller navigation drawer */
+@media(max-width:760px){
+ .seller-sidebar{
+  position:fixed!important;top:0!important;bottom:0!important;left:0!important;
+  height:100vh;height:100dvh;max-height:none!important;
+  width:min(285px,84vw)!important;margin:0!important;
+  padding:24px 14px 28px!important;box-sizing:border-box;
+  border-radius:0 24px 24px 0!important;
+  transform:translateX(calc(-100% - 20px));
+  overflow-y:auto!important;overscroll-behavior:contain;
+ }
+ .seller-sidebar.open{transform:translateX(0)}
+ .seller-sidebar.closed{transform:translateX(calc(-100% - 20px))}
+ .seller-sidebar-backdrop{position:fixed!important;inset:0!important}
+}
 `}</style><div className="seller-wrap">
  <header className="seller-top">{session?.user&&data?.seller?.status==='approved'&&<button className="seller-menu-toggle" type="button" aria-label={sidebarOpen?'Collapse navigation':'Open navigation'} aria-expanded={sidebarOpen} aria-controls="seller-sidebar" onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={19}/>:<Menu size={19}/>}</button>}<div className="seller-brand"><div className="seller-mark"><Store size={23}/></div><div><strong style={{fontSize:19}}>Shoeshop Marketplace</strong><div className="seller-muted">Seller workspace</div></div></div>{session?.user&&data?.seller?.status==='approved'&&<button className="seller-bell" type="button" aria-label="Open notifications" onClick={()=>{setTab('notifications');if(window.innerWidth<=760)setSidebarOpen(false)}}><Bell size={19}/>{Number(data?.unread_notifications)>0&&<span>{Number(data.unread_notifications)>9?'9+':data.unread_notifications}</span>}</button>}</header>
  {session?.user&&data?.seller?.status==='approved'&&sidebarOpen&&<button className="seller-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}/>}
