@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const DEFAULT_SWATCHES = { black: '#171717', white: '#f5f5f5', brown: '#795548', red: '#d32f2f', blue: '#1565c0', grey: '#808080', gray: '#808080', cream: '#f3e5c8', tan: '#c49a6c', green: '#2e7d32', navy: '#172554' };
 
@@ -10,6 +10,7 @@ export default function VariantBuilder({ value = [], onChange, compact = false, 
   const [price, setPrice] = useState(String(defaultPrice || ''));
   const [error, setError] = useState('');
   const [addedCount, setAddedCount] = useState(0);
+  useEffect(() => { if (!price && Number(defaultPrice) > 0) setPrice(String(defaultPrice)); }, [defaultPrice, price]);
 
   const addSizes = event => {
     event.preventDefault();
@@ -58,7 +59,7 @@ export default function VariantBuilder({ value = [], onChange, compact = false, 
         <input className="seller-input" aria-label={'Stock for '+variant.color+' size '+variant.size} type="number" min="0" step="1" value={variant.stock_quantity} onChange={e => updateStock(index, e.target.value)} style={{ margin: 0 }}/>
         <button type="button" className="seller-btn light" aria-label={'Remove '+variant.color+' size '+variant.size} onClick={() => remove(index)}>×</button>
       </div>)}
-      <small className="seller-muted">{value.length} size/colour options · {value.reduce((sum,v)=>sum+Math.max(0,Number(v.stock_quantity)||0),0)} units total</small>
+      <small className="seller-muted">Price and stock are editable independently for every size/colour row. {value.length} size/colour options · {value.reduce((sum,v)=>sum+Math.max(0,Number(v.stock_quantity)||0),0)} units total</small>
     </div>}
   </section>;
 }
