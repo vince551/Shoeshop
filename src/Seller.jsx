@@ -8,8 +8,8 @@ import { prepareProductPhoto } from './productPhoto.js';
 
 const TERMS_VERSION='2026-12-31-v2';
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
-const productCsvCell=value=>{let text=String(value??'');if(/^[\\s]*[=+\\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"'};
-const downloadProductCsv=(filename,rows)=>{const blob=new Blob(['\\uFEFF'+rows.map(row=>row.map(productCsvCell).join(',')).join('\\r\\n')],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000)};
+const productCsvCell=value=>{let text=String(value??'');if(/^\s*[=+\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"'};
+const downloadProductCsv=(filename,rows)=>{const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(productCsvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000)};
 const localDateTime=value=>{if(!value)return '';const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 
 const terms='I understand that ShoeShop is a marketplace and that my seller account and products require administrator approval; listing packages and subscriptions are paid to ShoeShop; customers pay me directly for my products using the M-Pesa number I provide; ShoeShop does not collect, hold or deduct any percentage from my product-sale payments; I am responsible for accurate listings, stock, customer fulfilment and lawful products; the administrator may reject or suspend listings or accounts for policy violations.';
