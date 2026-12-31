@@ -20,7 +20,7 @@ export default function VariantBuilder({ value = [], onChange, compact = false, 
     if (!name || !unique.length) { setError('Enter a colour and at least one size.'); return; }
     if (!/^#[0-9a-f]{6}$/i.test(hex)) { setError('Choose a valid colour swatch.'); return; }
     if (!/^\d+$/.test(stock) || !Number.isSafeInteger(Number(stock))) { setError('Enter a whole-number stock quantity of zero or more.'); return; }
-    if (!/^\\d+$/.test(price) || !Number.isSafeInteger(Number(price)) || Number(price) < 1) { setError('Enter a valid selling price in whole KSh.'); return; }
+    if (!/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)) || Number(price) < 1) { setError('Enter a valid selling price in whole KSh.'); return; }
     const additions = unique.map(size => ({ size, color: name, color_hex: hex, stock_quantity: Number(stock), price_kes: Number(price) }));
     const existing = new Set(value.map(v => String(v.size).toLowerCase() + '|' + String(v.color).toLowerCase()));
     if (additions.some(v => existing.has(v.size.toLowerCase() + '|' + v.color.toLowerCase()))) {
