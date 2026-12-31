@@ -11,6 +11,12 @@ ALTER TABLE marketplace_seller_orders
 CREATE INDEX IF NOT EXISTS marketplace_seller_orders_payment_idx
   ON marketplace_seller_orders(seller_id,payment_status,created_at DESC);
 
+ALTER TABLE marketplace_customer_order_notifications
+  DROP CONSTRAINT IF EXISTS marketplace_customer_order_notifications_status_check;
+ALTER TABLE marketplace_customer_order_notifications
+  ADD CONSTRAINT marketplace_customer_order_notifications_status_check
+  CHECK (status IN ('accepted','preparing','ready','delivered','cancelled','payment_paid'));
+
 -- Retain historical ledger and payout records, but stop creating new commissions
 -- or releasing platform-held seller balances. Product payments are settled directly.
 DROP TRIGGER IF EXISTS orders_marketplace_commission_trigger ON orders;
