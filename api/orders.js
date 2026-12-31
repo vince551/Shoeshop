@@ -247,10 +247,25 @@ export default async function handler(req, res) {
         ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid
       ) AS order
     `;
+    const [sellerPaymentRows] = await sql`
+      SELECT COALESCE(json_agg(json_build_object(
+        'sellerId',s.id,'sellerName',s.display_name,'mpesaNumber',s.mpesa_number,
+        'contactPhone',s.phone,'amountKes',totals.amount_kes
+      ) ORDER BY s.display_name),'[]'::json) AS seller_payments
+      FROM marketplace_sellers s
+      JOIN (
+        SELECT p.seller_id,SUM(oi.line_total_kes)::int AS amount_kes
+        FROM order_items oi
+        JOIN products p ON p.id=oi.product_id
+        WHERE oi.order_id=${result.order.id} AND p.seller_id IS NOT NULL
+        GROUP BY p.seller_id
+      ) totals ON totals.seller_id=s.id
+    `;
 
     return res.status(201).json({
-      message: 'Your order has been received and the available stock has been reserved. The workshop will contact you to confirm delivery and payment.',
-      order: result.order
+      message: 'Your order has been received and stock has been reserved. Marketplace sellers receive their product payments directly; delivery is arranged separately.',
+      order: result.order,
+      sellerPayments: sellerPaymentRows?.seller_payments || []
     });
   } catch (error) {
     if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
