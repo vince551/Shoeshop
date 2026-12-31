@@ -264,10 +264,9 @@ export default async function handler(req,res) {
         RETURNING id,order_id,payment_status,payment_reference,payment_confirmed_at
       `;
       if(!updated) return res.status(404).json({error:'Seller order not found or payment already confirmed.'});
-      await sql`INSERT INTO marketplace_seller_notifications(seller_id,notification_type,title,message,entity_type,entity_id)
-        VALUES(${seller.id},'seller_payment_confirmed','Customer payment confirmed',${'Direct payment recorded for order '}||${String(updated.order_id)}||'.','seller_order',${updated.id})`;
-      try { await sendCustomerOrderPush(updated.order_id,updated.id,'payment_paid'); }
-      catch(pushError) { console.error('Customer payment push dispatch failed:',pushError); }
+      await sql`INSERT INTO marketplace_customer_order_notifications(order_id,seller_order_id,status,title,message)
+        VALUES(${updated.order_id},${updated.id},'payment_paid','Seller payment confirmed',
+          'The seller has confirmed receiving your direct M-Pesa payment for this order.')`;
       return res.status(200).json({seller_order:updated,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
     }
     if(body.action==='order-status') {
