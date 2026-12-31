@@ -3,7 +3,7 @@ import { sendCustomerOrderPush } from '../lib/customerPush.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 import { limitPublicRequest } from '../lib/publicRateLimit.js';
 
-const TERMS_VERSION = '2026-12-28-v1';
+const TERMS_VERSION = '2026-12-31-v2';
 const clean = (v, max = 240) => String(v ?? '').trim().slice(0, max);
 const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
@@ -68,7 +68,7 @@ export default async function handler(req,res) {
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
-      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.payment_status,o.created_at AS order_created_at,
+      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
         FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
@@ -193,7 +193,7 @@ export default async function handler(req,res) {
     if(body.action==='submit-reference') {
       const id=Number(body.payment_id), reference=clean(body.payment_reference,80).toUpperCase();
       if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter a valid payment and M-Pesa transaction code.'});
-      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
+      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
       if(!payment) return res.status(404).json({error:'Listing payment was not found or has already been verified.'});
       return res.status(200).json({payment,message:'Payment reference submitted. The administrator must verify it before your product can be published.'});
     }
