@@ -161,6 +161,38 @@ function MarketplaceAdmin(){
  .market-admin-nav.closed{transform:translateX(calc(-100% - 20px))}
  .market-admin-sidebar-backdrop{position:fixed!important;inset:0!important}
 }
+
+/* Website-style marketplace administration layout */
+.market-admin{padding:0 0 64px!important;background:#f7f5ef!important}
+.market-admin-wrap{max-width:100%!important}
+.market-admin-header{max-width:none!important;margin:0!important;padding:20px clamp(18px,4vw,64px)!important;border:0!important;border-bottom:1px solid #45453d!important;border-radius:0!important;box-shadow:none!important;background:#292a24!important;min-height:92px}
+.market-admin-layout{max-width:1480px!important;padding:0 clamp(14px,3vw,38px)!important;margin:28px auto 0!important;gap:30px!important;grid-template-columns:220px minmax(0,1fr)!important}
+.market-admin-nav{top:18px!important;min-height:calc(100vh - 36px)!important;border-radius:18px!important}
+.market-admin-content{min-width:0}
+.market-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin:0 0 30px!important;padding:20px 24px!important;border:1px solid #e4dfd5;border-radius:16px;background:#fffefa}
+.market-admin-stat{padding:8px 18px!important;border:0!important;border-right:1px solid #e8e2d8!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.market-admin-stat:last-child{border-right:0!important}
+.market-admin-stat h2{font-size:clamp(23px,2.4vw,32px)!important}
+.market-admin-section{padding:28px!important;margin-bottom:24px!important;border:1px solid #e5dfd4!important;border-radius:17px!important;background:#fffefa!important;box-shadow:0 10px 28px #292a2408!important}
+.market-admin-section h2{font-size:clamp(20px,2vw,26px)!important;border:0!important;padding-bottom:5px!important}
+.market-admin-section>p{max-width:820px!important;font-size:13px!important}
+.market-admin-section .market-admin-stats{padding:0!important;border:0!important;background:transparent!important}
+.market-admin-section .market-admin-stat{padding:18px!important;border:1px solid #e9e3d8!important;border-radius:13px!important;background:#fbfaf6!important}
+.market-admin-section>div[style*="grid"]>button{border-radius:13px!important;padding:19px!important;min-height:118px!important;background:#fbfaf6!important;border-color:#e7e0d5!important}
+.market-admin-section>div[style*="grid"]>button:hover{background:#f3eee4!important;border-color:#bd805f!important}
+@media(max-width:760px){
+ .market-admin{padding:0 0 40px!important}
+ .market-admin-header{min-height:76px;padding:13px 15px!important}
+ .market-admin-layout{padding:0 12px!important;margin:16px auto 0!important;gap:14px!important}
+ .market-admin-nav{min-height:100dvh!important;border-radius:0 22px 22px 0!important}
+ .market-admin-stats{grid-template-columns:1fr!important;padding:12px 16px!important;margin-bottom:18px!important}
+ .market-admin-stat{border-right:0!important;border-bottom:1px solid #e8e2d8!important;padding:12px 2px!important}
+ .market-admin-stat:last-child{border-bottom:0!important}
+ .market-admin-section{padding:19px 15px!important;border-radius:15px!important}
+ .market-admin-section .market-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .market-admin-section .market-admin-stat{padding:13px!important;border:1px solid #e9e3d8!important;border-radius:11px!important}
+}
+
 `}</style>
  <div className="market-admin-wrap"><header className="market-admin-header"><div style={{display:'flex',alignItems:'center',gap:12,minWidth:0}}><button type="button" className="market-admin-menu-toggle" aria-label={sidebarOpen?'Close navigation':'Open navigation'} aria-expanded={sidebarOpen} onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={18}/>:<Menu size={18}/>}</button><div><div style={{display:'flex',gap:10,alignItems:'center'}}><Store size={25}/><h1 style={{fontSize:23,margin:0}}>Marketplace administration</h1></div><div className="market-admin-muted">Seller approvals · listing subscriptions · direct seller payments</div></div></div></header>
  {error&&<div className="market-admin-alert">{error}</div>}{notice&&<div className="market-admin-success">{notice}</div>}
