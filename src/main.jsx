@@ -60,8 +60,9 @@ function App(){
   const query=search.trim().toLowerCase();
   const matches=catalogue.filter(p=>(category==='All'||p.category===category)&&(!query||(p.name+' '+p.category+' '+(p.desc||'')).toLowerCase().includes(query)));
   return [...matches].sort((a,b)=>{
-   if(sortBy==='price-low')return Number(a.price)-Number(b.price);
-   if(sortBy==='price-high')return Number(b.price)-Number(a.price);
+   const priceA=a.variants?.length?Math.min(...a.variants.map(v=>Number(v.price_kes)||Number(a.price))):Number(a.price);const priceB=b.variants?.length?Math.min(...b.variants.map(v=>Number(v.price_kes)||Number(b.price))):Number(b.price);
+   if(sortBy==='price-low')return priceA-priceB;
+   if(sortBy==='price-high')return priceB-priceA;
    if(sortBy==='name')return a.name.localeCompare(b.name);
    return catalogue.indexOf(a)-catalogue.indexOf(b);
   });
