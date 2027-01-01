@@ -42,7 +42,7 @@ BEGIN
   FOR v_choice IN
     SELECT seller_id,method FROM jsonb_to_recordset(p_seller_delivery) AS x(seller_id BIGINT,method TEXT)
   LOOP
-    IF v_choice.method NOT IN ('seller_delivery','collection') THEN
+    IF v_choice.method IS NULL OR v_choice.method NOT IN ('seller_delivery','collection') THEN
       RAISE EXCEPTION 'Choose a valid delivery method for each seller.' USING ERRCODE='22023';
     END IF;
 
