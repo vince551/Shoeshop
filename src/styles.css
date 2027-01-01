@@ -5421,3 +5421,5 @@ footer{gap:18px;flex-wrap:wrap}
 @media(max-width:560px){.account-order-badges{justify-content:flex-start}.account-order-top{align-items:flex-start;flex-direction:column}}
 
 .account-seller-order-state{display:block;font-size:10px;color:#7c695a}.account-seller-order-state b{font-weight:700;color:#81543b}
+
+.seller-offer-tag{display:inline-flex;margin-top:8px;padding:4px 8px;border-radius:20px;background:#f6e9df;color:#8b4a2d;font-size:10px;font-weight:800;letter-spacing:.04em}
