@@ -5378,3 +5378,22 @@ footer{gap:18px;flex-wrap:wrap}
 .admin-customer-directory .admin-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .admin-customer-directory .admin-form-actions>*{font-size:11px}
 @media(max-width:520px){.admin-customer-metrics{gap:5px}.admin-customer-metrics b{font-size:13px}.admin-customer-metrics small{font-size:9px}}
+
+
+/* ShoeShop-first customer experience and distinct seller marketplace */
+.catalog-channel-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.catalog-channel-switch button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:4px;text-align:left;padding:15px 17px;border:1px solid #dedbd2;background:#fbfaf6;color:#34352e;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.catalog-channel-switch button svg{grid-row:span 2;color:#8a6a50}
+.catalog-channel-switch button span{grid-column:2;font-size:10px;font-weight:400;color:#77746b}
+.catalog-channel-switch button.active{border-color:#34352e;background:#34352e;color:#fff}
+.catalog-channel-switch button.active svg,.catalog-channel-switch button.active span{color:#e4d8c8}
+.marketplace-text-button{border:0;background:transparent;padding:0;font:inherit;cursor:pointer}
+.product-official-label{color:#49634d!important}
+.marketplace-invite{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:52px 9%;background:#34352e;color:#f5f3ed}
+.marketplace-invite>div{max-width:650px}
+.marketplace-invite h2{font:500 clamp(28px,3.2vw,42px) 'Playfair Display',serif;margin:7px 0 12px}
+.marketplace-invite h2 em{color:#d4a98c;font-weight:400}
+.marketplace-invite p:not(.eyebrow){font-size:12px;line-height:1.8;color:#d0cec5;max-width:590px;margin:0}
+.marketplace-invite .eyebrow{color:#d4a98c}
+.marketplace-invite .btn{flex:none}
+@media(max-width:700px){.catalog-channel-switch{grid-template-columns:1fr}.marketplace-invite{align-items:flex-start;flex-direction:column;padding:42px 7%;gap:20px}.marketplace-invite .btn{width:100%;justify-content:center}}
