@@ -65,4 +65,4 @@ The migration was validated on an isolated temporary Neon branch. It has not bee
 
 ## Notification trigger repair
 
-Migration `048_fix_marketplace_notification_trigger_dispatch.sql` makes both seller and administrator notification functions dispatch by `TG_TABLE_NAME` before accessing table-specific `OLD` or `NEW` fields. This prevents cross-table record-field errors during seller application, product submission, order status and listing-payment operations. The migration must be applied to the production Neon branch as a separately approved database release; committing the SQL file does not apply it.
+Migration `048_fix_marketplace_notification_trigger_dispatch.sql` makes both seller and administrator notification functions dispatch by `TG_TABLE_NAME` before accessing table-specific `OLD` or `NEW` fields. This prevents cross-table record-field errors during seller application, product submission, order status and listing-payment operations. The migration was tested on the isolated marketplace QA branch, then applied to production Neon `main`. Both functions were verified as table-first dispatch and all ten expected triggers remained attached.
