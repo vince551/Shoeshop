@@ -241,8 +241,10 @@ export default async function handler(req,res) {
       if(!validUrl&&!validUpload)return res.status(400).json({error:'Use a secure HTTPS image URL or upload a compressed PNG, JPG or WebP photo up to 180 KB.'});
       const [existing]=await sql`SELECT id,listing_status,EXISTS(SELECT 1 FROM product_variants WHERE product_id=products.id) AS has_variants FROM products WHERE id=${id} AND seller_id=${seller.id} FOR UPDATE`;
       if(!existing)return res.status(404).json({error:'That product was not found in your shop.'});
-      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=CASE WHEN ${existing.has_variants} THEN (SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}) ELSE ${stock} END,listing_status='pending_review',active=FALSE,listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status`;
-      return res.status(200).json({product:updated,message:'Product changes saved and sent for administrator review. The listing is hidden until it is approved again.'});
+      const [activeSubscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
+      const autoPublish=Boolean(activeSubscription);
+      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=CASE WHEN ${existing.has_variants} THEN (SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}) ELSE ${stock} END,listing_status=${autoPublish?'approved':'pending_review'},active=${autoPublish},listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status,active`;
+      return res.status(200).json({product:updated,message:autoPublish?'Product changes saved and published automatically under your active subscription.':'Product changes saved and sent for administrator review. The listing remains hidden until it is approved.'});
     }
     if(body.action==='product-variants') {
       const id=Number(body.product_id),variants=body.variants;
@@ -280,7 +282,8 @@ export default async function handler(req,res) {
       if(outcome.result==='subscription_expired') return res.status(403).json({error:'Your listing subscription has expired. Renew it before adding products.'});
       if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
       if(incomingVariants.length){const productId=Number(outcome.product?.id);if(!Number.isSafeInteger(productId)||productId<1)return res.status(500).json({error:'Product was created but its size/colour inventory could not be attached. Contact support before retrying.'});await sql`SELECT save_product_variants(${productId},${JSON.stringify(incomingVariants)}::jsonb)`;await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${productId}) WHERE id=${productId} AND seller_id=${seller.id}`;}
-      return res.status(201).json({product:outcome.product,message:'Product submitted. It will appear publicly after administrator approval.'});
+      if(subscription) await sql`UPDATE products SET listing_status='approved',active=TRUE,listing_review_note=NULL,updated_at=NOW() WHERE id=${outcome.product.id} AND seller_id=${seller.id}`;
+      return res.status(201).json({product:{...outcome.product,listing_status:subscription?'approved':outcome.product?.listing_status},message:subscription?'Product published automatically under your active subscription.':'Product submitted. It will appear publicly after administrator approval.'});
     }
     if(body.action==='confirm-payment') {
       const id=Number(body.seller_order_id), reference=clean(body.payment_reference,80).toUpperCase();
