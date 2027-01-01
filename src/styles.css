@@ -5313,3 +5313,57 @@ footer{gap:18px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ShoeShop marketplace storefront refresh */
+.marketplace-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.92fr);gap:clamp(30px,6vw,88px);align-items:center;min-height:570px;padding:clamp(54px,7vw,100px) clamp(7%,9vw,12%);background:#292a24;color:#f5f3ed;overflow:hidden}
+.marketplace-hero-copy{max-width:610px;position:relative;z-index:2}
+.marketplace-hero-copy .eyebrow{color:#bd805f;margin-bottom:22px}
+.marketplace-hero-copy h1{max-width:650px;margin:0;font:500 clamp(44px,5.6vw,76px)/1.03 'Playfair Display',Georgia,serif;letter-spacing:-2px}
+.marketplace-hero-copy h1 em{color:#bd805f;font-weight:500}
+.marketplace-hero-copy>p:not(.eyebrow){max-width:500px;margin:24px 0 27px;color:#d0ccc2;font-size:13px;line-height:1.9}
+.marketplace-hero-actions{display:flex;align-items:center;gap:23px;flex-wrap:wrap}
+.marketplace-hero-actions .btn{min-height:48px}
+.marketplace-sell-link{display:inline-flex;align-items:center;gap:8px;color:#e4c2ad;text-decoration:none;font-size:11px;font-weight:700}
+.marketplace-sell-link:hover{color:#fff}
+.marketplace-hero-trust{display:flex;gap:18px 22px;flex-wrap:wrap;margin-top:42px;padding-top:20px;border-top:1px solid #ffffff24}
+.marketplace-hero-trust span{display:inline-flex;align-items:center;gap:7px;color:#d0ccc2;font-size:9px}
+.marketplace-hero-trust svg{color:#bd805f}
+.marketplace-hero-visual{position:relative;min-height:410px;display:flex;align-items:center;justify-content:center}
+.marketplace-hero-image-main{position:absolute;inset:4% 12% 10% 2%;overflow:hidden;background:#e8e3d8;box-shadow:0 28px 60px #0005}
+.marketplace-hero-image-main img,.marketplace-hero-image-secondary img{width:100%;height:100%;object-fit:cover;display:block}
+.marketplace-hero-image-main img{mix-blend-mode:multiply}
+.marketplace-hero-image-main>span{position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:space-between;color:#f7f4ed;font-size:8px;font-weight:800;letter-spacing:1.5px;text-shadow:0 1px 6px #0008}
+.marketplace-hero-image-secondary{position:absolute;right:0;bottom:0;width:42%;height:43%;padding:7px;background:#f4f0e7;box-shadow:0 18px 40px #0005}
+.marketplace-hero-image-secondary img{object-position:center}
+.marketplace-hero-stamp{position:absolute;top:0;right:1%;width:94px;height:94px;border:1px solid #bd805f;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f5f3ed;background:#292a24;transform:rotate(9deg)}
+.marketplace-hero-stamp span{font-size:8px;letter-spacing:2px}
+.marketplace-hero-stamp strong{font:500 19px 'Playfair Display',Georgia,serif;letter-spacing:2px}
+.marketplace-hero-stamp small{margin-top:3px;color:#bd805f;font-size:6px;letter-spacing:1.3px}
+.marketplace-category-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:17px clamp(6%,8vw,10%);background:#e9e6dc;border-bottom:1px solid #dedbd2}
+.marketplace-category-bar>span{margin-right:12px;color:#8e6047;font-size:8px;font-weight:800;letter-spacing:1.5px}
+.marketplace-category-bar button{display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:8px 12px;border:1px solid #d6d0c4;background:#f5f3ed;color:#292a24;font-size:10px;font-weight:650}
+.marketplace-category-bar button:hover{border-color:#a65c3d;color:#8f4c32}
+.marketplace-category-bar button:last-child{margin-left:auto;background:#292a24;border-color:#292a24;color:#f5f3ed}
+@media(max-width:900px){
+ .marketplace-hero{grid-template-columns:1fr 1fr;gap:24px;padding:64px 6%;min-height:490px}
+ .marketplace-hero-visual{min-height:340px}
+ .marketplace-hero-copy h1{font-size:clamp(40px,6vw,60px)}
+ .marketplace-hero-trust{gap:12px;margin-top:28px}
+}
+@media(max-width:650px){
+ .marketplace-hero{grid-template-columns:1fr;gap:28px;padding:48px 6% 36px}
+ .marketplace-hero-copy h1{font-size:clamp(43px,12vw,58px);letter-spacing:-1.5px}
+ .marketplace-hero-copy>p:not(.eyebrow){font-size:12px;margin:18px 0 22px}
+ .marketplace-hero-visual{min-height:310px;width:100%}
+ .marketplace-hero-image-main{inset:0 13% 8% 0}
+ .marketplace-hero-image-secondary{width:39%;height:42%}
+ .marketplace-hero-stamp{width:76px;height:76px;right:1%}
+ .marketplace-hero-stamp strong{font-size:16px}
+ .marketplace-hero-trust{display:grid;grid-template-columns:1fr 1fr;margin-top:26px}
+ .marketplace-category-bar{padding:14px 5%;gap:7px}
+ .marketplace-category-bar>span{width:100%;margin:0 0 4px}
+ .marketplace-category-bar button{font-size:9px;min-height:34px;padding:7px 9px}
+ .marketplace-category-bar button:last-child{margin-left:0}
+}
+@media(max-width:380px){.marketplace-hero-actions{align-items:stretch;flex-direction:column;gap:13px}.marketplace-hero-actions .btn{width:100%}.marketplace-hero-trust{grid-template-columns:1fr}}
