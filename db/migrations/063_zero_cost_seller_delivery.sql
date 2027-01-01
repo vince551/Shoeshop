@@ -30,3 +30,25 @@ END $$;
 
 CREATE INDEX IF NOT EXISTS marketplace_seller_orders_delivery_idx
   ON marketplace_seller_orders(status,dispatched_at,delivered_at);
+
+-- Record dispatch/completion timestamps automatically from the existing fulfilment workflow.
+CREATE OR REPLACE FUNCTION public.marketplace_stamp_seller_delivery()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF NEW.status='ready' AND OLD.status IS DISTINCT FROM NEW.status
+     AND NEW.delivery_method IN ('seller_delivery','courier') THEN
+    NEW.dispatched_at=COALESCE(NEW.dispatched_at,NOW());
+  END IF;
+  IF NEW.status='delivered' AND OLD.status IS DISTINCT FROM NEW.status THEN
+    NEW.delivered_at=COALESCE(NEW.delivered_at,NOW());
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+DROP TRIGGER IF EXISTS marketplace_seller_delivery_timestamps ON marketplace_seller_orders;
+CREATE TRIGGER marketplace_seller_delivery_timestamps
+BEFORE UPDATE OF status ON marketplace_seller_orders
+FOR EACH ROW EXECUTE FUNCTION public.marketplace_stamp_seller_delivery();
