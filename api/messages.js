@@ -36,7 +36,7 @@ export default async function handler(req,res){
         FROM marketplace_conversations c JOIN products p ON p.id=c.product_id WHERE c.seller_id=${seller.id} ORDER BY c.last_message_at DESC LIMIT 100`
       :await sql`SELECT c.id,c.status,c.last_message_at,p.name AS product_name,p.slug AS product_slug,s.display_name AS seller_name,
         (SELECT body FROM marketplace_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) AS last_message,
-        (SELECT COUNT(*)::int FROM marketplace_messages m WHERE m.conversation_id=c.id AND m.sender_role='seller' AND m.read_at IS NULL) AS unread_count
+        (SELECT COUNT(*)::int FROM marketplace_messages m WHERE m.conversation_id=c.id AND m.sender_role IN ('seller','admin') AND m.read_at IS NULL) AS unread_count
         FROM marketplace_conversations c JOIN products p ON p.id=c.product_id JOIN marketplace_sellers s ON s.id=c.seller_id
         WHERE c.customer_user_id=${userId} ORDER BY c.last_message_at DESC LIMIT 100`;
       return res.status(200).json({conversations});
