@@ -108,7 +108,7 @@ export default async function handler(req,res) {
       const campaignNominations = await sql`SELECT cp.id,cp.campaign_id,cp.product_id,cp.discount_percent,cp.status,cp.created_at,c.name AS campaign_name,c.starts_at,c.ends_at,p.name AS product_name
         FROM marketplace_campaign_products cp JOIN marketplace_campaigns c ON c.id=cp.campaign_id JOIN products p ON p.id=cp.product_id
         WHERE cp.seller_id=${seller.id} ORDER BY cp.created_at DESC LIMIT 100`;
-      const [unreadMessages] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_messages m JOIN marketplace_conversations c ON c.id=m.conversation_id WHERE c.seller_id=${seller.id} AND m.sender_role='customer' AND m.read_at IS NULL`;
+      const [unreadMessages] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_messages m JOIN marketplace_conversations c ON c.id=m.conversation_id WHERE c.seller_id=${seller.id} AND m.sender_role IN ('customer','admin') AND m.read_at IS NULL`;
       const sellerReviews = await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.seller_response,r.seller_response_at,r.created_at,r.customer_name,p.name AS product_name,p.slug AS product_slug,o.order_number
         FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
         WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
