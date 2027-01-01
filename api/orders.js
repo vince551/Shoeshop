@@ -242,8 +242,8 @@ export default async function handler(req, res) {
     }
 
     const sellerDelivery = Array.isArray(body.sellerDelivery) ? body.sellerDelivery.map(choice => ({
-      seller_id: Number(choice.sellerId),
-      method: clean(choice.method, 30)
+      seller_id: Number(choice?.sellerId),
+      method: clean(choice?.method, 30)
     })) : [];
     if (sellerDelivery.some(choice => !Number.isSafeInteger(choice.seller_id) || choice.seller_id < 1 || !['seller_delivery','collection'].includes(choice.method))) {
       return res.status(400).json({ error: 'Choose a valid delivery arrangement for every independent seller.' });
