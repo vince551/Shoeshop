@@ -412,6 +412,8 @@ export default async function handler(req,res) {
       const outcome=result?.outcome||{};
       if(outcome.result==='not_found') return res.status(404).json({error:'Seller order not found.'});
       if(outcome.result==='invalid_transition') return res.status(409).json({error:'That order status transition is not allowed.'});
+      if(outcome.result==='payment_required') return res.status(409).json({error:'Confirm the customer’s direct payment before preparing, marking ready or delivering this order.'});
+      if(outcome.result==='paid_order_support_required') return res.status(409).json({error:'This order is already paid. Contact ShoeShop support to resolve a cancellation or refund; do not cancel it from seller fulfilment.'});
       if(outcome.result!=='updated') return res.status(409).json({error:'The seller order could not be updated. Refresh and try again.'});
       const updated=outcome.seller_order;
       try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
