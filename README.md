@@ -51,7 +51,7 @@ Migration 048:
 - Prevents a trigger fired by one table from reading `OLD`/`NEW` fields that belong to a different table.
 - Repairs the current production issue where product and seller operations can fail while the administrator notification trigger evaluates a field that does not exist on that table.
 
-Migration 048 is committed to the marketplace rebuild branch but has **not** been applied to production Neon. Apply and verify it on the production database only as an explicitly approved release step.
+Migration 048 has been applied to the production Neon `main` branch after successful testing on the isolated QA branch. Both notification functions and all ten attached triggers were verified after deployment. Vercel runtime logs showed no new runtime errors in the first hour after the repair.
 
 ## M-Pesa handling
 
