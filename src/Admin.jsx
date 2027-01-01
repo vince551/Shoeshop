@@ -3,6 +3,7 @@ import{createRoot}from'react-dom/client';
 import{ArrowLeft,LogOut,Package,ShoppingCart,Wrench,Pencil,Archive,BarChart3,Users,TrendingUp,CreditCard,Store,Menu,X}from'lucide-react';
 import'./styles.css';
 import VariantBuilder from './VariantBuilder.jsx';
+import MarketplaceAdmin from './MarketplaceAdmin.jsx';
 import { prepareProductPhoto } from './productPhoto.js';
 
 const csvCell=value=>{let text=String(value??'');if(/^[\s]*[=+\-@]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
@@ -323,12 +324,13 @@ const requestDecision=r=>String(r.customer_decision||'pending').toLowerCase();
  <button className={tab==='products'?'active':''} onClick={()=>setTab('products')}><Package size={17}/> Products</button>
  <button className={tab==='orders'?'active':''} onClick={()=>setTab('orders')}><ShoppingCart size={17}/> Orders</button>
  <button className={tab==='requests'?'active':''} onClick={()=>setTab('requests')}><Wrench size={17}/> Custom & repairs</button>
- <button type="button" onClick={()=>{window.location.href='/marketplace-admin.html'}}><Store size={17}/> Marketplace</button>
+ <button className={tab==='marketplace'?'active':''} onClick={()=>setTab('marketplace')}><Store size={17}/> Marketplace operations</button>
  <button className={tab==='analytics'?'active':''} onClick={()=>setTab('analytics')}><TrendingUp size={17}/> Analytics</button>
  <button className={tab==='settings'?'active':''} onClick={()=>setTab('settings')}><CreditCard size={17}/> Shop details</button>
  <div className="admin-sidebar-bottom"><a href="/" className="admin-sidebar-shop">↗ View public shop</a><button type="button" className="admin-sidebar-logout" onClick={logout}><LogOut size={15}/> Sign out</button></div></aside>
- <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">PRIVATE WORKSPACE</p><h1>{({dashboard:'Workshop overview',products:'Product management',orders:'Customer orders',requests:'Custom shoes & repairs',marketplace:'Marketplace management',analytics:'Analytics & insights',settings:'Shop details'})[tab]||'Workshop dashboard'}</h1><p>{({dashboard:'Manage your shop from one place.',products:'Manage catalogue, prices, photos and stock.',orders:'Review payments and manage order fulfilment.',requests:'Manage customer enquiries and workshop jobs.',marketplace:'Manage sellers, approvals, subscriptions and direct seller payments.',analytics:'Monitor shop and marketplace performance.',settings:'Configure your public shop information.'})[tab]}</p></div></div>
+ <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">PRIVATE WORKSPACE</p><h1>{({dashboard:'Workshop overview',products:'Product management',orders:'Customer orders',requests:'Custom shoes & repairs',marketplace:'Marketplace management',analytics:'Analytics & insights',settings:'Shop details',marketplace:'Marketplace operations'})[tab]||'Workshop dashboard'}</h1><p>{({dashboard:'Manage your shop from one place.',products:'Manage catalogue, prices, photos and stock.',orders:'Review payments and manage order fulfilment.',requests:'Manage customer enquiries and workshop jobs.',marketplace:'Manage sellers, approvals, subscriptions and direct seller payments.',analytics:'Monitor shop and marketplace performance.',settings:'Configure your public shop information.',marketplace:'Manage sellers, marketplace listings, listing payments and seller orders from this workspace.'})[tab]}</p></div></div>
  {message&&<div className="admin-alert">{message}</div>}
+ {tab==='marketplace'&&<MarketplaceAdmin embedded />}
  {tab==='dashboard'&&<section className="admin-stats admin-stats-wide"><article><ShoppingCart/><span>Orders loaded</span><b>{orders.length}</b><small>Latest 200 orders</small></article><article><Wrench/><span>Active workshop jobs</span><b>{activeJobs.length}</b><small>Custom shoes & repairs</small></article><article><Package/><span>Active products</span><b>{products.filter(p=>p.active).length}</b><small>Published catalogue</small></article><article><span className="admin-stat-mark">KSh</span><span>Paid sales</span><b>{money(paidSales)}</b><small>From loaded orders marked paid</small></article></section>}
  
  {tab==='analytics'&&<section className="admin-analytics">
