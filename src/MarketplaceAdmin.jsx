@@ -111,7 +111,7 @@ function MarketplaceAdmin() {
   const nav = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'sellers', label: 'Seller accounts', icon: Users, count: (data?.sellers || []).filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status))).length },
-    { id: 'products', label: 'Product review', icon: Package, count: (data?.products || []).filter(p => !['approved', 'rejected'].includes(normal(p.listing_status))).length },
+    { id: 'products', label: 'Product review', icon: Package, count: (data?.products || []).filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status))).length },
     { id: 'payments', label: 'Listing payments', icon: CreditCard, count: (data?.payments || []).filter(p => !['paid', 'failed'].includes(normal(p.payment_status))).length },
     { id: 'fulfilment', label: 'Seller orders', icon: Truck },
     { id: 'plans', label: 'Listing plans', icon: Wallet },
@@ -126,7 +126,7 @@ function MarketplaceAdmin() {
   const pendingSellers = sellers.filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status)));
   const pendingProducts = products.filter(p => !['approved', 'rejected'].includes(normal(p.listing_status)));
   const pendingPayments = payments.filter(p => !['paid', 'failed'].includes(normal(p.payment_status)));
-  const awaitingSellerPayment = sellerOrders.filter(o => normal(o.payment_status) !== 'paid' && normal(o.seller_status) !== 'cancelled');
+  const awaitingSellerPayment = sellerOrders.filter(o => normal(o.payment_status) === 'pending' && normal(o.seller_status) !== 'cancelled');
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -166,7 +166,7 @@ function MarketplaceAdmin() {
         {!notifications.length && <EmptyState title="No activity yet" detail="New seller applications, payment references and product submissions will appear here." />}
       </section>
     </div>
-    <section className="market-v2-panel market-v2-finance-panel"><div><span className="market-v2-eyebrow">SELLER SALES TRACKING</span><h3>{money(data?.totals?.marketplace_sales)}</h3><p>Recorded marketplace product sales. These are paid directly to sellers and are not ShoeShop revenue or funds held by ShoeShop.</p></div><div className="market-v2-finance-side"><div><strong>{data?.totals?.paid_seller_orders || 0}</strong><small>Seller orders marked paid</small></div><div><strong>{data?.totals?.awaiting_payment || 0}</strong><small>Awaiting seller confirmation</small></div></div></section>
+    <section className="market-v2-panel market-v2-finance-panel"><div><span className="market-v2-eyebrow">PAID SELLER SALES</span><h3>{money(data?.totals?.marketplace_sales)}</h3><p>Paid marketplace product sales, paid directly to sellers. This is not ShoeShop revenue or money held by ShoeShop.</p></div><div className="market-v2-finance-side"><div><strong>{data?.totals?.paid_seller_orders || 0}</strong><small>Seller orders marked paid</small></div><div><strong>{data?.totals?.awaiting_payment || 0}</strong><small>Awaiting seller confirmation</small></div></div></section>
   </div>;
 
   const renderSellers = () => <div className="market-v2-page">
