@@ -26,7 +26,7 @@ BEGIN
   END IF;
 
   IF v_order.payment_status <> 'paid'
-     AND p_new_status IN ('preparing','ready','delivered') THEN
+     AND p_new_status IN ('accepted','preparing','ready','delivered') THEN
     RETURN jsonb_build_object('result','payment_required');
   END IF;
 
