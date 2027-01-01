@@ -66,7 +66,7 @@ export default async function handler(req,res) {
       }
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
-      const [subscription] = await sql`SELECT id,plan_code,started_at,expires_at,status FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
+      const [subscription] = await sql`SELECT ss.id,ss.plan_code,ss.started_at,ss.expires_at,ss.status,pkg.product_limit FROM marketplace_seller_subscriptions ss JOIN marketplace_listing_packages pkg ON pkg.code=ss.plan_code WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW() ORDER BY ss.expires_at DESC LIMIT 1`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
       const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
@@ -128,6 +128,8 @@ export default async function handler(req,res) {
         top_products: topProducts,
         monthly_sales: monthlySales
       };
+      const subscriptionUsage=subscription?products.filter(p=>['approved','pending_review'].includes(p.listing_status)).length:0;
+      if(subscription) { subscription.used_slots=subscriptionUsage; subscription.remaining_slots=Math.max(0,Number(subscription.product_limit)-subscriptionUsage); }
       return res.status(200).json({seller,packages,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,unread_notifications:notificationCount?.unread_count||0});
     }
 
@@ -210,7 +212,7 @@ export default async function handler(req,res) {
       if(!pack) return res.status(400).json({error:'Choose an available listing plan.'});
       if(pack.billing_type==='one_time') {
         const [activeSub]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() LIMIT 1`;
-        if(activeSub) return res.status(409).json({error:'Your subscription already covers unlimited listings. You do not need to pay per product until it expires.'});
+        if(activeSub) return res.status(409).json({error:'Your subscription already includes product listing slots. You do not need to pay per product until it expires.'});
       }
       const [payment]=await sql`INSERT INTO marketplace_listing_payments(seller_id,package_code,amount_kes) VALUES(${seller.id},${pack.code},${pack.effective_fee_kes}) RETURNING id,package_code,amount_kes,payment_status,created_at`;
       return res.status(201).json({payment,paybill_phone:'+254718896349',message:pack.billing_type==='subscription'?'Send the exact subscription amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code. The subscription starts after administrator verification.':'Send the exact per-product amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code for administrator verification.'});
@@ -280,6 +282,7 @@ export default async function handler(req,res) {
       if(outcome.result==='payment_required'||outcome.result==='payment_invalid') return res.status(403).json({error:'A verified Pay per product payment is required.'});
       if(outcome.result==='credit_used') return res.status(409).json({error:'This payment has already been used for a product listing.'});
       if(outcome.result==='subscription_expired') return res.status(403).json({error:'Your listing subscription has expired. Renew it before adding products.'});
+      if(outcome.result==='product_limit_reached') return res.status(409).json({error:'Your subscription is full ('+Number(outcome.used_slots||0)+' of '+Number(outcome.product_limit||0)+' product slots used). Upgrade your plan or wait until your subscription renews.'});
       if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
       if(incomingVariants.length){const productId=Number(outcome.product?.id);if(!Number.isSafeInteger(productId)||productId<1)return res.status(500).json({error:'Product was created but its size/colour inventory could not be attached. Contact support before retrying.'});await sql`SELECT save_product_variants(${productId},${JSON.stringify(incomingVariants)}::jsonb)`;await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${productId}) WHERE id=${productId} AND seller_id=${seller.id}`;}
       if(subscription) await sql`UPDATE products SET listing_status='approved',active=TRUE,listing_review_note=NULL,updated_at=NOW() WHERE id=${outcome.product.id} AND seller_id=${seller.id}`;
