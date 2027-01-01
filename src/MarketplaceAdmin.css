@@ -162,3 +162,5 @@
 .market-v2-embedded .market-v2-page-heading{margin-bottom:17px}
 .market-v2-embedded .market-v2-toolbar{margin:0}
 @media(max-width:620px){.market-v2-embedded-head{align-items:flex-start;flex-direction:column}.market-v2-embedded-head>.market-v2-button{width:100%;justify-content:center}.market-v2-embedded-nav{margin-right:-4px}}
+
+.market-v2-audit-details{display:grid;gap:4px;max-width:260px;margin-left:auto;text-align:right}.market-v2-audit-details small{color:#898b82;font-size:9px;line-height:1.45;overflow-wrap:anywhere}.market-v2-audit-details small:first-child{font-weight:800;color:#77796f}@media(max-width:760px){.market-v2-audit-details{width:100%;max-width:none;margin:0;padding-left:47px;text-align:left}}
