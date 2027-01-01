@@ -20,7 +20,7 @@ export default async function handler(req,res){
     }catch(e){console.error('Public product reviews error:',e);return res.status(500).json({error:'Unable to load reviews.'});}
   }
   if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return res.status(405).json({error:'Method not allowed.'});}
-  if(!await limitPublicRequest(req,res,{scope:'product-review',limit:8,windowMs:60*60*1000}))return;
+  if(!await limitPublicRequest(req,res,{scope:'product-review',maxAttempts:8}))return;
   const userId=await getCustomerUserId(req);
   if(!userId)return res.status(401).json({error:'Sign in to leave a review.'});
   const b=req.body||{},slug=clean(b.slug,180),rating=Number(b.rating),title=clean(b.title,100),body=clean(b.body,1200);
