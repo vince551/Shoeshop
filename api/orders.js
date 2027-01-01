@@ -241,18 +241,30 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'One or more cart items are invalid.' });
     }
 
+    const sellerDelivery = Array.isArray(body.sellerDelivery) ? body.sellerDelivery.map(choice => ({
+      seller_id: Number(choice.sellerId),
+      method: clean(choice.method, 30)
+    })) : [];
+    if (sellerDelivery.some(choice => !Number.isSafeInteger(choice.seller_id) || choice.seller_id < 1 || !['seller_delivery','collection'].includes(choice.method))) {
+      return res.status(400).json({ error: 'Choose a valid delivery arrangement for every independent seller.' });
+    }
+
     const userId = await getCustomerUserId(req);
     if (!userId) return res.status(401).json({ error: 'Please sign in or create a customer account before placing an order.' });
     const [result] = await sql`
-      SELECT place_shop_order(
+      SELECT place_shop_order_with_delivery(
         ${customerName},${phone},${deliveryLocation},
-        ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid
+        ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid,
+        ${JSON.stringify(sellerDelivery)}::jsonb
       ) AS order
     `;
     const [sellerPaymentRows] = await sql`
       SELECT COALESCE(json_agg(json_build_object(
         'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',s.payment_details,'mpesaNumber',s.mpesa_number,
-        'contactPhone',s.phone,'amountKes',totals.amount_kes
+        'contactPhone',s.phone,'amountKes',totals.amount_kes+COALESCE(so.delivery_fee_kes,0),
+        'productAmountKes',totals.amount_kes,'deliveryMethod',so.delivery_method,
+        'deliveryFeeKes',COALESCE(so.delivery_fee_kes,0),'deliveryArea',so.delivery_area,
+        'collectionInstructions',so.collection_instructions
       ) ORDER BY s.display_name),'[]'::json) AS seller_payments
       FROM marketplace_sellers s
       JOIN (
@@ -262,6 +274,7 @@ export default async function handler(req, res) {
         WHERE oi.order_id=${result.order.id} AND p.seller_id IS NOT NULL
         GROUP BY p.seller_id
       ) totals ON totals.seller_id=s.id
+      JOIN marketplace_seller_orders so ON so.order_id=${result.order.id} AND so.seller_id=s.id
       WHERE s.status='approved' AND s.payment_details_status='approved'
     `;
 
