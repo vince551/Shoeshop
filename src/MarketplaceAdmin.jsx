@@ -209,10 +209,10 @@ function MarketplaceAdmin({ embedded = false }) {
   </div>;
 
   const renderPlans = () => {
-    const dateInput = value => value ? new Date(value).toISOString().slice(0,16) : '';
+    const dateInput = value => { if(!value)return ''; const d=new Date(value); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
     const planPayload = p => {
       const draft = offerDrafts[p.code] || {};
-      return {action:'update-listing-plan',code:p.code,fee_kes:Number(planDrafts[p.code] ?? p.fee_kes),active:p.active,offer_percent:Number(draft.percent ?? p.offer_percent ?? 0),offer_starts_at:draft.start ?? dateInput(p.offer_starts_at),offer_ends_at:draft.end ?? dateInput(p.offer_ends_at)};
+      return {action:'update-listing-plan',code:p.code,fee_kes:Number(planDrafts[p.code] ?? p.fee_kes),active:p.active,offer_percent:Number(draft.percent ?? p.offer_percent ?? 0),offer_starts_at:(draft.start ?? dateInput(p.offer_starts_at))?new Date(draft.start ?? dateInput(p.offer_starts_at)).toISOString():null,offer_ends_at:(draft.end ?? dateInput(p.offer_ends_at))?new Date(draft.end ?? dateInput(p.offer_ends_at)).toISOString():null};
     };
     return <div className="market-v2-page">
       <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">SELLER MONETISATION</span><h2>Listing plans & offers</h2><p>Set plan prices and schedule discounts that automatically start and expire.</p></div></div>
