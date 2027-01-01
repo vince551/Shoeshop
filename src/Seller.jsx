@@ -445,7 +445,6 @@ function SellerPage(){
  .seller-main .seller-panel table{min-width:680px}
 }
 
-`}
 /* Seller workspace — new dashboard visual system */
 .seller-main{max-width:1500px!important;padding-top:10px!important;padding-bottom:52px!important;gap:20px!important}
 .seller-workspace-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:8px 2px 20px;border-bottom:1px solid #e5dfd4}
@@ -477,6 +476,8 @@ function SellerPage(){
  .seller-quick-stats strong{font-size:23px}
 }
 @media(max-width:380px){.seller-quick-stats{grid-template-columns:1fr}.seller-workspace-actions{align-items:stretch}.seller-workspace-approved{width:100%;justify-content:center}}
+
+`}
 </style><div className="seller-wrap">
  <header className="seller-top">{session?.user&&data?.seller?.status==='approved'&&<button className="seller-menu-toggle" type="button" aria-label={sidebarOpen?'Collapse navigation':'Open navigation'} aria-expanded={sidebarOpen} aria-controls="seller-sidebar" onClick={()=>setSidebarOpen(v=>!v)}>{sidebarOpen?<X size={19}/>:<Menu size={19}/>}</button>}<div className="seller-brand"><div className="seller-mark"><Store size={23}/></div><div><strong style={{fontSize:19}}>Shoeshop Marketplace</strong><div className="seller-muted">Seller workspace</div></div></div>{session?.user&&data?.seller?.status==='approved'&&<button className="seller-bell" type="button" aria-label="Open notifications" onClick={()=>{setTab('notifications');if(window.innerWidth<=760)setSidebarOpen(false)}}><Bell size={19}/>{Number(data?.unread_notifications)>0&&<span>{Number(data.unread_notifications)>9?'9+':data.unread_notifications}</span>}</button>}</header>
  {session?.user&&data?.seller?.status==='approved'&&sidebarOpen&&<button className="seller-sidebar-backdrop" type="button" aria-label="Close navigation" onClick={()=>setSidebarOpen(false)}/>}
