@@ -16,6 +16,23 @@ const paymentDetails = seller => Object.keys(seller.pending_payment_details || {
   ? seller.pending_payment_details
   : (seller.payment_details || {});
 
+function MarketplaceTrendChart({title,description,items,valueKey,formatValue}) {
+  const width=620,height=220,left=54,right=18,top=18,bottom=42;
+  const values=(items||[]).map(item=>Number(item[valueKey])||0);
+  const max=Math.max(1,...values);
+  const x=index=>values.length<2?width/2:left+index*(width-left-right)/(values.length-1);
+  const y=value=>top+(height-top-bottom)*(1-value/max);
+  const points=values.map((value,index)=>x(index)+','+y(value)).join(' ');
+  return <section className="market-v2-panel market-v2-trend-card">
+    <div className="market-v2-panel-heading"><div><h3>{title}</h3><p>{description}</p></div></div>
+    {values.length?<svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={title+' line graph'} className="market-v2-trend-svg">
+      {[0,.5,1].map((ratio,index)=><g key={index}><line x1={left} x2={width-right} y1={top+(height-top-bottom)*ratio} y2={top+(height-top-bottom)*ratio} stroke="currentColor" opacity=".13" strokeDasharray="4 5"/><text x={left-9} y={top+(height-top-bottom)*ratio+4} textAnchor="end" fontSize="10" fill="currentColor" opacity=".65">{formatValue(max*(1-ratio))}</text></g>)}
+      <polyline points={points} fill="none" stroke="#a8753e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      {values.map((value,index)=><g key={index}><circle cx={x(index)} cy={y(value)} r="5" fill="#a8753e" stroke="white" strokeWidth="2"><title>{items[index].month}: {formatValue(value)}</title></circle><text x={x(index)} y={height-14} textAnchor="middle" fontSize="11" fill="currentColor" opacity=".7">{items[index].month}</text></g>)}
+    </svg>:<p>No paid marketplace sales recorded yet.</p>}
+  </section>;
+}
+
 function Status({ value }) {
   const state = normal(value);
   const tone = ['approved', 'paid', 'completed', 'active', 'accepted'].includes(state) ? 'good'
@@ -161,6 +178,10 @@ function MarketplaceAdmin({ embedded = false }) {
       <Metric label="Products to review" value={pendingProducts.length} detail="Listings awaiting approval" icon={Package} onClick={() => setTab('products')} />
       <Metric label="Listing payments" value={pendingPayments.length} detail="References to verify" icon={CreditCard} onClick={() => setTab('payments')} />
       <Metric label="Seller payments pending" value={awaitingSellerPayment.length} detail="Awaiting seller confirmation" icon={Wallet} onClick={() => setTab('fulfilment')} />
+    </div>
+    <div className="market-v2-trend-grid">
+      <MarketplaceTrendChart title="Paid marketplace sales" description="Monthly revenue paid directly to independent sellers · KSh" items={data?.salesTrend||[]} valueKey="revenue_kes" formatValue={value=>Number(value||0).toLocaleString('en-KE')}/>
+      <MarketplaceTrendChart title="Confirmed seller orders" description="Monthly paid marketplace orders" items={data?.salesTrend||[]} valueKey="paid_orders" formatValue={value=>Number(value||0).toLocaleString('en-KE')}/>
     </div>
     <div className="market-v2-overview-grid">
       <section className="market-v2-panel market-v2-priority">
