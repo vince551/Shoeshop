@@ -26,32 +26,33 @@ ShoeShop is a footwear storefront and approved-seller marketplace. Customers can
 - Responsive product catalogue with search and category filters
 - Shopping bag, product variants, stock checks and server-side stock reservation
 - Customer accounts, order history and reference-based order tracking
-- Seller applications, seller profiles and M-Pesa payment details
+- Seller applications, seller profiles, public seller storefronts and M-Pesa payment details
 - Seller product submissions, administrator review and approval
-- Seller subscriptions, per-product listing packages and manual M-Pesa verification
-- Seller order management, direct payment confirmation and sales reports
-- Marketplace administration for seller approval, listing plans, listing payments, product review and seller fulfilment
+- Seller subscriptions, per-product listing packages, time-limited offers and manual M-Pesa verification
+- Seller order management, direct payment confirmation, delivery/collection choices and sales reports
+- Verified product reviews, seller responses and customer/seller messaging
+- Marketplace campaigns with seller nominations and checkout-enforced discounts
+- Marketplace administration, customer support inbox and append-only admin audit trail
 - Custom shoe and repair requests
 - Admin-managed products, inventory, orders, workshop requests and shop settings
 
 ## Database migrations
 
-The repository contains ordered migrations `001_shop_settings.sql` through `048_fix_marketplace_notification_trigger_dispatch.sql`. Review the live Neon schema before applying any migration; never blindly replay migrations that may already be present.
+The repository contains ordered migrations `001_shop_settings.sql` through `065_validate_seller_delivery_areas.sql`. Migration files are split between `db/migrations/` and `migrations/`. Review the live Neon schema before applying any migration; never blindly replay migrations that may already be present.
 
-The production Neon `main` branch has been inspected and currently contains the schema objects introduced by migrations 044–047, including direct seller-order payment fields, seller payment profiles, variant-level prices and the marketplace administrator notification centre.
+Production Neon `main` contains migrations 044–047 (direct seller payments, seller payment profiles, variant-level prices and administrator notifications) and migration 048 (safe table-first notification trigger dispatch). Migrations 049–065 have also been applied to production Neon `main` and verified.
 
-Migration 044:
-- Adds a seller M-Pesa payment number.
-- Adds payment status, transaction reference and confirmation timestamp to each seller order.
-- Adds a customer notification status for seller payment confirmation.
-- Disables the old marketplace commission and seller-payout triggers. Historical commission and payout tables are retained; they are no longer part of the active seller payment flow.
+The later migrations add:
+- Marketplace administrator audit logging.
+- Time-limited listing-plan offers and database-enforced subscription product limits.
+- Product variant inventory-total synchronization and public seller storefront slugs.
+- Product photo galleries, verified product reviews and seller review responses.
+- Customer/seller conversations, messaging and administrator support escalation.
+- Campaign management and campaign discounts enforced during checkout.
+- Payment-gated seller fulfilment transitions.
+- Seller delivery settings, shipment tracking, checkout delivery/collection choices and delivery-area validation.
 
-Migration 048:
-- Replaces notification trigger functions with table-first dispatch.
-- Prevents a trigger fired by one table from reading `OLD`/`NEW` fields that belong to a different table.
-- Repairs the current production issue where product and seller operations can fail while the administrator notification trigger evaluates a field that does not exist on that table.
-
-Migration 048 has been applied to the production Neon `main` branch after successful testing on the isolated QA branch. Both notification functions and all ten attached triggers were verified after deployment. Vercel runtime logs showed no new runtime errors in the first hour after the repair.
+Migration 052 reconciled the parent stock total for one existing variant-based product with the sum of its variant stock. The post-migration check found no remaining variant-stock mismatches.
 
 ## M-Pesa handling
 
@@ -62,11 +63,15 @@ For marketplace purchases, the customer pays the seller directly. Seller payment
 ## API routes
 
 - `api/admin.js` — admin resource dispatcher
+- `api/messages.js` — customer/seller marketplace messaging
 - `api/order-tracking.js` — customer order and service tracking
 - `api/orders.js` — customer checkout
 - `api/products.js` — public product catalogue
 - `api/requests.js` — custom shoe and repair requests
+- `api/reviews.js` — verified product reviews
 - `api/sellers.js` — seller account, listings, subscriptions and seller orders
+- `api/storefront.js` — seller storefront data
+- `api/storefronts.js` — public seller storefront discovery
 
 ## Local development
 
