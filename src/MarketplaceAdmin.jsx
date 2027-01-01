@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Activity, AlertCircle, ArrowDownRight, ArrowLeft, ArrowRight, Bell, Check,
+  Activity, AlertCircle, Headset, ArrowDownRight, ArrowLeft, ArrowRight, Bell, Check,
   CheckCircle2, ChevronDown, CircleDollarSign, Clock3, CreditCard, LayoutDashboard,
   LogOut, Menu, Package, PackageCheck, RefreshCw, Search, ShieldCheck, Star, Store, Megaphone,
   Truck, Users, Wallet, X
@@ -56,6 +56,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const [newPlan, setNewPlan] = useState({name:'',fee_kes:'',product_limit:'20',duration_days:'30'});
   const [offerDrafts, setOfferDrafts] = useState({});
   const [reviewNotes, setReviewNotes] = useState({});
+  const [supportDrafts,setSupportDrafts]=useState({});
   const [newCampaign,setNewCampaign]=useState(()=>{const start=new Date(Date.now()+86400000),end=new Date(Date.now()+8*86400000);const local=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);return{name:'',description:'',starts_at:local(start),ends_at:local(end),minimum_discount_percent:'5',maximum_discount_percent:'70'};});
   const pageSize = 8;
 
@@ -124,6 +125,7 @@ function MarketplaceAdmin({ embedded = false }) {
     { id: 'payments', label: 'Listing payments', icon: CreditCard, count: (data?.payments || []).filter(p => !['paid', 'failed'].includes(normal(p.payment_status))).length },
     { id: 'fulfilment', label: 'Seller orders', icon: Truck },
     { id: 'plans', label: 'Listing plans', icon: Wallet },
+    { id: 'support', label: 'Customer support', icon: Headset, count: (data?.escalatedConversations || []).length },
     { id: 'notifications', label: 'Notifications', icon: Bell, count: data?.adminNotificationCount || 0 },
     { id: 'audit', label: 'Activity history', icon: Activity }
   ];
@@ -298,6 +300,19 @@ function MarketplaceAdmin({ embedded = false }) {
     <div className="market-v2-panel market-v2-notifications">{(data?.reviews||[]).map(r=><article className="market-v2-notification" key={r.id}><span className="market-v2-notification-icon"><Star size={17}/></span><div className="market-v2-notification-copy"><div><strong>{r.product_name}</strong><span className="market-v2-summary-chip">{'★'.repeat(Number(r.rating))} · {r.rating}/5</span></div><p><b>{r.review_title||'Customer review'}</b> — {r.review_body}</p><small>{r.customer_name} · Order {r.order_number} · {dateTime(r.created_at)}</small>{r.moderation_note&&<small>Moderator note: {r.moderation_note}</small>}</div><div className="market-v2-actions">{r.status==='pending'?<><button className="market-v2-button success" disabled={busy} onClick={()=>action({action:'product-review-decision',review_id:r.id,status:'approved'},'Review approved and published.')}>Approve</button><button className="market-v2-button danger" disabled={busy} onClick={()=>action({action:'product-review-decision',review_id:r.id,status:'rejected'},'Review rejected.')}>Reject</button></>:<Status value={r.status}/>}</div></article>)}{!(data?.reviews||[]).length&&<EmptyState title="No customer reviews yet" detail="Reviews from verified purchases will appear here for moderation."/>}</div>
   </div>;
 
+  const renderSupport = () => <div className="market-v2-page">
+    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">CUSTOMER CARE</span><h2>Escalated conversations</h2><p>Review customer issues raised with ShoeShop support, reply in the same thread and close resolved cases.</p></div><span className="market-v2-summary-chip">{(data?.escalatedConversations||[]).length} open cases</span></div>
+    <div className="market-v2-panel market-v2-support-list">
+      {(data?.escalatedConversations||[]).map(thread=><article className="market-v2-support-case" key={thread.id}>
+        <div className="market-v2-support-head"><div><strong>Case #{thread.id} · {thread.product_name}</strong><small>{thread.customer_name||'Customer'} · Seller: {thread.seller_name} · {dateTime(thread.escalated_at)}</small></div><Status value={thread.status}/></div>
+        <div className="market-v2-support-reason"><b>Customer's reason for escalation</b><p>{thread.escalation_reason||'No reason supplied.'}</p></div>
+        <div className="market-v2-support-history">{(thread.messages||[]).map(message=><div className={'market-v2-support-message '+message.sender_role} key={message.id}><b>{message.sender_role==='admin'?'ShoeShop support':message.sender_role==='seller'?thread.seller_name:'Customer'}</b><p>{message.body}</p><small>{dateTime(message.created_at)}</small></div>)}</div>
+        <div className="market-v2-support-actions"><textarea aria-label={'Reply to case '+thread.id} rows={3} maxLength={2000} value={supportDrafts[thread.id]||''} onChange={e=>setSupportDrafts(v=>({...v,[thread.id]:e.target.value}))} placeholder="Write a clear, helpful support reply…"/><div className="market-v2-actions"><button className="market-v2-button secondary" disabled={busy||!String(supportDrafts[thread.id]||'').trim()} onClick={async()=>{const message=String(supportDrafts[thread.id]||'').trim();const ok=await action({action:'support-reply',conversation_id:thread.id,message},'Support reply sent to the conversation.');if(ok)setSupportDrafts(v=>({...v,[thread.id]:''}))}}>Send reply</button><button className="market-v2-button success" disabled={busy} onClick={()=>action({action:'support-resolve',conversation_id:thread.id},'Support case resolved and conversation closed.')}>Resolve case</button></div></div>
+      </article>)}
+      {!(data?.escalatedConversations||[]).length&&<EmptyState title="No escalated cases" detail="When a customer escalates a seller conversation, it will appear here for ShoeShop support."/>}
+    </div>
+  </div>;
+
   const renderAudit = () => <div className="market-v2-page">
     <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ACCOUNTABILITY</span><h2>Activity history</h2><p>A read-only record of sensitive marketplace decisions made by the administrator.</p></div><span className="market-v2-summary-chip">{(data?.auditLog || []).length} recent events</span></div>
     <div className="market-v2-panel market-v2-notifications">
@@ -310,7 +325,7 @@ function MarketplaceAdmin({ embedded = false }) {
     </div>
   </div>;
 
-  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, reviews: renderReviews, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, campaigns: renderCampaigns, notifications: renderNotifications, audit: renderAudit };
+  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, reviews: renderReviews, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, campaigns: renderCampaigns, notifications: renderNotifications, support: renderSupport, audit: renderAudit };
 
   if (embedded) return <section className="market-v2-embedded">
     <div className="market-v2-embedded-head">
