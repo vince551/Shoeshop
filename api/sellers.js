@@ -113,7 +113,7 @@ export default async function handler(req,res) {
         FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
         WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,p.active,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.gallery_images,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
-      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
+      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.delivery_method,so.delivery_fee_kes,so.delivery_area,so.delivery_note,so.courier_name,so.tracking_reference,so.dispatched_at,so.delivered_at,so.collection_instructions,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
         FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
@@ -242,6 +242,33 @@ export default async function handler(req,res) {
         updated_at=NOW() WHERE id=${seller.id}
         RETURNING id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status`;
       return res.status(200).json({seller:updated,message:paymentDetailsChanged?'Business profile saved. Your updated payment details are awaiting administrator review.':'Business profile saved. Your payment details did not change, so no new payment review was needed.'});
+    }
+    if(body.action==='delivery-settings') {
+      const settings=body.settings&&typeof body.settings==='object'&&!Array.isArray(body.settings)?body.settings:{};
+      const fee=Number(settings.delivery_fee_kes??0),freeFrom=settings.free_delivery_from_kes===''||settings.free_delivery_from_kes==null?null:Number(settings.free_delivery_from_kes);
+      const minDays=Number(settings.estimated_days_min??1),maxDays=Number(settings.estimated_days_max??3);
+      const areas=Array.isArray(settings.delivery_areas)?settings.delivery_areas.map(v=>clean(v,80)).filter(Boolean).slice(0,30):[];
+      const instructions=clean(settings.collection_instructions,500);
+      if(!Number.isSafeInteger(fee)||fee<0||fee>100000||!(freeFrom===null||(Number.isSafeInteger(freeFrom)&&freeFrom>=0&&freeFrom<=10000000))||!Number.isInteger(minDays)||!Number.isInteger(maxDays)||minDays<1||maxDays<minDays||maxDays>60)
+        return res.status(400).json({error:'Enter a valid delivery fee, free-delivery threshold and estimated delivery window.'});
+      const value={delivery_enabled:settings.delivery_enabled!==false,collection_enabled:settings.collection_enabled!==false,delivery_fee_kes:fee,free_delivery_from_kes:freeFrom,delivery_areas:areas,estimated_days_min:minDays,estimated_days_max:maxDays,collection_instructions:instructions};
+      const [updated]=await sql`UPDATE marketplace_sellers SET delivery_settings=${JSON.stringify(value)}::jsonb,updated_at=NOW() WHERE id=${seller.id} RETURNING id,delivery_settings`;
+      return res.status(200).json({seller:updated,message:'Delivery settings saved. Customers can see your available arrangements before ordering.'});
+    }
+    if(body.action==='delivery-update') {
+      const id=Number(body.seller_order_id),method=clean(body.delivery_method,30),fee=Number(body.delivery_fee_kes??0);
+      const area=clean(body.delivery_area,180),note=clean(body.delivery_note,500),courier=clean(body.courier_name,100),reference=clean(body.tracking_reference,120),collection=clean(body.collection_instructions,500);
+      if(!Number.isSafeInteger(id)||id<1||!['seller_delivery','courier','collection'].includes(method)||!Number.isSafeInteger(fee)||fee<0||fee>100000)
+        return res.status(400).json({error:'Choose a valid delivery method and fee.'});
+      if(method==='courier'&&(!courier||!reference))return res.status(400).json({error:'Enter the courier name and tracking reference.'});
+      const [updated]=await sql`UPDATE marketplace_seller_orders so SET delivery_method=${method},delivery_fee_kes=${fee},delivery_area=${area},delivery_note=${note},courier_name=${method==='courier'?courier:null},tracking_reference=${method==='courier'?reference:null},collection_instructions=${method==='collection'?collection:null},updated_at=NOW()
+        FROM orders o WHERE so.id=${id} AND so.seller_id=${seller.id} AND so.order_id=o.id AND so.payment_status='paid' AND so.status NOT IN ('cancelled','delivered')
+        RETURNING so.id,so.order_id,so.delivery_method,so.delivery_fee_kes,so.delivery_area,so.delivery_note,so.courier_name,so.tracking_reference,so.collection_instructions`;
+      if(!updated)return res.status(404).json({error:'A paid, active seller order was not found.'});
+      await sql`INSERT INTO marketplace_customer_order_notifications(order_id,seller_order_id,status,title,message)
+        VALUES(${updated.order_id},${updated.id},'delivery_arranged','Delivery arrangement updated',
+          ${method==='collection'?'The seller has arranged customer collection. Check the collection instructions in your order tracking.':method==='courier'?'The seller has added courier details and a tracking reference to your order.':'The seller has updated your delivery arrangement.'})`;
+      return res.status(200).json({delivery:updated,message:'Delivery arrangement saved and customer notified.'});
     }
     if(body.action==='notification-read'||body.action==='notification-unread') {
       const id=Number(body.notification_id),read=body.action==='notification-read';
