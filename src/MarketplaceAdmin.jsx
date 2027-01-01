@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowLeft, ArrowRight, Bell, Check,
   CheckCircle2, ChevronDown, CircleDollarSign, Clock3, CreditCard, LayoutDashboard,
-  LogOut, Menu, Package, PackageCheck, RefreshCw, Search, ShieldCheck, Store,
+  LogOut, Menu, Package, PackageCheck, RefreshCw, Search, ShieldCheck, Star, Store,
   Truck, Users, Wallet, X
 } from 'lucide-react';
 import './styles.css';
@@ -118,6 +118,7 @@ function MarketplaceAdmin({ embedded = false }) {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'sellers', label: 'Seller accounts', icon: Users, count: (data?.sellers || []).filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status))).length },
     { id: 'products', label: 'Product review', icon: Package, count: (data?.products || []).filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status))).length },
+    { id: 'reviews', label: 'Customer reviews', icon: Star, count: (data?.reviews || []).filter(r => normal(r.status)==='pending').length },
     { id: 'payments', label: 'Listing payments', icon: CreditCard, count: (data?.payments || []).filter(p => !['paid', 'failed'].includes(normal(p.payment_status))).length },
     { id: 'fulfilment', label: 'Seller orders', icon: Truck },
     { id: 'plans', label: 'Listing plans', icon: Wallet },
@@ -261,6 +262,11 @@ function MarketplaceAdmin({ embedded = false }) {
     <div className="market-v2-panel market-v2-notifications">{notifications.map(n => <article className={'market-v2-notification ' + (!n.read_at ? 'unread' : '')} key={n.id}><span className="market-v2-notification-icon"><Bell size={17} /></span><div className="market-v2-notification-copy"><div><strong>{n.title}</strong>{!n.read_at && <span className="market-v2-new">NEW</span>}</div><p>{n.message}</p><small>{dateTime(n.created_at)}</small></div><div className="market-v2-actions"><button className="market-v2-button secondary" disabled={busy} onClick={() => action({ action: n.read_at ? 'admin-notification-unread' : 'admin-notification-read', notification_id: n.id }, n.read_at ? 'Notification marked unread.' : 'Notification marked as read.')}>{n.read_at ? 'Mark unread' : 'Mark read'}</button><button className="market-v2-button danger" disabled={busy} onClick={() => action({ action: 'admin-notification-clear', notification_id: n.id }, 'Notification cleared.')}>Clear</button></div></article>)}{!notifications.length && <EmptyState title="You are all caught up" detail="There are no marketplace notifications to show." />}</div>
   </div>;
 
+  const renderReviews = () => <div className="market-v2-page">
+    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">CUSTOMER TRUST</span><h2>Customer reviews</h2><p>Only paid customers can submit reviews. Approve genuine feedback before it appears on product pages.</p></div><span className="market-v2-summary-chip">{(data?.reviews||[]).filter(r=>r.status==='pending').length} awaiting moderation</span></div>
+    <div className="market-v2-panel market-v2-notifications">{(data?.reviews||[]).map(r=><article className="market-v2-notification" key={r.id}><span className="market-v2-notification-icon"><Star size={17}/></span><div className="market-v2-notification-copy"><div><strong>{r.product_name}</strong><span className="market-v2-summary-chip">{'★'.repeat(Number(r.rating))} · {r.rating}/5</span></div><p><b>{r.review_title||'Customer review'}</b> — {r.review_body}</p><small>{r.customer_name} · Order {r.order_number} · {dateTime(r.created_at)}</small>{r.moderation_note&&<small>Moderator note: {r.moderation_note}</small>}</div><div className="market-v2-actions">{r.status==='pending'?<><button className="market-v2-button success" disabled={busy} onClick={()=>action({action:'product-review-decision',review_id:r.id,status:'approved'},'Review approved and published.')}>Approve</button><button className="market-v2-button danger" disabled={busy} onClick={()=>action({action:'product-review-decision',review_id:r.id,status:'rejected'},'Review rejected.')}>Reject</button></>:<Status value={r.status}/>}</div></article>)}{!(data?.reviews||[]).length&&<EmptyState title="No customer reviews yet" detail="Reviews from verified purchases will appear here for moderation."/>}</div>
+  </div>;
+
   const renderAudit = () => <div className="market-v2-page">
     <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ACCOUNTABILITY</span><h2>Activity history</h2><p>A read-only record of sensitive marketplace decisions made by the administrator.</p></div><span className="market-v2-summary-chip">{(data?.auditLog || []).length} recent events</span></div>
     <div className="market-v2-panel market-v2-notifications">
@@ -273,7 +279,7 @@ function MarketplaceAdmin({ embedded = false }) {
     </div>
   </div>;
 
-  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications, audit: renderAudit };
+  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, reviews: renderReviews, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications, audit: renderAudit };
 
   if (embedded) return <section className="market-v2-embedded">
     <div className="market-v2-embedded-head">
