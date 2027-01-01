@@ -9,7 +9,7 @@ const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
 
 async function sellerFor(userId) {
-  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
+  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy,store_slug FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
   return seller || null;
 }
 
