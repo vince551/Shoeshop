@@ -4633,6 +4633,18 @@ footer:not(.admin-footer) a:focus-visible{
 .checkout-review-item>strong{white-space:nowrap}
 .checkout-review-total{padding-top:13px}
 .checkout-review-note{display:block;margin-top:8px;line-height:1.5}
+.checkout-delivery-options{display:grid;gap:11px;margin-top:16px}
+.checkout-delivery-options>h4{margin:0;font-size:14px;letter-spacing:.02em}
+.checkout-delivery-options>p{margin:0;color:var(--muted,#68736d);font-size:12px;line-height:1.55}
+.checkout-seller-delivery{display:grid;gap:9px;padding:13px;border:1px solid #ded8cd;background:#fff;border-radius:8px;min-width:0}
+.checkout-seller-delivery>div:first-child{display:grid;gap:3px}
+.checkout-seller-delivery>div:first-child>small,.checkout-seller-delivery>small{color:var(--muted,#68736d);font-size:11px;line-height:1.5}
+.checkout-seller-delivery label{display:grid;gap:6px;font-size:12px;font-weight:650}
+.checkout-seller-delivery select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #d6d0c5;background:#fff;color:inherit;border-radius:5px;font:inherit}
+.checkout-seller-fee{display:flex;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid #eee9e1;font-size:12px}
+.checkout-grand-total{margin-top:10px;padding-top:14px;border-top:1px solid #d6d0c5;font-size:16px;font-weight:750}
+.checkout-grand-total b{font-size:18px}
+
 .checkout-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .checkout-fields label{min-width:0}
 .checkout-fields label:last-child{grid-column:1/-1}
