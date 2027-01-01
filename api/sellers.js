@@ -7,6 +7,8 @@ const TERMS_VERSION = '2026-12-31-v2';
 const clean = (v, max = 240) => String(v ?? '').trim().slice(0, max);
 const slugify = v => clean(v, 140).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const phoneValid = v => /^\+?[0-9\s()-]{9,18}$/.test(String(v||'').trim());
+const validProductImage = value => !value || /^https:\/\//i.test(value) || (/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value) && value.length<=250000 && Math.floor((value.split(',')[1]?.length||0)*3/4)<=180*1024);
+const productGallery = value => Array.isArray(value) ? value : [];
 
 async function sellerFor(userId) {
   const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy,store_slug FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
@@ -99,7 +101,7 @@ export default async function handler(req,res) {
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT ss.id,ss.plan_code,ss.started_at,ss.expires_at,ss.status,pkg.product_limit FROM marketplace_seller_subscriptions ss JOIN marketplace_listing_packages pkg ON pkg.code=ss.plan_code WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW() ORDER BY ss.expires_at DESC LIMIT 1`;
-      const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
+      const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.gallery_images,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
       const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
@@ -264,6 +266,8 @@ export default async function handler(req,res) {
       return res.status(200).json({product:removed,message:'Listing removed from the shop. Its order and sales history has been preserved.'});
     }
     if(body.action==='product-update') {
+      const galleryImages=productGallery(body.gallery_images);
+      if(galleryImages.length>3||galleryImages.some(src=>typeof src!=='string'||!validProductImage(src)))return res.status(400).json({error:'Add no more than 3 extra product photos. Each photo must be a compressed PNG, JPG, WebP or secure HTTPS image.'});
       const id=Number(body.product_id),name=clean(body.name,140),category=clean(body.category,60),price=Number(body.price_kes);
       const originalPrice=body.original_price_kes===''||body.original_price_kes==null?null:Number(body.original_price_kes);
       const promoStart=body.promotion_starts_at?new Date(body.promotion_starts_at):null,promoEnd=body.promotion_ends_at?new Date(body.promotion_ends_at):null;
@@ -277,7 +281,7 @@ export default async function handler(req,res) {
       if(!existing)return res.status(404).json({error:'That product was not found in your shop.'});
       const [activeSubscription]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() ORDER BY expires_at DESC LIMIT 1`;
       const autoPublish=Boolean(activeSubscription);
-      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},stock_quantity=CASE WHEN ${existing.has_variants} THEN (SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}) ELSE ${stock} END,listing_status=${autoPublish?'approved':'pending_review'},active=${autoPublish},listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status,active`;
+      const [updated]=await sql`UPDATE products SET name=${name},category=${category},description=${description},price_kes=${price},original_price_kes=${originalPrice},promotion_starts_at=${promoStart},promotion_ends_at=${promoEnd},image_url=${image||null},gallery_images=${JSON.stringify(galleryImages)}::jsonb,stock_quantity=CASE WHEN ${existing.has_variants} THEN (SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${id}) ELSE ${stock} END,listing_status=${autoPublish?'approved':'pending_review'},active=${autoPublish},listing_review_note=NULL,updated_at=NOW() WHERE id=${id} AND seller_id=${seller.id} RETURNING id,name,listing_status,active`;
       return res.status(200).json({product:updated,message:autoPublish?'Product changes saved and published automatically under your active subscription.':'Product changes saved and sent for administrator review. The listing remains hidden until it is approved.'});
     }
     if(body.action==='product-variants') {
@@ -291,6 +295,8 @@ export default async function handler(req,res) {
       return res.status(200).json({product:updated,message:'Size, colour and stock options saved.'});
     }
     if(body.action==='product') {
+      const galleryImages=productGallery(body.gallery_images);
+      if(galleryImages.length>3||galleryImages.some(src=>typeof src!=='string'||!validProductImage(src)))return res.status(400).json({error:'Add no more than 3 extra product photos. Each photo must be a compressed PNG, JPG, WebP or secure HTTPS image.'});
       const incomingVariants=Array.isArray(body.variants)?body.variants:[];
       if(incomingVariants.length>100||incomingVariants.some(v=>!v||!String(v.size||'').trim()||!String(v.color||'').trim()||!/^#[0-9a-f]{6}$/i.test(String(v.color_hex||''))||!Number.isSafeInteger(Number(v.stock_quantity))||Number(v.stock_quantity)<0||!Number.isSafeInteger(Number(v.price_kes))||Number(v.price_kes)<1)||new Set(incomingVariants.map(v=>String(v.size).trim().toLowerCase()+'|'+String(v.color).trim().toLowerCase())).size!==incomingVariants.length)return res.status(400).json({error:'Check the size/colour options. Each combination must be unique and have a valid swatch and whole-number stock.'});
       const paymentId=Number(body.payment_id), name=clean(body.name,140), category=clean(body.category,60), price=Number(body.price_kes);
@@ -317,6 +323,7 @@ export default async function handler(req,res) {
       if(outcome.result==='product_limit_reached') return res.status(409).json({error:'Your subscription is full ('+Number(outcome.used_slots||0)+' of '+Number(outcome.product_limit||0)+' product slots used). Upgrade your plan or wait until your subscription renews.'});
       if(outcome.result!=='created') return res.status(409).json({error:'The product could not be listed. Refresh and try again.'});
       if(incomingVariants.length){const productId=Number(outcome.product?.id);if(!Number.isSafeInteger(productId)||productId<1)return res.status(500).json({error:'Product was created but its size/colour inventory could not be attached. Contact support before retrying.'});await sql`SELECT save_product_variants(${productId},${JSON.stringify(incomingVariants)}::jsonb)`;await sql`UPDATE products SET stock_quantity=(SELECT COALESCE(SUM(stock_quantity),0)::int FROM product_variants WHERE product_id=${productId}) WHERE id=${productId} AND seller_id=${seller.id}`;}
+      if(galleryImages.length) await sql`UPDATE products SET gallery_images=${JSON.stringify(galleryImages)}::jsonb WHERE id=${outcome.product.id} AND seller_id=${seller.id}`;
       if(subscription) await sql`UPDATE products SET listing_status='approved',active=TRUE,listing_review_note=NULL,updated_at=NOW() WHERE id=${outcome.product.id} AND seller_id=${seller.id}`;
       return res.status(201).json({product:{...outcome.product,listing_status:subscription?'approved':outcome.product?.listing_status},message:subscription?'Product published automatically under your active subscription.':'Product submitted. It will appear publicly after administrator approval.'});
     }
