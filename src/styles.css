@@ -5367,3 +5367,14 @@ footer{gap:18px;flex-wrap:wrap}
  .marketplace-category-bar button:last-child{margin-left:0}
 }
 @media(max-width:380px){.marketplace-hero-actions{align-items:stretch;flex-direction:column;gap:13px}.marketplace-hero-actions .btn{width:100%}.marketplace-hero-trust{grid-template-columns:1fr}}
+
+/* Unified admin customer directory */
+.admin-customer-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.admin-customer-directory>.admin-record{margin:0;min-width:0}
+.admin-customer-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line,#e8e5de);border-bottom:1px solid var(--line,#e8e5de)}
+.admin-customer-metrics span{display:grid;gap:4px;min-width:0}
+.admin-customer-metrics b{font-size:15px;overflow-wrap:anywhere}
+.admin-customer-metrics small{font-size:10px;color:var(--muted,#77796f)}
+.admin-customer-directory .admin-form-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.admin-customer-directory .admin-form-actions>*{font-size:11px}
+@media(max-width:520px){.admin-customer-metrics{gap:5px}.admin-customer-metrics b{font-size:13px}.admin-customer-metrics small{font-size:9px}}
