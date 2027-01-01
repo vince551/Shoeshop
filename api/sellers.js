@@ -224,6 +224,10 @@ export default async function handler(req,res) {
       const phone=clean(body.phone,30);
       const details=body.payment_details&&typeof body.payment_details==='object'&&!Array.isArray(body.payment_details)?body.payment_details:{};
       const paymentDetails={mpesa_type:clean(details.mpesa_type,30),mpesa_number:clean(details.mpesa_number,30),pochi_number:clean(details.pochi_number,30),till_number:clean(details.till_number,30),paybill_number:clean(details.paybill_number,30),paybill_account:clean(details.paybill_account,80),account_name:clean(details.account_name,120),bank_name:clean(details.bank_name,120),bank_account:clean(details.bank_account,80),instructions:clean(details.instructions,500)};
+      const currentDetails=seller.pending_payment_details&&Object.keys(seller.pending_payment_details).length?seller.pending_payment_details:(seller.payment_details||{});
+      const paymentKeys=['mpesa_type','mpesa_number','pochi_number','till_number','paybill_number','paybill_account','account_name','bank_name','bank_account','instructions'];
+      const normaliseDetails=value=>Object.fromEntries(paymentKeys.map(key=>[key,clean(value?.[key],key==='instructions'?500:key==='account_name'||key==='bank_name'?120:key==='paybill_account'||key==='bank_account'?80:30)]));
+      const paymentDetailsChanged=JSON.stringify(normaliseDetails(paymentDetails))!==JSON.stringify(normaliseDetails(currentDetails))||seller.payment_details_status==='rejected';
       const hasMethod=!!(paymentDetails.mpesa_number||paymentDetails.pochi_number||paymentDetails.till_number||paymentDetails.paybill_number||paymentDetails.bank_account);
       const email=clean(body.email,180);
       const bio=clean(body.bio,1000);
@@ -232,8 +236,12 @@ export default async function handler(req,res) {
       if(paymentDetails.pochi_number&&!phoneValid(paymentDetails.pochi_number))return res.status(400).json({error:'Enter a valid Pochi la Biashara number.'});
       if(paymentDetails.paybill_number&&!paymentDetails.paybill_account)return res.status(400).json({error:'Enter the Paybill account number.'});
       if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid business email address.'});
-      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},pending_payment_details=${JSON.stringify(paymentDetails)}::jsonb,payment_details_status='pending',updated_at=NOW() WHERE id=${seller.id} RETURNING id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status`;
-      return res.status(200).json({seller:updated,message:'Business profile updated.'});
+      const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},
+        pending_payment_details=CASE WHEN ${paymentDetailsChanged} THEN ${JSON.stringify(paymentDetails)}::jsonb ELSE pending_payment_details END,
+        payment_details_status=CASE WHEN ${paymentDetailsChanged} THEN 'pending' ELSE payment_details_status END,
+        updated_at=NOW() WHERE id=${seller.id}
+        RETURNING id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status`;
+      return res.status(200).json({seller:updated,message:paymentDetailsChanged?'Business profile saved. Your updated payment details are awaiting administrator review.':'Business profile saved. Your payment details did not change, so no new payment review was needed.'});
     }
     if(body.action==='notification-read'||body.action==='notification-unread') {
       const id=Number(body.notification_id),read=body.action==='notification-read';
