@@ -77,8 +77,9 @@ export default async function handler(req,res){
       if(!product)return res.status(404).json({error:'This marketplace product is no longer available.'});
       const [thread]=await sql`INSERT INTO marketplace_conversations(customer_user_id,seller_id,product_id,last_message_at)
         VALUES(${userId},${product.seller_id},${product.id},NOW())
-        ON CONFLICT(customer_user_id,seller_id,product_id) DO UPDATE SET status='open',last_message_at=NOW(),updated_at=NOW()
-        RETURNING id`;
+        ON CONFLICT(customer_user_id,seller_id,product_id) DO UPDATE SET last_message_at=NOW(),updated_at=NOW()
+        RETURNING id,status`;
+      if(thread.status==='closed')return res.status(409).json({error:'Your previous conversation is closed. Reopen it from Messages before sending another message.'});
       conversationId=Number(thread.id);
     }
     if(!Number.isSafeInteger(conversationId)||conversationId<1)return res.status(400).json({error:'Choose a conversation.'});
