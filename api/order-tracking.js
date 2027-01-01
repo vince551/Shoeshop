@@ -84,6 +84,7 @@ export default async function handler(req, res) {
             'mpesa_number', ms.mpesa_number,
             'payment_status', so.payment_status,
             'payment_confirmed_at', so.payment_confirmed_at,
+            'delivery_method',so.delivery_method,'delivery_fee_kes',so.delivery_fee_kes,'delivery_area',so.delivery_area,'delivery_note',so.delivery_note,'courier_name',so.courier_name,'tracking_reference',so.tracking_reference,'dispatched_at',so.dispatched_at,'delivered_at',so.delivered_at,'collection_instructions',so.collection_instructions,
             'status', so.status,
             'created_at', so.created_at,
             'updated_at', so.updated_at,
