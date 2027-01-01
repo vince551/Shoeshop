@@ -3,7 +3,10 @@ name: Build verification
 on:
   push:
     branches:
-      - feature/catalogue-improvements
+      - main
+      - 'marketplace/**'
+      - 'feature/**'
+      - 'feat/**'
   pull_request:
     branches:
       - main
