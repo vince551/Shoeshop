@@ -23,7 +23,7 @@ export default async function handler(req,res) {
           THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,
         p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,
         (p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,
-        p.tag,p.tone,p.image_url,p.stock_quantity,
+        p.tag,p.tone,p.image_url,p.gallery_images,p.stock_quantity,
         COALESCE((SELECT json_agg(json_build_object(
           'id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,
           'stock_quantity',v.stock_quantity,'price_kes',v.price_kes
