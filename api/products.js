@@ -28,6 +28,8 @@ export default async function handler(req, res) {
   try {
     const products = await sql`
       SELECT p.id, p.slug, p.name, p.category, p.description, CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes, p.original_price_kes, p.promotion_starts_at, p.promotion_ends_at, (p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active, p.tag, p.tone, p.image_url, p.gallery_images, p.stock_quantity,
+        COALESCE((SELECT COUNT(*)::int FROM product_reviews pr WHERE pr.product_id=p.id AND pr.status='approved'),0) AS review_count,
+        (SELECT ROUND(AVG(pr.rating)::numeric,1) FROM product_reviews pr WHERE pr.product_id=p.id AND pr.status='approved') AS average_rating,
         COALESCE(ms.display_name,'ShoeShop Store') AS seller_name,
         ms.phone AS seller_phone,
         CASE WHEN ms.status='approved' AND ms.payment_details_status='approved' THEN ms.payment_details ELSE '{}'::jsonb END AS seller_payment_details,
