@@ -64,6 +64,38 @@ export default async function handler(req,res) {
         `;
         return res.status(200).json({start,end,totals,monthly,products});
       }
+      // Create deduplicated inventory alerts when tracked stock is low or exhausted.
+      await sql`
+        WITH inventory AS (
+          SELECT p.id AS entity_id,'product'::text AS entity_type,p.name AS product_name,
+            NULL::text AS size,NULL::text AS color,p.stock_quantity::int AS quantity
+          FROM products p
+          WHERE p.seller_id=${seller.id} AND NOT EXISTS(SELECT 1 FROM product_variants v WHERE v.product_id=p.id)
+            AND p.stock_quantity IS NOT NULL AND p.stock_quantity<=5
+          UNION ALL
+          SELECT v.id,'variant'::text,p.name,v.size,v.color,v.stock_quantity::int
+          FROM product_variants v JOIN products p ON p.id=v.product_id
+          WHERE p.seller_id=${seller.id} AND v.stock_quantity<=5
+        ), alerts AS (
+          SELECT *,CASE WHEN quantity=0 THEN 'inventory_out' ELSE 'inventory_low' END AS notification_type
+          FROM inventory
+        )
+        INSERT INTO marketplace_seller_notifications(seller_id,notification_type,title,message,entity_type,entity_id)
+        SELECT ${seller.id},notification_type,
+          CASE WHEN quantity=0 THEN 'Shoe size out of stock' ELSE 'Low shoe stock' END,
+          CASE WHEN quantity=0 THEN
+            product_name || COALESCE(' · Size '||size,'') || COALESCE(' · '||color,'') || ' is out of stock. Restock it to continue selling.'
+          ELSE
+            product_name || COALESCE(' · Size '||size,'') || COALESCE(' · '||color,'') || ' has only '||quantity||' pair(s) left.'
+          END,
+          entity_type,entity_id
+        FROM alerts a
+        WHERE NOT EXISTS(
+          SELECT 1 FROM marketplace_seller_notifications n
+          WHERE n.seller_id=${seller.id} AND n.entity_type=a.entity_type AND n.entity_id=a.entity_id
+            AND n.notification_type=a.notification_type AND n.created_at>NOW()-interval '24 hours'
+        )
+      `;
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT ss.id,ss.plan_code,ss.started_at,ss.expires_at,ss.status,pkg.product_limit FROM marketplace_seller_subscriptions ss JOIN marketplace_listing_packages pkg ON pkg.code=ss.plan_code WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW() ORDER BY ss.expires_at DESC LIMIT 1`;
