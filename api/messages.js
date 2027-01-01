@@ -64,7 +64,8 @@ export default async function handler(req,res){
         if(reason.length<8)return res.status(400).json({error:'Explain the issue in at least 8 characters.'});
         if(thread.status==='escalated')return res.status(409).json({error:'This conversation has already been escalated.'});
         if(thread.status==='closed')return res.status(409).json({error:'Reopen this conversation before escalating it.'});
-        await sql`UPDATE marketplace_conversations SET status='escalated',escalation_reason=${reason},escalated_at=NOW(),closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId} AND status='open'`;
+        const [escalated]=await sql`UPDATE marketplace_conversations SET status='escalated',escalation_reason=${reason},escalated_at=NOW(),closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId} AND status='open' RETURNING id`;
+        if(!escalated)return res.status(409).json({error:'This conversation has changed. Refresh it before escalating again.'});
         await sql`INSERT INTO marketplace_admin_notifications(notification_type,title,message,entity_type,entity_id)
           VALUES('customer_support_escalation','Customer support escalation',${'Conversation #'+conversationId+' needs administrator attention: '+reason},'conversation',${conversationId})`;
       }
