@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowLeft, ArrowRight, Bell, Check,
   CheckCircle2, ChevronDown, CircleDollarSign, Clock3, CreditCard, LayoutDashboard,
-  LogOut, Menu, Package, PackageCheck, RefreshCw, Search, ShieldCheck, Star, Store,
+  LogOut, Menu, Package, PackageCheck, RefreshCw, Search, ShieldCheck, Star, Store, Megaphone,
   Truck, Users, Wallet, X
 } from 'lucide-react';
 import './styles.css';
@@ -56,6 +56,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const [newPlan, setNewPlan] = useState({name:'',fee_kes:'',product_limit:'20',duration_days:'30'});
   const [offerDrafts, setOfferDrafts] = useState({});
   const [reviewNotes, setReviewNotes] = useState({});
+  const [newCampaign,setNewCampaign]=useState(()=>{const start=new Date(Date.now()+86400000),end=new Date(Date.now()+8*86400000);const local=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);return{name:'',description:'',starts_at:local(start),ends_at:local(end),minimum_discount_percent:'5',maximum_discount_percent:'70'};});
   const pageSize = 8;
 
   const load = async (quiet = false) => {
@@ -118,6 +119,7 @@ function MarketplaceAdmin({ embedded = false }) {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'sellers', label: 'Seller accounts', icon: Users, count: (data?.sellers || []).filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status))).length },
     { id: 'products', label: 'Product review', icon: Package, count: (data?.products || []).filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status))).length },
+    { id: 'campaigns', label: 'Campaigns & flash deals', icon: Megaphone, count: (data?.campaignProducts || []).filter(p => p.status==='pending').length },
     { id: 'reviews', label: 'Customer reviews', icon: Star, count: (data?.reviews || []).filter(r => normal(r.status)==='pending').length },
     { id: 'payments', label: 'Listing payments', icon: CreditCard, count: (data?.payments || []).filter(p => !['paid', 'failed'].includes(normal(p.payment_status))).length },
     { id: 'fulfilment', label: 'Seller orders', icon: Truck },
@@ -215,6 +217,35 @@ function MarketplaceAdmin({ embedded = false }) {
     </tbody></table></div>{!pagedRows.length && <EmptyState title="No seller orders found" detail="Seller order and payment updates will appear here after marketplace purchases." />}{pagedRows.length < filteredRows.length && <div className="market-v2-table-footer"><span>Showing {pagedRows.length} of {filteredRows.length}</span><button className="market-v2-button secondary" onClick={() => setPage(p => p + 1)}>Load more</button></div>}</div>
   </div>;
 
+  const renderCampaigns = () => {
+    const dateInput=value=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+    const saveStatus=(c,status,open=c.seller_nominations_open)=>action({action:'update-campaign',campaign_id:c.id,name:c.name,description:c.description||'',starts_at:dateInput(c.starts_at),ends_at:dateInput(c.ends_at),minimum_discount_percent:c.minimum_discount_percent,maximum_discount_percent:c.maximum_discount_percent,status,seller_nominations_open:open},'Campaign settings updated.');
+    return <div className="market-v2-page">
+      <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">PROMOTIONS & MERCHANDISING</span><h2>Campaigns & flash deals</h2><p>Create time-limited marketplace events, invite seller nominations and approve the products that qualify for promotion.</p></div><span className="market-v2-summary-chip">{(data?.campaignProducts||[]).filter(p=>p.status==='pending').length} nominations to review</span></div>
+      <section className="market-v2-panel market-v2-create-plan">
+        <div><span className="market-v2-eyebrow">NEW CAMPAIGN</span><h3>Create a campaign</h3><p>Examples: Weekend Flash Deals, Back-to-School Shoes or January Clearance. New campaigns start as drafts.</p></div>
+        <div className="market-v2-create-plan-fields">
+          <label>Campaign name<input maxLength="100" value={newCampaign.name} onChange={e=>setNewCampaign(v=>({...v,name:e.target.value}))} placeholder="e.g. Weekend Flash Deals"/></label>
+          <label>Short description<input maxLength="1000" value={newCampaign.description} onChange={e=>setNewCampaign(v=>({...v,description:e.target.value}))} placeholder="What is this campaign about?"/></label>
+          <label>Starts<input type="datetime-local" value={newCampaign.starts_at} onChange={e=>setNewCampaign(v=>({...v,starts_at:e.target.value}))}/></label>
+          <label>Ends<input type="datetime-local" value={newCampaign.ends_at} onChange={e=>setNewCampaign(v=>({...v,ends_at:e.target.value}))}/></label>
+          <label>Minimum discount (%)<input type="number" min="1" max="90" value={newCampaign.minimum_discount_percent} onChange={e=>setNewCampaign(v=>({...v,minimum_discount_percent:e.target.value}))}/></label>
+          <label>Maximum discount (%)<input type="number" min="1" max="90" value={newCampaign.maximum_discount_percent} onChange={e=>setNewCampaign(v=>({...v,maximum_discount_percent:e.target.value}))}/></label>
+        </div>
+        <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy||newCampaign.name.trim().length<3||!newCampaign.starts_at||!newCampaign.ends_at} onClick={async()=>{const ok=await action({action:'create-campaign',...newCampaign,starts_at:new Date(newCampaign.starts_at).toISOString(),ends_at:new Date(newCampaign.ends_at).toISOString()},'Campaign created as a draft.');if(ok)setNewCampaign(v=>({...v,name:'',description:''}));}}>Create draft campaign</button></div>
+      </section>
+      <div className="market-v2-plan-grid">{(data?.campaigns||[]).map(c=><article className="market-v2-plan-card" key={c.id}>
+        <div className="market-v2-plan-top"><span>CAMPAIGN #{c.id}</span><Status value={c.status}/></div><h3>{c.name}</h3><p>{c.description||'No campaign description.'}</p>
+        <div className="market-v2-campaign-meta"><span>{dateTime(c.starts_at)} – {dateTime(c.ends_at)}</span><span>{c.minimum_discount_percent}%–{c.maximum_discount_percent}% discount</span><span>{c.nomination_count} nominations · {c.approved_count} approved · {c.pending_count} pending</span><span>Seller nominations {c.seller_nominations_open?'open':'closed'}</span></div>
+        <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy||c.status==='active'} onClick={()=>saveStatus(c,'active')}>Activate</button><button className="market-v2-button secondary" disabled={busy||c.status!=='active'} onClick={()=>saveStatus(c,'paused')}>Pause</button><button className="market-v2-button secondary" disabled={busy} onClick={()=>saveStatus(c,c.status,c.seller_nominations_open===false)}> {c.seller_nominations_open?'Close nominations':'Reopen nominations'}</button><button className="market-v2-button secondary" disabled={busy||c.status==='ended'} onClick={()=>saveStatus(c,'ended',false)}>End campaign</button></div>
+      </article>)}</div>
+      <section className="market-v2-panel market-v2-notifications"><div className="market-v2-panel-heading"><div><span className="market-v2-eyebrow">SELLER SUBMISSIONS</span><h3>Product nominations</h3></div><span className="market-v2-summary-chip">{(data?.campaignProducts||[]).filter(p=>p.status==='pending').length} pending</span></div>
+        {(data?.campaignProducts||[]).map(p=><article className="market-v2-notification" key={p.id}><span className="market-v2-notification-icon"><Megaphone size={17}/></span><div className="market-v2-notification-copy"><div><strong>{p.product_name}</strong><span className="market-v2-summary-chip">{p.discount_percent}% off</span></div><p>{p.campaign_name} · Seller: {p.seller_name}</p><small>{dateTime(p.created_at)} · Campaign: {dateTime(p.starts_at)} – {dateTime(p.ends_at)}</small></div><div className="market-v2-actions">{p.status==='pending'?<><button className="market-v2-button success" disabled={busy} onClick={()=>action({action:'campaign-product-decision',campaign_product_id:p.id,status:'approved'},'Campaign product approved.')}>Approve</button><button className="market-v2-button danger" disabled={busy} onClick={()=>action({action:'campaign-product-decision',campaign_product_id:p.id,status:'rejected'},'Campaign product rejected.')}>Reject</button></>:<Status value={p.status}/>}</div></article>)}
+        {!(data?.campaignProducts||[]).length&&<EmptyState title="No seller nominations yet" detail="Product nominations will appear here when sellers apply to your campaigns."/>}
+      </section>
+    </div>;
+  };
+
   const renderPlans = () => {
     const dateInput = value => { if(!value)return ''; const d=new Date(value); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
     const planPayload = p => {
@@ -279,7 +310,7 @@ function MarketplaceAdmin({ embedded = false }) {
     </div>
   </div>;
 
-  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, reviews: renderReviews, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications, audit: renderAudit };
+  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, reviews: renderReviews, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, campaigns: renderCampaigns, notifications: renderNotifications, audit: renderAudit };
 
   if (embedded) return <section className="market-v2-embedded">
     <div className="market-v2-embedded-head">
