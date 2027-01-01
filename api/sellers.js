@@ -1,4 +1,6 @@
 import { sql } from '../lib/db.js';
+import { put } from '@vercel/blob';
+import { randomUUID } from 'node:crypto';
 import { sendCustomerOrderPush } from '../lib/customerPush.js';
 import { getCustomerUserId } from '../lib/customerAuth.js';
 import { limitPublicRequest } from '../lib/publicRateLimit.js';
@@ -169,6 +171,28 @@ export default async function handler(req,res) {
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
     const body=req.body||{};
+    if(body.action==='upload-photo'){
+      const seller=await sellerFor(userId);
+      if(!seller)return res.status(404).json({error:'Seller account not found.'});
+      if(seller.status!=='approved')return res.status(403).json({error:'Your seller account must be approved before uploading product photos.'});
+      const mimeType=clean(body.mimeType,40).toLowerCase(),encoded=String(body.data||'');
+      const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+      if(!extensions[mimeType]||!encoded||encoded.length>250000||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return res.status(400).json({error:'Choose a compressed JPEG, PNG or WebP photo up to 180 KB.'});
+      const bytes=Buffer.from(encoded,'base64');
+      if(!bytes.length||bytes.length>180*1024)return res.status(413).json({error:'Each compressed product photo must be 180 KB or smaller.'});
+      const valid=mimeType==='image/jpeg'?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:mimeType==='image/png'?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
+      if(!valid)return res.status(400).json({error:'The selected file is not a valid supported image.'});
+      if(process.env.BLOB_READ_WRITE_TOKEN&&process.env.BLOB_READ_WRITE_TOKEN!=='preview-disabled'){
+        try{
+          const blob=await put('seller-products/'+seller.id+'/'+randomUUID()+'.'+extensions[mimeType],bytes,{access:'public',addRandomSuffix:true,contentType:mimeType,cacheControlMaxAge:31536000});
+          return res.status(201).json({url:blob.url,storage:'blob'});
+        }catch(error){
+          console.error('Seller product image Blob upload failed:',error);
+          return res.status(503).json({error:'Image storage is temporarily unavailable. Please try again shortly.'});
+        }
+      }
+      return res.status(201).json({url:'data:'+mimeType+';base64,'+encoded,storage:'database'});
+    }
     if (body.action==='register') {
       const existing=await sellerFor(userId);
       if (existing) return res.status(409).json({error:'A seller application already exists for this account.'});
