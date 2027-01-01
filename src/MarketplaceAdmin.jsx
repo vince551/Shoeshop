@@ -114,7 +114,8 @@ function MarketplaceAdmin({ embedded = false }) {
     { id: 'payments', label: 'Listing payments', icon: CreditCard, count: (data?.payments || []).filter(p => !['paid', 'failed'].includes(normal(p.payment_status))).length },
     { id: 'fulfilment', label: 'Seller orders', icon: Truck },
     { id: 'plans', label: 'Listing plans', icon: Wallet },
-    { id: 'notifications', label: 'Notifications', icon: Bell, count: data?.adminNotificationCount || 0 }
+    { id: 'notifications', label: 'Notifications', icon: Bell, count: data?.adminNotificationCount || 0 },
+    { id: 'audit', label: 'Activity history', icon: Activity }
   ];
 
   const sellers = data?.sellers || [];
@@ -217,7 +218,19 @@ function MarketplaceAdmin({ embedded = false }) {
     <div className="market-v2-panel market-v2-notifications">{notifications.map(n => <article className={'market-v2-notification ' + (!n.read_at ? 'unread' : '')} key={n.id}><span className="market-v2-notification-icon"><Bell size={17} /></span><div className="market-v2-notification-copy"><div><strong>{n.title}</strong>{!n.read_at && <span className="market-v2-new">NEW</span>}</div><p>{n.message}</p><small>{dateTime(n.created_at)}</small></div><div className="market-v2-actions"><button className="market-v2-button secondary" disabled={busy} onClick={() => action({ action: n.read_at ? 'admin-notification-unread' : 'admin-notification-read', notification_id: n.id }, n.read_at ? 'Notification marked unread.' : 'Notification marked as read.')}>{n.read_at ? 'Mark unread' : 'Mark read'}</button><button className="market-v2-button danger" disabled={busy} onClick={() => action({ action: 'admin-notification-clear', notification_id: n.id }, 'Notification cleared.')}>Clear</button></div></article>)}{!notifications.length && <EmptyState title="You are all caught up" detail="There are no marketplace notifications to show." />}</div>
   </div>;
 
-  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications };
+  const renderAudit = () => <div className="market-v2-page">
+    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ACCOUNTABILITY</span><h2>Activity history</h2><p>A read-only record of sensitive marketplace decisions made by the administrator.</p></div><span className="market-v2-summary-chip">{(data?.auditLog || []).length} recent events</span></div>
+    <div className="market-v2-panel market-v2-notifications">
+      {(data?.auditLog || []).map(item => <article className="market-v2-notification" key={item.id}>
+        <span className="market-v2-notification-icon"><Activity size={17}/></span>
+        <div className="market-v2-notification-copy"><div><strong>{String(item.action || '').replaceAll('_',' ')}</strong><span className="market-v2-summary-chip">{item.entity_type} · {item.entity_label || ('#'+item.entity_id)}</span></div><p>{item.actor || 'Administrator'} recorded this decision.</p><small>{dateTime(item.created_at)}</small></div>
+        <div className="market-v2-audit-details"><small>Record #{item.id}</small>{item.details && Object.keys(item.details).length>0 && <small>{Object.entries(item.details).map(([key,value])=>key.replaceAll('_',' ')+': '+String(value)).join(' · ')}</small>}</div>
+      </article>)}
+      {!(data?.auditLog || []).length && <EmptyState title="No decisions recorded yet" detail="Seller approvals, product reviews, listing payment verification and plan changes will appear here."/>}
+    </div>
+  </div>;
+
+  const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications, audit: renderAudit };
 
   if (embedded) return <section className="market-v2-embedded">
     <div className="market-v2-embedded-head">
