@@ -5580,3 +5580,15 @@ footer{gap:18px;flex-wrap:wrap}
 
 .account-seller-order-history{display:flex;flex-direction:column;gap:3px;margin:5px 0 0 12px;padding-left:9px;border-left:2px solid #e7e1d5;color:#77796f;font-size:11px}
 .account-seller-order-history span{line-height:1.45}
+
+
+/* Seller payment verification state and next-step guidance */
+.seller-payment-review{display:grid;gap:6px;margin:14px 0 18px;padding:14px 16px;border:1px solid #e5d8c8;border-left:4px solid #a65c3d;border-radius:8px;background:#fbf7ef;color:#39372f}
+.seller-payment-review strong{font-size:12px;text-transform:capitalize}
+.seller-payment-review p{margin:0;color:#68645b;font-size:11px;line-height:1.65}
+.seller-payment-review small{color:#777064;font-size:10px;line-height:1.55}
+.seller-payment-review.approved{border-color:#c9dfd0;border-left-color:#367b53;background:#f1f8f3}
+.seller-payment-review.approved strong{color:#286344}
+.seller-payment-review.pending{border-left-color:#b27b36}
+.seller-payment-review.rejected{border-color:#ead0ca;border-left-color:#a23b31;background:#fff6f3}
+.seller-payment-review.rejected strong{color:#9c382f}
