@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         ms.phone AS seller_phone,
         CASE WHEN ms.status='approved' AND ms.payment_details_status='approved' THEN ms.payment_details ELSE '{}'::jsonb END AS seller_payment_details,
         (p.seller_id IS NOT NULL) AS marketplace_listing,
-        COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity,'price_kes',pv.price_kes) ORDER BY pv.size,pv.color)
+        COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity,'price_kes',CASE WHEN deal.discount_percent IS NOT NULL THEN ROUND(pv.price_kes*(100-deal.discount_percent)/100.0)::int ELSE pv.price_kes END,'original_price_kes',CASE WHEN deal.discount_percent IS NOT NULL THEN pv.price_kes ELSE NULL END) ORDER BY pv.size,pv.color)
           FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
       FROM products p
       LEFT JOIN LATERAL (
