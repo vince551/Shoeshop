@@ -93,8 +93,10 @@ function MarketplaceAdmin({ embedded = false }) {
       if (!response.ok) throw new Error(result.error || 'That action could not be completed.');
       await load(true);
       setNotice(success);
+      return true;
     } catch (e) {
       setError(e.message || 'That action could not be completed.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -228,7 +230,7 @@ function MarketplaceAdmin({ embedded = false }) {
           <label>Product allowance<input type="number" min="1" max="100000" step="1" value={newPlan.product_limit} onChange={e=>setNewPlan(v=>({...v,product_limit:e.target.value}))}/></label>
           <label>Duration (days)<input type="number" min="1" max="3650" step="1" value={newPlan.duration_days} onChange={e=>setNewPlan(v=>({...v,duration_days:e.target.value}))}/></label>
         </div>
-        <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy||!newPlan.name.trim()||newPlan.fee_kes===''||Number(newPlan.fee_kes)<0||Number(newPlan.product_limit)<1||Number(newPlan.duration_days)<1} onClick={async()=>{await action({action:'create-listing-plan',...newPlan},'New subscription plan created.');setNewPlan({name:'',fee_kes:'',product_limit:'20',duration_days:'30'});}}>Create subscription plan</button></div>
+        <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy||!newPlan.name.trim()||newPlan.fee_kes===''||Number(newPlan.fee_kes)<0||Number(newPlan.product_limit)<1||Number(newPlan.duration_days)<1} onClick={async()=>{const saved=await action({action:'create-listing-plan',...newPlan},'New subscription plan created.');if(saved)setNewPlan({name:'',fee_kes:'',product_limit:'20',duration_days:'30'});}}>Create subscription plan</button></div>
       </section>
       <div className="market-v2-plan-grid">{(data?.plans || []).map(p => {
         const draft=offerDrafts[p.code]||{},percent=Number(draft.percent ?? p.offer_percent ?? 0),start=draft.start ?? dateInput(p.offer_starts_at),end=draft.end ?? dateInput(p.offer_ends_at),effective=percent>0?Math.round(Number(planDrafts[p.code]??p.fee_kes)*(100-percent)/100):Number(planDrafts[p.code]??p.fee_kes);
