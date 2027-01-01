@@ -50,6 +50,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const [page, setPage] = useState(1);
   const [expandedSeller, setExpandedSeller] = useState(null);
   const [planDrafts, setPlanDrafts] = useState({});
+  const [offerDrafts, setOfferDrafts] = useState({});
   const [reviewNotes, setReviewNotes] = useState({});
   const pageSize = 8;
 
@@ -207,11 +208,33 @@ function MarketplaceAdmin({ embedded = false }) {
     </tbody></table></div>{!pagedRows.length && <EmptyState title="No seller orders found" detail="Seller order and payment updates will appear here after marketplace purchases." />}{pagedRows.length < filteredRows.length && <div className="market-v2-table-footer"><span>Showing {pagedRows.length} of {filteredRows.length}</span><button className="market-v2-button secondary" onClick={() => setPage(p => p + 1)}>Load more</button></div>}</div>
   </div>;
 
-  const renderPlans = () => <div className="market-v2-page">
-    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">SELLER MONETISATION</span><h2>Listing plans</h2><p>Set the fees sellers pay for listing access. Verified subscriptions keep their original expiry date.</p></div></div>
-    <div className="market-v2-plan-grid">{(data?.plans || []).filter(p => ['per_product', 'weekly', 'monthly', 'yearly'].includes(p.code)).map(p => <article className="market-v2-plan-card" key={p.code}><div className="market-v2-plan-top"><span>{p.billing_type === 'subscription' ? 'SUBSCRIPTION' : 'PAY PER LISTING'}</span><Status value={p.active ? 'active' : 'inactive'} /></div><h3>{p.name}</h3><p>{p.billing_type === 'subscription' ? 'Unlimited active listings for ' + p.duration_days + ' days.' : 'One approved product listing credit.'}</p><label>Price in KSh<input type="number" min="0" max="10000000" value={planDrafts[p.code] ?? p.fee_kes} onChange={e => setPlanDrafts(v => ({ ...v, [p.code]: e.target.value }))} /></label><div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy} onClick={() => action({ action: 'update-listing-plan', code: p.code, fee_kes: Number(planDrafts[p.code] ?? p.fee_kes), active: p.active }, 'Listing plan price updated.')}>Save price</button><button className="market-v2-button secondary" disabled={busy} onClick={() => action({ action: 'update-listing-plan', code: p.code, fee_kes: Number(planDrafts[p.code] ?? p.fee_kes), active: !p.active }, p.active ? 'Listing plan disabled.' : 'Listing plan enabled.')}>{p.active ? 'Disable plan' : 'Enable plan'}</button></div></article>)}</div>
-    <div className="market-v2-info-banner"><AlertCircle size={18} /><p>Plan changes apply to new payment requests. Existing verified subscriptions retain their recorded duration and expiry.</p></div>
-  </div>;
+  const renderPlans = () => {
+    const dateInput = value => value ? new Date(value).toISOString().slice(0,16) : '';
+    const planPayload = p => {
+      const draft = offerDrafts[p.code] || {};
+      return {action:'update-listing-plan',code:p.code,fee_kes:Number(planDrafts[p.code] ?? p.fee_kes),active:p.active,offer_percent:Number(draft.percent ?? p.offer_percent ?? 0),offer_starts_at:draft.start ?? dateInput(p.offer_starts_at),offer_ends_at:draft.end ?? dateInput(p.offer_ends_at)};
+    };
+    return <div className="market-v2-page">
+      <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">SELLER MONETISATION</span><h2>Listing plans & offers</h2><p>Set plan prices and schedule discounts that automatically start and expire.</p></div></div>
+      <div className="market-v2-plan-grid">{(data?.plans || []).filter(p => ['per_product', 'weekly', 'monthly', 'yearly'].includes(p.code)).map(p => {
+        const draft=offerDrafts[p.code]||{},percent=Number(draft.percent ?? p.offer_percent ?? 0),start=draft.start ?? dateInput(p.offer_starts_at),end=draft.end ?? dateInput(p.offer_ends_at),effective=percent>0?Math.round(Number(planDrafts[p.code]??p.fee_kes)*(100-percent)/100):Number(planDrafts[p.code]??p.fee_kes);
+        return <article className="market-v2-plan-card" key={p.code}>
+          <div className="market-v2-plan-top"><span>{p.billing_type === 'subscription' ? 'SUBSCRIPTION' : 'PAY PER LISTING'}</span><Status value={p.active ? 'active' : 'inactive'} /></div>
+          <h3>{p.name}</h3><p>{p.billing_type === 'subscription' ? 'Unlimited active listings for ' + p.duration_days + ' days.' : 'One approved product listing credit.'}</p>
+          <label>Regular price in KSh<input type="number" min="0" max="10000000" value={planDrafts[p.code] ?? p.fee_kes} onChange={e => setPlanDrafts(v => ({ ...v, [p.code]: e.target.value }))} /></label>
+          {p.billing_type==='subscription' && <div className="market-v2-offer-editor">
+            <strong>Limited-time offer</strong>
+            <label>Discount percentage<input type="number" min="0" max="90" value={percent} onChange={e=>setOfferDrafts(v=>({...v,[p.code]:{...v[p.code],percent:e.target.value}}))}/></label>
+            <label>Offer starts<input type="datetime-local" value={start} onChange={e=>setOfferDrafts(v=>({...v,[p.code]:{...v[p.code],start:e.target.value}}))}/></label>
+            <label>Offer ends<input type="datetime-local" value={end} onChange={e=>setOfferDrafts(v=>({...v,[p.code]:{...v[p.code],end:e.target.value}}))}/></label>
+            <small>{percent>0?<>Promotional price: <b>{money(effective)}</b> · {p.offer_active?'Offer currently live':'Offer scheduled or awaiting save'}</>:'No active discount configured.'}</small>
+          </div>}
+          <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy} onClick={()=>action(planPayload(p),'Plan pricing and promotional offer saved.')}>Save plan & offer</button><button className="market-v2-button secondary" disabled={busy} onClick={()=>action({...planPayload(p),active:!p.active},p.active?'Listing plan disabled.':'Listing plan enabled.')}>{p.active?'Disable plan':'Enable plan'}</button></div>
+        </article>;
+      })}</div>
+      <div className="market-v2-info-banner"><AlertCircle size={18} /><p>Offer prices apply only to new payments made during the scheduled period. Existing verified subscriptions keep their original expiry date. Paid subscriptions automatically publish eligible products without a second product-by-product approval.</p></div>
+    </div>;
+  };
 
   const renderNotifications = () => <div className="market-v2-page">
     <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ACTIVITY CENTRE</span><h2>Notifications</h2><p>Keep track of seller applications, listing payments and product submissions.</p></div><button className="market-v2-button secondary" disabled={busy || !Number(data?.adminNotificationCount)} onClick={() => action({ action: 'admin-notifications-read-all' }, 'All notifications marked as read.')}>Mark all as read</button></div>
