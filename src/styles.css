@@ -5459,3 +5459,10 @@ footer{gap:18px;flex-wrap:wrap}
 
 .product-reviews{grid-column:1/-1;border-top:1px solid #e7e2d9;margin-top:22px;padding-top:22px}.product-reviews-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px}.product-reviews-heading h4{font-size:22px;margin:5px 0}.product-reviews-heading>strong{font-size:13px}.product-reviews-heading small{color:#7c817a;font-weight:500}.product-review{padding:15px 0;border-top:1px solid #ece8e0}.product-review>div{display:flex;justify-content:space-between;gap:12px}.product-review>div span{color:#a56a32;letter-spacing:2px}.product-review>b{display:block;margin-top:7px}.product-review p,.product-review-empty{font-size:13px;line-height:1.65;color:#626b63;margin:7px 0}.product-review>small{font-size:11px;color:#82877f}.product-review-form{display:grid;gap:11px;background:#f6f4ef;padding:18px;border-radius:12px;margin-top:14px}.product-review-form h5{font-size:16px;margin:0}.product-review-form>p{font-size:12px;color:#6f766e;margin:0;line-height:1.5}.product-review-form label{display:grid;gap:6px;font-size:12px;font-weight:650}.product-review-form input,.product-review-form textarea,.product-review-form select{width:100%;border:1px solid #ddd8ce;border-radius:7px;background:#fff;padding:10px;font:inherit;font-size:13px;color:#292c27}.product-review-form textarea{min-height:90px;resize:vertical}.product-review-error{color:#a12d25;font-size:12px}.product-review-success{color:#267247;font-size:12px}
 @media(max-width:600px){.product-reviews-heading{align-items:start;flex-direction:column;gap:5px}.product-review-form{padding:14px}}
+
+
+/* Customer review summaries on catalogue cards */
+.shop-section .catalogue-rating{display:flex;align-items:center;gap:7px;padding:0 14px 9px;color:#77736a;font-size:10px;letter-spacing:0;text-transform:none;min-height:25px}
+.shop-section .catalogue-rating-stars{color:#a65c3d;letter-spacing:1px;font-size:12px}
+.shop-section .catalogue-rating strong{color:#292a24;font-size:11px;font-weight:700}
+@media(max-width:700px){.shop-section .catalogue-rating{padding:0 10px 8px;font-size:9px;gap:5px}.shop-section .catalogue-rating-stars{font-size:11px}}
