@@ -5466,3 +5466,19 @@ footer{gap:18px;flex-wrap:wrap}
 .shop-section .catalogue-rating-stars{color:#a65c3d;letter-spacing:1px;font-size:12px}
 .shop-section .catalogue-rating strong{color:#292a24;font-size:11px;font-weight:700}
 @media(max-width:700px){.shop-section .catalogue-rating{padding:0 10px 8px;font-size:9px;gap:5px}.shop-section .catalogue-rating-stars{font-size:11px}}
+
+
+/* Customer account review history */
+.account-review-list{display:grid;gap:12px;margin-top:16px}
+.account-review-item{border:1px solid #e1ddd3;background:#faf8f2;padding:16px;display:grid;gap:8px}
+.account-review-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.account-review-item-head>div{display:grid;gap:5px}
+.account-review-item-head>div>b{font:500 17px 'Playfair Display',serif;color:#292a24}
+.account-review-item-head>div>span{font-size:11px;color:#a65c3d;letter-spacing:.4px}
+.account-review-status{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;color:#7a7164}
+.account-review-status.approved{color:#286b4b}.account-review-status.rejected{color:#9c3d35}
+.account-review-item>strong{font-size:13px;color:#292a24}
+.account-review-item>p{font-size:12px;line-height:1.7;color:#68645b;margin:0}
+.account-review-item>small{font-size:10px;color:#898378}
+.account-review-item>a{display:inline-flex;align-items:center;gap:6px;color:#8e553a;font-size:11px;font-weight:700;text-decoration:none}
+@media(max-width:520px){.account-review-item{padding:13px}.account-review-item-head{flex-direction:column;gap:8px}}
