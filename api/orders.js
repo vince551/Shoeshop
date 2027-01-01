@@ -172,12 +172,14 @@ export default async function handler(req, res) {
       const orders = await sql`
         SELECT o.id,o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
           COALESCE(json_agg(json_build_object(
-            'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes
+            'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes,'sellerName',COALESCE(ms.display_name,'ShoeShop Store'),'marketplaceListing',(p.seller_id IS NOT NULL),'sellerFulfilmentStatus',so.status,'sellerPaymentStatus',so.payment_status,'deliveryMethod',so.delivery_method,'deliveryFeeKes',so.delivery_fee_kes,'deliveryArea',so.delivery_area,'deliveryNote',so.delivery_note,'courierName',so.courier_name,'trackingReference',so.tracking_reference,'dispatchedAt',so.dispatched_at,'deliveredAt',so.delivered_at,'collectionInstructions',so.collection_instructions,'sellerStatusHistory',COALESCE((SELECT json_agg(json_build_object('status',sh.status,'changedAt',sh.changed_at) ORDER BY sh.changed_at ASC,sh.id ASC) FROM marketplace_seller_order_history sh WHERE sh.seller_order_id=so.id),'[]'::json)
           )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items,
           COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC) FROM order_status_history h WHERE h.order_id=o.id),'[]'::json) AS status_history
         FROM orders o
         LEFT JOIN order_items i ON i.order_id=o.id
         LEFT JOIN products p ON p.id=i.product_id
+        LEFT JOIN marketplace_sellers ms ON ms.id=p.seller_id
+        LEFT JOIN marketplace_seller_orders so ON so.order_id=o.id AND so.seller_id=p.seller_id
         WHERE o.customer_user_id=${userId}
         GROUP BY o.id
         ORDER BY o.created_at DESC
@@ -239,18 +241,30 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'One or more cart items are invalid.' });
     }
 
+    const sellerDelivery = Array.isArray(body.sellerDelivery) ? body.sellerDelivery.map(choice => ({
+      seller_id: Number(choice?.sellerId),
+      method: clean(choice?.method, 30)
+    })) : [];
+    if (sellerDelivery.some(choice => !Number.isSafeInteger(choice.seller_id) || choice.seller_id < 1 || !['seller_delivery','collection'].includes(choice.method))) {
+      return res.status(400).json({ error: 'Choose a valid delivery arrangement for every independent seller.' });
+    }
+
     const userId = await getCustomerUserId(req);
     if (!userId) return res.status(401).json({ error: 'Please sign in or create a customer account before placing an order.' });
     const [result] = await sql`
-      SELECT place_shop_order(
+      SELECT place_shop_order_with_delivery(
         ${customerName},${phone},${deliveryLocation},
-        ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid
+        ${JSON.stringify(normalized)}::jsonb,${userId}::uuid,${idempotencyKey}::uuid,
+        ${JSON.stringify(sellerDelivery)}::jsonb
       ) AS order
     `;
     const [sellerPaymentRows] = await sql`
       SELECT COALESCE(json_agg(json_build_object(
-        'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',s.payment_details,'mpesaNumber',s.mpesa_number,
-        'contactPhone',s.phone,'amountKes',totals.amount_kes
+        'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',CASE WHEN s.payment_details_status='approved' THEN s.payment_details ELSE '{}'::jsonb END,'mpesaNumber',CASE WHEN s.payment_details_status='approved' THEN s.mpesa_number ELSE NULL END,
+        'contactPhone',s.phone,'amountKes',totals.amount_kes+COALESCE(so.delivery_fee_kes,0),
+        'productAmountKes',totals.amount_kes,'deliveryMethod',so.delivery_method,
+        'deliveryFeeKes',COALESCE(so.delivery_fee_kes,0),'deliveryArea',so.delivery_area,
+        'collectionInstructions',so.collection_instructions
       ) ORDER BY s.display_name),'[]'::json) AS seller_payments
       FROM marketplace_sellers s
       JOIN (
@@ -260,12 +274,18 @@ export default async function handler(req, res) {
         WHERE oi.order_id=${result.order.id} AND p.seller_id IS NOT NULL
         GROUP BY p.seller_id
       ) totals ON totals.seller_id=s.id
-      WHERE s.status='approved' AND s.payment_details_status='approved'
+      JOIN marketplace_seller_orders so ON so.order_id=${result.order.id} AND so.seller_id=s.id
+      WHERE s.status='approved'
     `;
 
+    const [deliveryTotals] = await sql`
+      SELECT COALESCE(SUM(delivery_fee_kes),0)::int AS delivery_total_kes
+      FROM marketplace_seller_orders WHERE order_id=${result.order.id}
+    `;
+    const deliveryTotalKes = Number(deliveryTotals?.delivery_total_kes)||0;
     return res.status(201).json({
-      message: 'Your order has been received and stock has been reserved. Marketplace sellers receive their product payments directly; delivery is arranged separately.',
-      order: result.order,
+      message: 'Your order has been received and stock has been reserved. Each marketplace seller receives their product and delivery payment directly; ShoeShop does not collect or split seller payments.',
+      order: {...result.order,deliveryTotalKes,totalKes:Number(result.order.subtotalKes||0)+deliveryTotalKes},
       sellerPayments: sellerPaymentRows?.seller_payments || []
     });
   } catch (error) {

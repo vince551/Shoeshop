@@ -2,8 +2,8 @@ name: Marketplace branch build
 on:
   push:
     branches:
-      - marketplace/multivendor-commission
-      - marketplace/styling-refresh
+      - main
+      - 'marketplace/**'
   pull_request:
     branches:
       - main
@@ -17,8 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
-        run: npm install
-      - name: Build storefront and seller dashboards
+        run: npm install --no-audit --no-fund
+      - name: Build storefront, seller and admin workspaces
         run: npm run build

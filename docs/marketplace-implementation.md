@@ -61,3 +61,8 @@ The migration was validated on an isolated temporary Neon branch. It has not bee
 - Customer order tracking shows seller payment confirmation and fulfilment updates.
 - Admin marketplace workspace contains no commission ledger or payout request controls.
 - No commission is created on customer product sales and ShoeShop never processes seller withdrawals.
+
+
+## Notification trigger repair
+
+Migration `048_fix_marketplace_notification_trigger_dispatch.sql` makes both seller and administrator notification functions dispatch by `TG_TABLE_NAME` before accessing table-specific `OLD` or `NEW` fields. This prevents cross-table record-field errors during seller application, product submission, order status and listing-payment operations. The migration was tested on the isolated marketplace QA branch, then applied to production Neon `main`. Both functions were verified as table-first dispatch and all ten expected triggers remained attached.
