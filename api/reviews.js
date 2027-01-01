@@ -10,7 +10,7 @@ export default async function handler(req,res){
       const userId=await getCustomerUserId(req);
       if(!userId)return res.status(401).json({error:'Sign in to view your reviews.'});
       try{
-        const reviews=await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.moderation_note,r.created_at,r.moderated_at,p.name AS product_name,p.slug AS product_slug,o.order_number
+        const reviews=await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.moderation_note,r.seller_response,r.seller_response_at,r.created_at,r.moderated_at,p.name AS product_name,p.slug AS product_slug,o.order_number
           FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
           WHERE r.customer_user_id=${userId} ORDER BY r.created_at DESC LIMIT 100`;
         return res.status(200).json({reviews});
@@ -19,8 +19,8 @@ export default async function handler(req,res){
     const slug=clean(req.query?.slug,180);
     if(!slug)return res.status(400).json({error:'Choose a product.'});
     try{
-      const reviews=await sql`SELECT r.id,r.customer_name,r.rating,r.review_title,r.review_body,r.created_at
-        FROM product_reviews r JOIN products p ON p.id=r.product_id
+      const reviews=await sql`SELECT r.id,r.customer_name,r.rating,r.review_title,r.review_body,r.seller_response,r.seller_response_at,s.display_name AS seller_name,r.created_at
+        FROM product_reviews r JOIN products p ON p.id=r.product_id LEFT JOIN marketplace_sellers s ON s.id=p.seller_id
         WHERE p.slug=${slug} AND p.active=TRUE AND r.status='approved'
         ORDER BY r.created_at DESC LIMIT 50`;
       const [summary]=await sql`SELECT COUNT(*)::int AS review_count,ROUND(AVG(r.rating),1)::numeric AS average_rating
