@@ -5493,3 +5493,27 @@ footer{gap:18px;flex-wrap:wrap}
 .seller-review-response>b{font-size:11px;color:#80543c}
 .seller-review-response p{margin:5px 0;font-size:12px;line-height:1.6}
 .seller-review-response small{font-size:10px;color:#888176}
+
+
+/* ShoeShop customer and seller message centre */
+.seller-message-form{display:grid;gap:9px;width:100%;margin-top:14px;padding:14px;border:1px solid #e3ded4;background:#fbfaf6}
+.seller-message-form h4{margin:0;font-size:15px;color:#292a24}
+.seller-message-form>p{margin:0;color:#77746b;font-size:11px;line-height:1.55}
+.seller-message-form textarea,.seller-message-conversation textarea{width:100%;min-height:76px;padding:10px;border:1px solid #dcd6ca;border-radius:7px;background:#fff;color:#292a24;font:inherit;font-size:12px;resize:vertical}
+.seller-message-thread{display:grid;gap:9px;max-height:310px;overflow:auto;padding:10px;background:#f3f0e9;border:1px solid #e6e0d5;border-radius:8px}
+.seller-message-bubble{max-width:88%;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid #e6e1d8}
+.seller-message-bubble.mine{justify-self:end;background:#292a24;color:#fff;border-color:#292a24}
+.seller-message-bubble>span{display:block;font-size:9px;font-weight:800;letter-spacing:.05em;opacity:.75}
+.seller-message-bubble p{margin:5px 0;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.seller-message-bubble small{font-size:9px;opacity:.65}
+.seller-message-inbox{display:grid;gap:7px;margin-top:14px}
+.seller-message-thread-item{display:grid;gap:5px;width:100%;padding:12px;text-align:left;border:1px solid #e5e0d7;background:#fbfaf6;color:#292a24;cursor:pointer}
+.seller-message-thread-item.active{border-color:#a65c3d;background:#f5eee6}
+.seller-message-thread-item strong{font-size:12px}
+.seller-message-thread-item span{font-size:11px;color:#6e6a60;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seller-message-thread-item small{font-size:9px;color:#888176}
+.seller-message-thread-item>b{font-size:10px;color:#8b4b30}
+.seller-message-conversation{display:grid;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #e8e2d8}
+.seller-message-conversation h4{margin:0;font-size:15px}
+.seller-message-conversation form{display:grid;gap:9px}
+@media(max-width:600px){.seller-message-bubble{max-width:96%}.seller-message-form{padding:11px}}
