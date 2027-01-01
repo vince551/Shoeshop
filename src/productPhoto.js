@@ -1,6 +1,6 @@
 export async function prepareProductPhoto(file) {
   if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    throw new Error('Choose a JPEG, PNG or WebP shoe photo. If your camera saves HEIC, change its format to JPEG in camera settings.');
+    throw new Error('This photo format is not supported. Set your camera to save photos as JPEG, then try again.');
   }
   if (file.size > 5 * 1024 * 1024) throw new Error('Choose a photo that is 5 MB or smaller.');
 
@@ -10,7 +10,7 @@ export async function prepareProductPhoto(file) {
     image.src = sourceUrl;
     await new Promise((resolve, reject) => {
       image.onload = resolve;
-      image.onerror = () => reject(new Error('Could not read that photo. Try another image.'));
+      image.onerror = () => reject(new Error('Could not open this photo on your device. Try saving it as JPG and upload again.'));
     });
     const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement('canvas');
@@ -22,19 +22,21 @@ export async function prepareProductPhoto(file) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-    // Seller API accepts at most 180 KB of decoded image data. Keep headroom
-    // for base64 rounding and request parsing by targeting 160 KB in the browser.
-    let blob = null;
-    for (let quality = 0.88; quality >= 0.32; quality -= 0.08) {
-      blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-      if (blob && blob.size <= 160 * 1024) break;
+    // Seller API accepts at most 180 KB of decoded image data.
+    const maxBytes = 160 * 1024;
+    let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.88));
+    if (!blob || blob.size > maxBytes) {
+      for (let quality = 0.80; quality >= 0.32; quality -= 0.08) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+        if (blob && blob.size <= maxBytes) break;
+      }
     }
 
-    // Older mobile browsers may not support WebP canvas encoding.
-    if (!blob) {
-      for (let quality = 0.82; quality >= 0.32; quality -= 0.08) {
+    // Fall back to JPEG if WebP encoding is unavailable or cannot meet the size target.
+    if (!blob || blob.size > maxBytes) {
+      for (let quality = 0.82; quality >= 0.28; quality -= 0.08) {
         blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-        if (blob && blob.size <= 160 * 1024) break;
+        if (blob && blob.size <= maxBytes) break;
       }
     }
     if (!blob || blob.size > 170 * 1024) {
