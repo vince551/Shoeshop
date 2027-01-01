@@ -211,6 +211,7 @@ function AuthPage(){
     <div className="customer-dashboard-stats">
      <a href="#customer-orders"><strong>{orders.length}</strong><span>Total orders</span></a>
      <a href="#customer-messages"><strong>{messageThreads.length}</strong><span>Seller conversations</span></a>
+     <a href="#customer-messages"><strong>{messageThreads.reduce((total,thread)=>total+Number(thread.unread_count||0),0)}</strong><span>Unread messages</span></a>
      <a href="#saved-favourites"><strong>{favorites.length}</strong><span>Saved items</span></a>
      <a href="#customer-reviews"><strong>{myReviews.length}</strong><span>Product reviews</span></a>
     </div>
