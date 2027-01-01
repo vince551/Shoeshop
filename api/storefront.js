@@ -11,7 +11,7 @@ export default async function handler(req,res) {
     return res.status(400).json({error:'Enter a valid seller storefront link.'});
   try {
     const [seller]=await sql`
-      SELECT id,store_slug,display_name,bio,phone,created_at
+      SELECT id,store_slug,display_name,bio,phone,delivery_settings,created_at
       FROM marketplace_sellers
       WHERE store_slug=${slug} AND status='approved'
       LIMIT 1
