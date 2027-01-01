@@ -21,7 +21,7 @@ export default async function handler(req,res){
       if(!await limitPublicRequest(req,res,{scope:'marketplace-messages-read',maxAttempts:60}))return;
       const conversationId=Number(req.query?.conversation_id||0);
       if(conversationId>0){
-        const [conversation]=await sql`SELECT c.id,c.customer_user_id,c.seller_id,c.product_id,c.status,p.name AS product_name,p.slug AS product_slug,s.display_name AS seller_name
+        const [conversation]=await sql`SELECT c.id,c.customer_user_id,c.seller_id,c.product_id,c.status,c.escalation_reason,c.escalated_at,c.closed_at,p.name AS product_name,p.slug AS product_slug,s.display_name AS seller_name
           FROM marketplace_conversations c JOIN products p ON p.id=c.product_id JOIN marketplace_sellers s ON s.id=c.seller_id
           WHERE c.id=${conversationId} AND ${role}='customer' AND c.customer_user_id=${userId}
           OR c.id=${conversationId} AND ${role}='seller' AND c.seller_id=${seller?.id||0} LIMIT 1`;
@@ -30,7 +30,7 @@ export default async function handler(req,res){
         const messages=await sql`SELECT id,sender_role,body,created_at,read_at FROM marketplace_messages WHERE conversation_id=${conversationId} ORDER BY created_at,id LIMIT 300`;
         return res.status(200).json({conversation,messages});
       }
-      const conversations=sellerMode?await sql`SELECT c.id,c.status,c.last_message_at,p.name AS product_name,p.slug AS product_slug,
+      const conversations=sellerMode?await sql`SELECT c.id,c.status,c.escalation_reason,c.escalated_at,c.closed_at,c.last_message_at,p.name AS product_name,p.slug AS product_slug,
         (SELECT body FROM marketplace_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC,m.id DESC LIMIT 1) AS last_message,
         (SELECT COUNT(*)::int FROM marketplace_messages m WHERE m.conversation_id=c.id AND m.sender_role='customer' AND m.read_at IS NULL) AS unread_count
         FROM marketplace_conversations c JOIN products p ON p.id=c.product_id WHERE c.seller_id=${seller.id} ORDER BY c.last_message_at DESC LIMIT 100`
@@ -42,9 +42,33 @@ export default async function handler(req,res){
       return res.status(200).json({conversations});
     }
     if(!await limitPublicRequest(req,res,{scope:'marketplace-messages-write',maxAttempts:25}))return;
-    const body=req.body||{},message=clean(body.message,2000);
-    if(!message)return res.status(400).json({error:'Write a message first.'});
+    const body=req.body||{};
     let conversationId=Number(body.conversation_id||0);
+    if(['close','reopen','escalate'].includes(body.action)){
+      if(!Number.isSafeInteger(conversationId)||conversationId<1)return res.status(400).json({error:'Choose a conversation.'});
+      const [thread]=await sql`SELECT id,seller_id,customer_user_id,status FROM marketplace_conversations WHERE id=${conversationId}
+        AND customer_user_id=${userId} AND ${role}='customer'
+        UNION ALL
+        SELECT id,seller_id,customer_user_id,status FROM marketplace_conversations WHERE id=${conversationId} AND seller_id=${seller?.id||0} AND ${role}='seller' LIMIT 1`;
+      if(!thread)return res.status(404).json({error:'Conversation not found.'});
+      if(body.action==='close'){
+        if(role!=='seller')return res.status(403).json({error:'Only the seller can close a conversation.'});
+        await sql`UPDATE marketplace_conversations SET status='closed',closed_at=NOW(),closed_by_role='seller',updated_at=NOW() WHERE id=${conversationId}`;
+      }else if(body.action==='reopen'){
+        await sql`UPDATE marketplace_conversations SET status='open',closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId}`;
+      }else{
+        const reason=clean(body.reason,500);
+        if(reason.length<8)return res.status(400).json({error:'Explain the issue in at least 8 characters.'});
+        if(thread.status==='escalated')return res.status(409).json({error:'This conversation has already been escalated.'});
+        await sql`UPDATE marketplace_conversations SET status='escalated',escalation_reason=${reason},escalated_at=NOW(),updated_at=NOW() WHERE id=${conversationId}`;
+        await sql`INSERT INTO marketplace_admin_notifications(notification_type,title,message,entity_type,entity_id)
+          VALUES('customer_support_escalation','Customer support escalation',${'Conversation #'+conversationId+' needs administrator attention: '+reason},'conversation',${conversationId})`;
+      }
+      const [updated]=await sql`SELECT id,status,escalation_reason,escalated_at,closed_at FROM marketplace_conversations WHERE id=${conversationId}`;
+      return res.status(200).json({conversation:updated,message:body.action==='escalate'?'Conversation escalated to ShoeShop support.':body.action==='close'?'Conversation closed.':'Conversation reopened.'});
+    }
+    const message=clean(body.message,2000);
+    if(!message)return res.status(400).json({error:'Write a message first.'});
     if(body.action==='start'&&!sellerMode){
       const slug=clean(body.product_slug,180);
       if(!slug)return res.status(400).json({error:'Choose a product to ask about.'});
@@ -63,9 +87,11 @@ export default async function handler(req,res){
       UNION ALL
       SELECT id FROM marketplace_conversations WHERE id=${conversationId} AND seller_id=${seller?.id||0} AND ${role}='seller' LIMIT 1`;
     if(!thread)return res.status(404).json({error:'Conversation not found.'});
+    const [state]=await sql`SELECT status FROM marketplace_conversations WHERE id=${conversationId}`;
+    if(state?.status==='closed')return res.status(409).json({error:'This conversation is closed. Reopen it before sending another message.'});
     const [created]=await sql`INSERT INTO marketplace_messages(conversation_id,sender_user_id,sender_role,body)
       VALUES(${conversationId},${userId},${role},${message}) RETURNING id,sender_role,body,created_at,read_at`;
-    await sql`UPDATE marketplace_conversations SET last_message_at=NOW(),updated_at=NOW(),status='open' WHERE id=${conversationId}`;
+    await sql`UPDATE marketplace_conversations SET last_message_at=NOW(),updated_at=NOW() WHERE id=${conversationId}`;
     return res.status(201).json({message:created,conversation_id:conversationId});
   }catch(error){console.error('Marketplace messaging error:',error);return res.status(500).json({error:'Unable to process this message right now.'});}
 }
