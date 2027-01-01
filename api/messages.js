@@ -53,14 +53,18 @@ export default async function handler(req,res){
       if(!thread)return res.status(404).json({error:'Conversation not found.'});
       if(body.action==='close'){
         if(role!=='seller')return res.status(403).json({error:'Only the seller can close a conversation.'});
-        await sql`UPDATE marketplace_conversations SET status='closed',closed_at=NOW(),closed_by_role='seller',updated_at=NOW() WHERE id=${conversationId}`;
+        if(thread.status==='escalated')return res.status(409).json({error:'Only ShoeShop support can resolve an escalated conversation.'});
+        if(thread.status==='closed')return res.status(409).json({error:'This conversation is already closed.'});
+        await sql`UPDATE marketplace_conversations SET status='closed',closed_at=NOW(),closed_by_role='seller',updated_at=NOW() WHERE id=${conversationId} AND status='open'`;
       }else if(body.action==='reopen'){
-        await sql`UPDATE marketplace_conversations SET status='open',closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId}`;
+        if(thread.status!=='closed')return res.status(409).json({error:'Only a closed conversation can be reopened.'});
+        await sql`UPDATE marketplace_conversations SET status='open',closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId} AND status='closed'`;
       }else{
         const reason=clean(body.reason,500);
         if(reason.length<8)return res.status(400).json({error:'Explain the issue in at least 8 characters.'});
         if(thread.status==='escalated')return res.status(409).json({error:'This conversation has already been escalated.'});
-        await sql`UPDATE marketplace_conversations SET status='escalated',escalation_reason=${reason},escalated_at=NOW(),updated_at=NOW() WHERE id=${conversationId}`;
+        if(thread.status==='closed')return res.status(409).json({error:'Reopen this conversation before escalating it.'});
+        await sql`UPDATE marketplace_conversations SET status='escalated',escalation_reason=${reason},escalated_at=NOW(),closed_at=NULL,closed_by_role=NULL,updated_at=NOW() WHERE id=${conversationId} AND status='open'`;
         await sql`INSERT INTO marketplace_admin_notifications(notification_type,title,message,entity_type,entity_id)
           VALUES('customer_support_escalation','Customer support escalation',${'Conversation #'+conversationId+' needs administrator attention: '+reason},'conversation',${conversationId})`;
       }
