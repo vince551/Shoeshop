@@ -260,7 +260,7 @@ export default async function handler(req, res) {
     `;
     const [sellerPaymentRows] = await sql`
       SELECT COALESCE(json_agg(json_build_object(
-        'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',s.payment_details,'mpesaNumber',s.mpesa_number,
+        'sellerId',s.id,'sellerName',s.display_name,'paymentDetails',CASE WHEN s.payment_details_status='approved' THEN s.payment_details ELSE '{}'::jsonb END,'mpesaNumber',CASE WHEN s.payment_details_status='approved' THEN s.mpesa_number ELSE NULL END,
         'contactPhone',s.phone,'amountKes',totals.amount_kes+COALESCE(so.delivery_fee_kes,0),
         'productAmountKes',totals.amount_kes,'deliveryMethod',so.delivery_method,
         'deliveryFeeKes',COALESCE(so.delivery_fee_kes,0),'deliveryArea',so.delivery_area,
@@ -275,7 +275,7 @@ export default async function handler(req, res) {
         GROUP BY p.seller_id
       ) totals ON totals.seller_id=s.id
       JOIN marketplace_seller_orders so ON so.order_id=${result.order.id} AND so.seller_id=s.id
-      WHERE s.status='approved' AND s.payment_details_status='approved'
+      WHERE s.status='approved'
     `;
 
     const [deliveryTotals] = await sql`
