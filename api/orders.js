@@ -278,9 +278,14 @@ export default async function handler(req, res) {
       WHERE s.status='approved' AND s.payment_details_status='approved'
     `;
 
+    const [deliveryTotals] = await sql`
+      SELECT COALESCE(SUM(delivery_fee_kes),0)::int AS delivery_total_kes
+      FROM marketplace_seller_orders WHERE order_id=${result.order.id}
+    `;
+    const deliveryTotalKes = Number(deliveryTotals?.delivery_total_kes)||0;
     return res.status(201).json({
-      message: 'Your order has been received and stock has been reserved. Marketplace sellers receive their product payments directly; delivery is arranged separately.',
-      order: result.order,
+      message: 'Your order has been received and stock has been reserved. Each marketplace seller receives their product and delivery payment directly; ShoeShop does not collect or split seller payments.',
+      order: {...result.order,deliveryTotalKes,totalKes:Number(result.order.subtotalKes||0)+deliveryTotalKes},
       sellerPayments: sellerPaymentRows?.seller_payments || []
     });
   } catch (error) {
