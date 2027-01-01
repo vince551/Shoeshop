@@ -5592,3 +5592,11 @@ footer{gap:18px;flex-wrap:wrap}
 .seller-payment-review.pending{border-left-color:#b27b36}
 .seller-payment-review.rejected{border-color:#ead0ca;border-left-color:#a23b31;background:#fff6f3}
 .seller-payment-review.rejected strong{color:#9c382f}
+
+
+/* Clear, copyable seller payment instructions in order confirmation */
+.seller-payment-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0;font-size:12px}
+.seller-payment-line b{overflow-wrap:anywhere}
+.seller-payment-line button{border:1px solid #d9d1c4;border-radius:5px;padding:4px 8px;background:#fff;color:#514b42;font-size:10px;font-weight:750;cursor:pointer}
+.seller-payment-line button:hover{border-color:#a65c3d;color:#8a4e34}
+.seller-payment-instructions{margin:8px 0;padding:9px 10px;border-radius:6px;background:#f6f2e9;color:#625b50;font-size:11px;line-height:1.6}
