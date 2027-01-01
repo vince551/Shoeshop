@@ -5555,3 +5555,11 @@ footer{gap:18px;flex-wrap:wrap}
 .customer-dashboard-nav a:hover,.customer-dashboard-nav a.active{background:#292a24;color:#fff}
 .customer-dashboard-overview~.account-orders{scroll-margin-top:78px}
 @media(max-width:620px){.customer-dashboard-welcome{align-items:flex-start;flex-direction:column;padding:20px}.customer-dashboard-welcome>a{width:100%;justify-content:center}.customer-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-dashboard-nav{margin:0 -2px}}
+
+/* Seller analytics line charts */
+.seller-trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.seller-trend-chart{min-width:0;padding:14px;border:1px solid #e8e3d9;border-radius:12px;background:#fffefa}
+.seller-trend-chart-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.seller-trend-chart-heading strong{font-size:14px;color:#292a24}
+.seller-trend-chart svg{max-width:100%;overflow:visible}
+@media(max-width:700px){.seller-trend-grid{grid-template-columns:1fr;gap:12px}.seller-trend-chart{padding:10px}}
