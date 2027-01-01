@@ -276,7 +276,7 @@ export default async function handler(req,res) {
       if(!Number.isSafeInteger(campaignId)||campaignId<1||!Number.isSafeInteger(productId)||productId<1||!Number.isInteger(discount)||discount<1||discount>90)
         return res.status(400).json({error:'Choose a product, campaign and valid discount.'});
       const [campaign]=await sql`SELECT id,name,minimum_discount_percent,maximum_discount_percent FROM marketplace_campaigns
-        WHERE id=${campaignId} AND seller_nominations_open=TRUE AND status IN ('draft','active') AND ends_at>NOW() AND starts_at<NOW()+interval '180 days' LIMIT 1`;
+        WHERE id=${campaignId} AND seller_nominations_open=TRUE AND status IN ('draft','active') AND ends_at>NOW() LIMIT 1`;
       if(!campaign)return res.status(404).json({error:'This campaign is not accepting nominations.'});
       if(discount<campaign.minimum_discount_percent||discount>campaign.maximum_discount_percent)return res.status(400).json({error:'Discount must be between '+campaign.minimum_discount_percent+'% and '+campaign.maximum_discount_percent+'% for this campaign.'});
       const [product]=await sql`SELECT id,name FROM products WHERE id=${productId} AND seller_id=${seller.id} AND active=TRUE AND listing_status='approved' AND listing_payment_status='paid' LIMIT 1`;
