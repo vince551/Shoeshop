@@ -5397,3 +5397,25 @@ footer{gap:18px;flex-wrap:wrap}
 .marketplace-invite .eyebrow{color:#d4a98c}
 .marketplace-invite .btn{flex:none}
 @media(max-width:700px){.catalog-channel-switch{grid-template-columns:1fr}.marketplace-invite{align-items:flex-start;flex-direction:column;padding:42px 7%;gap:20px}.marketplace-invite .btn{width:100%;justify-content:center}}
+
+
+/* Clear product and order ownership across ShoeShop's two selling channels */
+.seller-ownership-panel{display:grid;gap:7px;margin:14px 0;padding:15px;border:1px solid #dedbd2;border-radius:10px;background:#f7f4ec}
+.seller-ownership-panel.official{background:#f1f4ed;border-color:#d8e1d2}
+.seller-channel-kicker{font-size:9px;letter-spacing:1.4px;font-weight:700;color:#8b6248}
+.seller-ownership-panel strong{font-size:14px;color:#302e28}
+.seller-ownership-panel p{margin:0;color:#777064;font-size:11px;line-height:1.65}
+.seller-contact-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.account-channel-summary{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 6px}
+.account-channel-summary span{padding:8px 11px;border:1px solid #e5dfd5;border-radius:8px;background:#fffdf9;color:#6e665c;font-size:11px}
+.account-channel-summary b{color:#292a24;margin-right:4px}
+.account-channel-help{font-size:11px!important;margin:5px 0 13px;color:#81796e!important}
+.account-order-badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.account-channel-badge{padding:5px 8px;border-radius:5px;font-size:9px;font-weight:700;letter-spacing:.04em;background:#e9eee5;color:#49634d}
+.account-channel-badge.marketplace{background:#f3e9df;color:#86573d}
+.account-order-items p{display:grid;gap:4px}
+.account-line-owner{font-size:10px;color:#49634d}
+.account-line-owner.marketplace{color:#946044}
+.checkout-owner-official{color:#49634d!important}
+.checkout-owner-marketplace{color:#946044!important}
+@media(max-width:560px){.account-order-badges{justify-content:flex-start}.account-order-top{align-items:flex-start;flex-direction:column}}
