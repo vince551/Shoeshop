@@ -172,13 +172,14 @@ export default async function handler(req, res) {
       const orders = await sql`
         SELECT o.id,o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
           COALESCE(json_agg(json_build_object(
-            'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes,'sellerName',COALESCE(ms.display_name,'ShoeShop Store'),'marketplaceListing',(p.seller_id IS NOT NULL)
+            'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes,'sellerName',COALESCE(ms.display_name,'ShoeShop Store'),'marketplaceListing',(p.seller_id IS NOT NULL),'sellerFulfilmentStatus',so.status,'sellerPaymentStatus',so.payment_status,'sellerStatusHistory',COALESCE((SELECT json_agg(json_build_object('status',sh.status,'changedAt',sh.changed_at) ORDER BY sh.changed_at ASC,sh.id ASC) FROM marketplace_seller_order_history sh WHERE sh.seller_order_id=so.id),'[]'::json)
           )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items,
           COALESCE((SELECT json_agg(json_build_object('status',h.status,'changed_at',h.changed_at) ORDER BY h.changed_at ASC,h.id ASC) FROM order_status_history h WHERE h.order_id=o.id),'[]'::json) AS status_history
         FROM orders o
         LEFT JOIN order_items i ON i.order_id=o.id
         LEFT JOIN products p ON p.id=i.product_id
         LEFT JOIN marketplace_sellers ms ON ms.id=p.seller_id
+        LEFT JOIN marketplace_seller_orders so ON so.order_id=o.id AND so.seller_id=p.seller_id
         WHERE o.customer_user_id=${userId}
         GROUP BY o.id
         ORDER BY o.created_at DESC
