@@ -124,7 +124,7 @@ function MarketplaceAdmin() {
   const sellerOrders = data?.sellerOrders || [];
   const notifications = data?.adminNotifications || [];
   const pendingSellers = sellers.filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status)));
-  const pendingProducts = products.filter(p => !['approved', 'rejected'].includes(normal(p.listing_status)));
+  const pendingProducts = products.filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status)));
   const pendingPayments = payments.filter(p => !['paid', 'failed'].includes(normal(p.payment_status)));
   const awaitingSellerPayment = sellerOrders.filter(o => normal(o.payment_status) === 'pending' && normal(o.seller_status) !== 'cancelled');
 
@@ -148,7 +148,7 @@ function MarketplaceAdmin() {
       <Metric label="Seller applications" value={pendingSellers.length} detail="Waiting for your review" icon={Users} tone="copper" onClick={() => setTab('sellers')} />
       <Metric label="Products to review" value={pendingProducts.length} detail="Listings awaiting approval" icon={Package} onClick={() => setTab('products')} />
       <Metric label="Listing payments" value={pendingPayments.length} detail="References to verify" icon={CreditCard} onClick={() => setTab('payments')} />
-      <Metric label="Seller payments pending" value={awaitingSellerPayment.length} detail="Customers pay sellers directly" icon={Wallet} onClick={() => setTab('fulfilment')} />
+      <Metric label="Seller payments pending" value={awaitingSellerPayment.length} detail="Awaiting seller confirmation" icon={Wallet} onClick={() => setTab('fulfilment')} />
     </div>
     <div className="market-v2-overview-grid">
       <section className="market-v2-panel market-v2-priority">
