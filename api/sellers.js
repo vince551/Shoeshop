@@ -108,6 +108,7 @@ export default async function handler(req,res) {
       const campaignNominations = await sql`SELECT cp.id,cp.campaign_id,cp.product_id,cp.discount_percent,cp.status,cp.created_at,c.name AS campaign_name,c.starts_at,c.ends_at,p.name AS product_name
         FROM marketplace_campaign_products cp JOIN marketplace_campaigns c ON c.id=cp.campaign_id JOIN products p ON p.id=cp.product_id
         WHERE cp.seller_id=${seller.id} ORDER BY cp.created_at DESC LIMIT 100`;
+      const [unreadMessages] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_messages m JOIN marketplace_conversations c ON c.id=m.conversation_id WHERE c.seller_id=${seller.id} AND m.sender_role='customer' AND m.read_at IS NULL`;
       const sellerReviews = await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.seller_response,r.seller_response_at,r.created_at,r.customer_name,p.name AS product_name,p.slug AS product_slug,o.order_number
         FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
         WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
@@ -174,7 +175,7 @@ export default async function handler(req,res) {
       };
       const subscriptionUsage=subscription?products.filter(p=>['approved','pending_review'].includes(p.listing_status)).length:0;
       if(subscription) { subscription.used_slots=subscriptionUsage; subscription.remaining_slots=Math.max(0,Number(subscription.product_limit)-subscriptionUsage); }
-      return res.status(200).json({seller,packages,campaigns,campaignNominations,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,sellerReviews,unread_notifications:notificationCount?.unread_count||0});
+      return res.status(200).json({seller,packages,campaigns,campaignNominations,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,sellerReviews,unread_messages:unreadMessages?.unread_count||0,unread_notifications:notificationCount?.unread_count||0});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
