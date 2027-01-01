@@ -36,7 +36,9 @@ ShoeShop is a footwear storefront and approved-seller marketplace. Customers can
 
 ## Database migrations
 
-The repository contains ordered migrations `001_shop_settings.sql` through `044_direct_seller_payments.sql`. Review the production schema and applied migration history before applying any migration; never blindly replay migrations that may already be present.
+The repository contains ordered migrations `001_shop_settings.sql` through `048_fix_marketplace_notification_trigger_dispatch.sql`. Review the live Neon schema before applying any migration; never blindly replay migrations that may already be present.
+
+The production Neon `main` branch has been inspected and currently contains the schema objects introduced by migrations 044–047, including direct seller-order payment fields, seller payment profiles, variant-level prices and the marketplace administrator notification centre.
 
 Migration 044:
 - Adds a seller M-Pesa payment number.
@@ -44,7 +46,12 @@ Migration 044:
 - Adds a customer notification status for seller payment confirmation.
 - Disables the old marketplace commission and seller-payout triggers. Historical commission and payout tables are retained; they are no longer part of the active seller payment flow.
 
-Migration 044 has been tested on an isolated temporary Neon branch. It has **not** been applied to the production Neon main branch. Do not apply it to production or deploy code that depends on it until the production migration is explicitly approved and applied.
+Migration 048:
+- Replaces notification trigger functions with table-first dispatch.
+- Prevents a trigger fired by one table from reading `OLD`/`NEW` fields that belong to a different table.
+- Repairs the current production issue where product and seller operations can fail while the administrator notification trigger evaluates a field that does not exist on that table.
+
+Migration 048 is committed to the marketplace rebuild branch but has **not** been applied to production Neon. Apply and verify it on the production database only as an explicitly approved release step.
 
 ## M-Pesa handling
 
