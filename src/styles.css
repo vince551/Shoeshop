@@ -5482,3 +5482,14 @@ footer{gap:18px;flex-wrap:wrap}
 .account-review-item>small{font-size:10px;color:#898378}
 .account-review-item>a{display:inline-flex;align-items:center;gap:6px;color:#8e553a;font-size:11px;font-weight:700;text-decoration:none}
 @media(max-width:520px){.account-review-item{padding:13px}.account-review-item-head{flex-direction:column;gap:8px}}
+
+
+/* Seller replies to verified product reviews */
+.product-review-seller-response{margin:12px 0 0 14px;padding:12px 14px;border-left:3px solid #a65c3d;background:#f6f3ec;border-radius:0 8px 8px 0}
+.product-review-seller-response>b{font-size:11px;color:#80543c}
+.product-review-seller-response>p{margin:6px 0;color:#55564e;font-size:12px;line-height:1.65}
+.product-review-seller-response>small{font-size:10px;color:#888176}
+.seller-review-response{margin-top:10px;padding:11px 13px;border-left:3px solid #a65c3d;background:#f6f3ec}
+.seller-review-response>b{font-size:11px;color:#80543c}
+.seller-review-response p{margin:5px 0;font-size:12px;line-height:1.6}
+.seller-review-response small{font-size:10px;color:#888176}
