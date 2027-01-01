@@ -189,3 +189,11 @@
 .market-v2-support-actions textarea{width:100%;box-sizing:border-box;border:1px solid var(--market-border,#ddd5ca);border-radius:10px;padding:12px;font:inherit;resize:vertical;background:var(--market-surface,#fff);color:inherit}
 .market-v2-support-actions .market-v2-actions{justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:600px){.market-v2-support-case{padding:13px}.market-v2-support-head{flex-direction:column}.market-v2-support-message{max-width:95%}.market-v2-support-actions .market-v2-actions{display:grid;grid-template-columns:1fr 1fr}.market-v2-support-actions .market-v2-button{justify-content:center}}
+
+/* Admin marketplace trend charts */
+.market-v2-trend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 22px}
+.market-v2-trend-card{min-width:0}
+.market-v2-trend-card .market-v2-panel-heading{margin-bottom:8px}
+.market-v2-trend-card .market-v2-panel-heading p{margin:5px 0 0;color:var(--market-muted,#77796f);font-size:12px}
+.market-v2-trend-svg{display:block;width:100%;height:auto;overflow:visible;color:var(--market-ink,#34342f)}
+@media(max-width:760px){.market-v2-trend-grid{grid-template-columns:1fr;gap:12px}}
