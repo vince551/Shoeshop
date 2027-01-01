@@ -5538,3 +5538,20 @@ footer{gap:18px;flex-wrap:wrap}
 .customer-message-detail form{display:grid;gap:9px;margin:12px 0}.customer-message-detail textarea{width:100%;padding:11px;border:1px solid var(--line,#ddd);border-radius:8px;font:inherit;resize:vertical}
 .customer-message-detail>a{font-size:12px;color:inherit}
 @media(max-width:680px){.customer-message-layout{grid-template-columns:1fr}.customer-message-list{max-height:260px}.customer-message-detail{padding:10px}.customer-message-bubble{max-width:95%}}
+\n
+/* Customer portal dashboard navigation and overview */
+.customer-dashboard-overview{width:min(1120px,100%);margin:22px auto 0;display:grid;gap:16px}
+.customer-dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px;background:#292a24;color:#f8f5ee;border-radius:9px}
+.customer-dashboard-welcome>div>span{font-size:9px;font-weight:800;letter-spacing:1.6px;color:#d4ad8e}
+.customer-dashboard-welcome h2{font:500 clamp(23px,4vw,34px) 'Playfair Display',Georgia,serif;margin:8px 0}
+.customer-dashboard-welcome p{font-size:12px;color:#d5d0c6;margin:0;line-height:1.6}
+.customer-dashboard-welcome>a{display:inline-flex;align-items:center;gap:7px;padding:11px 14px;background:#f5f0e7;color:#292a24;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap}
+.customer-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.customer-dashboard-stats>a{display:grid;gap:5px;padding:17px;background:#fff;border:1px solid #e7e0d5;border-radius:8px;text-decoration:none;color:#292a24}
+.customer-dashboard-stats strong{font:500 27px 'Playfair Display',Georgia,serif}
+.customer-dashboard-stats span{font-size:10px;color:#777064}
+.customer-dashboard-nav{position:sticky;top:0;z-index:30;display:flex;gap:5px;overflow-x:auto;padding:9px;background:#f8f6f0;border:1px solid #e5dfd4;border-radius:8px;scrollbar-width:thin}
+.customer-dashboard-nav a{flex:none;padding:9px 12px;border-radius:5px;color:#655f55;text-decoration:none;font-size:10px;font-weight:750;white-space:nowrap}
+.customer-dashboard-nav a:hover,.customer-dashboard-nav a.active{background:#292a24;color:#fff}
+.customer-dashboard-overview~.account-orders{scroll-margin-top:78px}
+@media(max-width:620px){.customer-dashboard-welcome{align-items:flex-start;flex-direction:column;padding:20px}.customer-dashboard-welcome>a{width:100%;justify-content:center}.customer-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-dashboard-nav{margin:0 -2px}}
