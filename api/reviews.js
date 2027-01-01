@@ -6,6 +6,16 @@ const clean=(v,max=1200)=>String(v??'').trim().slice(0,max);
 export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method==='GET'){
+    if(String(req.query?.mine||'')==='1'){
+      const userId=await getCustomerUserId(req);
+      if(!userId)return res.status(401).json({error:'Sign in to view your reviews.'});
+      try{
+        const reviews=await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.moderation_note,r.created_at,r.moderated_at,p.name AS product_name,p.slug AS product_slug,o.order_number
+          FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
+          WHERE r.customer_user_id=${userId} ORDER BY r.created_at DESC LIMIT 100`;
+        return res.status(200).json({reviews});
+      }catch(e){console.error('Customer review history error:',e);return res.status(500).json({error:'Unable to load your reviews.'});}
+    }
     const slug=clean(req.query?.slug,180);
     if(!slug)return res.status(400).json({error:'Choose a product.'});
     try{
