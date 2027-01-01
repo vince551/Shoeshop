@@ -19,10 +19,10 @@ export default async function handler(req,res) {
     if(!seller)return res.status(404).json({error:'This seller storefront is unavailable.'});
     const products=await sql`
       SELECT p.id,p.slug,p.name,p.category,p.description,
-        CASE WHEN deal.discount_percent IS NOT NULL THEN ROUND((CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END)*(100-deal.discount_percent)/100.0)::int
+        CASE WHEN deal.discount_percent IS NOT NULL THEN ROUND(COALESCE(p.original_price_kes,p.price_kes)*(100-deal.discount_percent)/100.0)::int
           WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()
           THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,
-        CASE WHEN deal.discount_percent IS NOT NULL THEN (CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END) ELSE p.original_price_kes END AS original_price_kes,
+        CASE WHEN deal.discount_percent IS NOT NULL THEN COALESCE(p.original_price_kes,p.price_kes) ELSE p.original_price_kes END AS original_price_kes,
         p.promotion_starts_at,p.promotion_ends_at,
         ((p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) OR deal.discount_percent IS NOT NULL) AS promotion_active,
         deal.campaign_name,deal.discount_percent AS campaign_discount_percent,(deal.discount_percent IS NOT NULL) AS campaign_active,
