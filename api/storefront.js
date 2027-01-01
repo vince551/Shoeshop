@@ -11,7 +11,16 @@ export default async function handler(req,res) {
     return res.status(400).json({error:'Enter a valid seller storefront link.'});
   try {
     const [seller]=await sql`
-      SELECT id,store_slug,display_name,bio,phone,delivery_settings,created_at
+      SELECT id,store_slug,display_name,bio,phone,
+        jsonb_build_object(
+          'delivery_enabled',COALESCE((delivery_settings->>'delivery_enabled')::boolean,true),
+          'collection_enabled',COALESCE((delivery_settings->>'collection_enabled')::boolean,true),
+          'delivery_fee_kes',COALESCE((delivery_settings->>'delivery_fee_kes')::integer,0),
+          'free_delivery_from_kes',delivery_settings->'free_delivery_from_kes',
+          'delivery_areas',COALESCE(delivery_settings->'delivery_areas','[]'::jsonb),
+          'estimated_days_min',COALESCE((delivery_settings->>'estimated_days_min')::integer,1),
+          'estimated_days_max',COALESCE((delivery_settings->>'estimated_days_max')::integer,3)
+        ) AS delivery_settings,created_at
       FROM marketplace_sellers
       WHERE store_slug=${slug} AND status='approved'
       LIMIT 1
