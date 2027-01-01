@@ -50,6 +50,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const [page, setPage] = useState(1);
   const [expandedSeller, setExpandedSeller] = useState(null);
   const [planDrafts, setPlanDrafts] = useState({});
+  const [planLimitDrafts, setPlanLimitDrafts] = useState({});
   const [offerDrafts, setOfferDrafts] = useState({});
   const [reviewNotes, setReviewNotes] = useState({});
   const pageSize = 8;
@@ -212,7 +213,7 @@ function MarketplaceAdmin({ embedded = false }) {
     const dateInput = value => { if(!value)return ''; const d=new Date(value); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); };
     const planPayload = p => {
       const draft = offerDrafts[p.code] || {};
-      return {action:'update-listing-plan',code:p.code,fee_kes:Number(planDrafts[p.code] ?? p.fee_kes),active:p.active,offer_percent:Number(draft.percent ?? p.offer_percent ?? 0),offer_starts_at:(draft.start ?? dateInput(p.offer_starts_at))?new Date(draft.start ?? dateInput(p.offer_starts_at)).toISOString():null,offer_ends_at:(draft.end ?? dateInput(p.offer_ends_at))?new Date(draft.end ?? dateInput(p.offer_ends_at)).toISOString():null};
+      return {action:'update-listing-plan',code:p.code,fee_kes:Number(planDrafts[p.code] ?? p.fee_kes),product_limit:Number(planLimitDrafts[p.code] ?? p.product_limit ?? 1),active:p.active,offer_percent:Number(draft.percent ?? p.offer_percent ?? 0),offer_starts_at:(draft.start ?? dateInput(p.offer_starts_at))?new Date(draft.start ?? dateInput(p.offer_starts_at)).toISOString():null,offer_ends_at:(draft.end ?? dateInput(p.offer_ends_at))?new Date(draft.end ?? dateInput(p.offer_ends_at)).toISOString():null};
     };
     return <div className="market-v2-page">
       <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">SELLER MONETISATION</span><h2>Listing plans & offers</h2><p>Set plan prices and schedule discounts that automatically start and expire.</p></div></div>
@@ -220,8 +221,9 @@ function MarketplaceAdmin({ embedded = false }) {
         const draft=offerDrafts[p.code]||{},percent=Number(draft.percent ?? p.offer_percent ?? 0),start=draft.start ?? dateInput(p.offer_starts_at),end=draft.end ?? dateInput(p.offer_ends_at),effective=percent>0?Math.round(Number(planDrafts[p.code]??p.fee_kes)*(100-percent)/100):Number(planDrafts[p.code]??p.fee_kes);
         return <article className="market-v2-plan-card" key={p.code}>
           <div className="market-v2-plan-top"><span>{p.billing_type === 'subscription' ? 'SUBSCRIPTION' : 'PAY PER LISTING'}</span><Status value={p.active ? 'active' : 'inactive'} /></div>
-          <h3>{p.name}</h3><p>{p.billing_type === 'subscription' ? 'Unlimited active listings for ' + p.duration_days + ' days.' : 'One approved product listing credit.'}</p>
+          <h3>{p.name}</h3><p>{p.billing_type === 'subscription' ? (p.product_limit + ' product slots for ' + p.duration_days + ' days.') : 'One approved product listing credit.'}</p>
           <label>Regular price in KSh<input type="number" min="0" max="10000000" value={planDrafts[p.code] ?? p.fee_kes} onChange={e => setPlanDrafts(v => ({ ...v, [p.code]: e.target.value }))} /></label>
+          {p.billing_type==='subscription' && <label>Maximum products per subscription<input type="number" min="1" max="100000" step="1" value={planLimitDrafts[p.code] ?? p.product_limit} onChange={e=>setPlanLimitDrafts(v=>({...v,[p.code]:e.target.value}))}/></label>}
           {p.billing_type==='subscription' && <div className="market-v2-offer-editor">
             <strong>Limited-time offer</strong>
             <label>Discount percentage<input type="number" min="0" max="90" value={percent} onChange={e=>setOfferDrafts(v=>({...v,[p.code]:{...v[p.code],percent:e.target.value}}))}/></label>
@@ -232,7 +234,7 @@ function MarketplaceAdmin({ embedded = false }) {
           <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy} onClick={()=>action(planPayload(p),'Plan pricing and promotional offer saved.')}>Save plan & offer</button><button className="market-v2-button secondary" disabled={busy} onClick={()=>action({...planPayload(p),active:!p.active},p.active?'Listing plan disabled.':'Listing plan enabled.')}>{p.active?'Disable plan':'Enable plan'}</button></div>
         </article>;
       })}</div>
-      <div className="market-v2-info-banner"><AlertCircle size={18} /><p>Offer prices apply only to new payments made during the scheduled period. Existing verified subscriptions keep their original expiry date. Paid subscriptions automatically publish eligible products without a second product-by-product approval.</p></div>
+      <div className="market-v2-info-banner"><AlertCircle size={18} /><p>Offer prices apply only to new payments made during the scheduled period. Product allowances limit each seller's live and pending listings. Existing live listings are not removed when limits change; new listings are blocked when the allowance is full. Paid subscriptions automatically publish eligible products without a second product-by-product approval.</p></div>
     </div>;
   };
 
