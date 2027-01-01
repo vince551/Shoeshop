@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import {
   Activity, AlertCircle, ArrowDownRight, ArrowLeft, ArrowRight, Bell, Check,
   CheckCircle2, ChevronDown, CircleDollarSign, Clock3, CreditCard, LayoutDashboard,
