@@ -5419,3 +5419,5 @@ footer{gap:18px;flex-wrap:wrap}
 .checkout-owner-official{color:#49634d!important}
 .checkout-owner-marketplace{color:#946044!important}
 @media(max-width:560px){.account-order-badges{justify-content:flex-start}.account-order-top{align-items:flex-start;flex-direction:column}}
+
+.account-seller-order-state{display:block;font-size:10px;color:#7c695a}.account-seller-order-state b{font-weight:700;color:#81543b}
