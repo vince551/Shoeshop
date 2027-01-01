@@ -1,6 +1,6 @@
 export async function prepareProductPhoto(file) {
   if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    throw new Error('Choose a JPEG, PNG or WebP shoe photo.');
+    throw new Error('Choose a JPEG, PNG or WebP shoe photo. If your camera saves HEIC, change its format to JPEG in camera settings.');
   }
   if (file.size > 5 * 1024 * 1024) throw new Error('Choose a photo that is 5 MB or smaller.');
 
@@ -21,13 +21,24 @@ export async function prepareProductPhoto(file) {
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    // Seller API accepts at most 180 KB of decoded image data. Keep headroom
+    // for base64 rounding and request parsing by targeting 160 KB in the browser.
     let blob = null;
-    for (let quality = 0.88; quality >= 0.42; quality -= 0.1) {
+    for (let quality = 0.88; quality >= 0.32; quality -= 0.08) {
       blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-      if (blob && blob.size <= 220 * 1024) break;
+      if (blob && blob.size <= 160 * 1024) break;
     }
-    if (!blob || blob.size > 250 * 1024) {
-      throw new Error('This photo is still too large. Choose a smaller or more tightly cropped image.');
+
+    // Older mobile browsers may not support WebP canvas encoding.
+    if (!blob) {
+      for (let quality = 0.82; quality >= 0.32; quality -= 0.08) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (blob && blob.size <= 160 * 1024) break;
+      }
+    }
+    if (!blob || blob.size > 170 * 1024) {
+      throw new Error('This photo could not be compressed enough. Try a closer, smaller or more tightly cropped photo.');
     }
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
