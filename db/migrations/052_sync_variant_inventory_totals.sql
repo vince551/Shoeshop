@@ -1,6 +1,10 @@
 -- Keep the product-level stock total synchronized with per-size/per-colour inventory.
 -- Checkout and cancellation already decrement/restore product_variants atomically;
 -- this trigger keeps the parent product quantity accurate for seller/admin summaries.
+UPDATE public.products p
+SET stock_quantity = (SELECT COALESCE(SUM(v.stock_quantity),0)::INTEGER FROM public.product_variants v WHERE v.product_id=p.id)
+WHERE EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id=p.id);
+
 CREATE OR REPLACE FUNCTION public.sync_product_stock_from_variants()
 RETURNS trigger
 LANGUAGE plpgsql
