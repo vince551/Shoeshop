@@ -229,7 +229,7 @@ function AuthPage(){
     </form>
     {profileMessage&&<p className="admin-alert" role="status">{profileMessage}</p>}
    </div>
-   <div className="account-orders account-settings">
+   <div className="account-orders account-settings" id="customer-security">
     <div className="account-orders-head"><h2>Change password</h2><span>Secure your account</span></div>
     <form className="auth-form" onSubmit={updatePassword}>
      <label>Current password<div className="auth-password-field"><input required type={showCurrentPassword?'text':'password'} autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} placeholder="Enter current password"/><button type="button" className="auth-password-toggle" onClick={()=>setShowCurrentPassword(v=>!v)} aria-label={showCurrentPassword?'Hide password':'Show password'} aria-pressed={showCurrentPassword}>{showCurrentPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
