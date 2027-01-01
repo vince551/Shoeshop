@@ -5563,3 +5563,10 @@ footer{gap:18px;flex-wrap:wrap}
 .seller-trend-chart-heading strong{font-size:14px;color:#292a24}
 .seller-trend-chart svg{max-width:100%;overflow:visible}
 @media(max-width:700px){.seller-trend-grid{grid-template-columns:1fr;gap:12px}.seller-trend-chart{padding:10px}}
+
+/* Customer account order status summary */
+.account-order-status-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.account-order-status-summary span{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #e8e3d9;border-radius:12px;background:#fffefa}
+.account-order-status-summary b{font-size:21px;line-height:1.1;color:#282923;font-variant-numeric:tabular-nums}
+.account-order-status-summary small{font-size:11px;color:#77796f}
+@media(max-width:560px){.account-order-status-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.account-order-status-summary span{padding:10px}}
