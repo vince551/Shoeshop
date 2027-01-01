@@ -74,10 +74,10 @@
 .market-v2-finance-side small{display:block;margin-top:5px;color:#bfc0b5;font-size:9px;line-height:1.5}
 .market-v2-toolbar{display:flex;align-items:center;gap:11px;margin:0 0 17px}
 .market-v2-search{height:42px;flex:1;display:flex;align-items:center;gap:9px;padding:0 13px;border:1px solid var(--market-v2-line);border-radius:10px;background:#fffefa;color:#888b80}
-.market-v2-search input{width:100%;border:0;outline:0;background:transparent;color:#252820;font:500 11px inherit}
+.market-v2-search input{width:100%;border:0;outline:0;background:transparent;color:#252820;font-family:inherit;font-size:11px;font-weight:500}
 .market-v2-filter{height:42px;min-width:165px;position:relative;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--market-v2-line);border-radius:10px;background:#fffefa;color:#888b80}
 .market-v2-filter span{font-size:8px;font-weight:850;letter-spacing:.1em}
-.market-v2-filter select{width:100%;appearance:none;border:0;outline:0;background:transparent;color:#34382f;font:600 10px inherit}
+.market-v2-filter select{width:100%;appearance:none;border:0;outline:0;background:transparent;color:#34382f;font-family:inherit;font-size:10px;font-weight:600}
 .market-v2-filter svg{pointer-events:none}
 .market-v2-result-count{color:#898b82;font-size:10px;white-space:nowrap}
 .market-v2-table-panel{padding:0;overflow:hidden}
