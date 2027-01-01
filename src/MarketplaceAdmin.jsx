@@ -38,7 +38,7 @@ function EmptyState({ title, detail }) {
   return <div className="market-v2-empty"><span><CheckCircle2 size={22} /></span><strong>{title}</strong><p>{detail}</p></div>;
 }
 
-function MarketplaceAdmin() {
+function MarketplaceAdmin({ embedded = false }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -220,6 +220,18 @@ function MarketplaceAdmin() {
 
   const views = { overview: renderOverview, sellers: renderSellers, products: renderProducts, payments: renderPayments, fulfilment: renderFulfilment, plans: renderPlans, notifications: renderNotifications };
 
+  if (embedded) return <section className="market-v2-embedded">
+    <div className="market-v2-embedded-head">
+      <div><span className="market-v2-eyebrow">SHOESHOP MARKETPLACE</span><h2>Marketplace operations</h2><p>Seller network, catalogue approvals, listing access and seller fulfilment.</p></div>
+      <button className="market-v2-button secondary" onClick={() => load()} disabled={loading}><RefreshCw size={15}/> Refresh</button>
+    </div>
+    <nav className="market-v2-embedded-nav" aria-label="Marketplace sections">{nav.map(item => <button key={item.id} className={tab===item.id?'active':''} onClick={() => {setTab(item.id);setQuery('');setFilter('all')}}><item.icon size={16}/><span>{item.label}</span>{item.count>0&&<b>{item.count}</b>}</button>)}</nav>
+    {error && <div className="market-v2-alert error"><AlertCircle size={17}/>{error}<button onClick={()=>setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
+    {notice && <div className="market-v2-alert success"><CheckCircle2 size={17}/>{notice}<button onClick={()=>setNotice('')} aria-label="Dismiss message"><X size={16}/></button></div>}
+    {showSearch && <div className="market-v2-toolbar"><label className="market-v2-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={'Search '+currentTitle.toLowerCase()+'...'}/></label><label className="market-v2-filter"><span>STATUS</span><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{(tab==='sellers'?['pending','approved','rejected','suspended']:tab==='products'?['pending','approved','rejected','suspended']:tab==='payments'?['pending','paid','failed']:['pending','confirmed','processing','ready','completed','cancelled','paid']).map(v=><option key={v} value={v}>{statusText(v)}</option>)}</select><ChevronDown size={14}/></label><span className="market-v2-result-count">{filteredRows.length} records</span></div>}
+    {loading ? <div className="market-v2-loading"><span/><strong>Preparing marketplace operations…</strong><small>Loading seller, listing and payment records.</small></div> : data ? views[tab]() : <EmptyState title="Marketplace data unavailable" detail="Refresh the workspace or try again in a moment."/>}
+  </section>;
+
   return <main className="market-v2-shell">
     <aside className={'market-v2-sidebar ' + (mobileNav ? 'open' : '')}>
       <div className="market-v2-brand"><span className="market-v2-brand-mark"><Store size={21} /></span><div><strong>SHOESHOP</strong><small>MARKETPLACE ADMIN</small></div><button className="market-v2-mobile-close" onClick={() => setMobileNav(false)} aria-label="Close navigation"><X size={19} /></button></div>
@@ -241,4 +253,4 @@ function MarketplaceAdmin() {
   </main>;
 }
 
-createRoot(document.getElementById('root')).render(<MarketplaceAdmin/>);
+export default MarketplaceAdmin;
