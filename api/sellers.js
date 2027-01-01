@@ -28,8 +28,10 @@ export default async function handler(req,res) {
     if (!userId) return res.status(401).json({error:'Sign in to access the seller marketplace.'});
     if (req.method === 'GET') {
       const seller = await sellerFor(userId);
+      const campaigns = await sql`SELECT c.id,c.name,c.description,c.starts_at,c.ends_at,c.minimum_discount_percent,c.maximum_discount_percent
+        FROM marketplace_campaigns c WHERE c.seller_nominations_open=TRUE AND c.status IN ('draft','active') AND c.ends_at>NOW() ORDER BY c.starts_at ASC`;
       const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days,offer_percent,offer_starts_at,offer_ends_at,CASE WHEN offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW() THEN ROUND(fee_kes*(100-offer_percent)/100.0)::int ELSE fee_kes END AS effective_fee_kes,(offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW()) AS offer_active FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
-      if (!seller) return res.status(200).json({seller:null,packages,subscription:null});
+      if (!seller) return res.status(200).json({seller:null,packages,subscription:null,campaigns:[]});
       if (req.query?.report === '1') {
         const start = String(req.query.start || '').slice(0,10);
         const end = String(req.query.end || '').slice(0,10);
@@ -103,6 +105,9 @@ export default async function handler(req,res) {
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT ss.id,ss.plan_code,ss.started_at,ss.expires_at,ss.status,pkg.product_limit FROM marketplace_seller_subscriptions ss JOIN marketplace_listing_packages pkg ON pkg.code=ss.plan_code WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW() ORDER BY ss.expires_at DESC LIMIT 1`;
+      const campaignNominations = await sql`SELECT cp.id,cp.campaign_id,cp.product_id,cp.discount_percent,cp.status,cp.created_at,c.name AS campaign_name,c.starts_at,c.ends_at,p.name AS product_name
+        FROM marketplace_campaign_products cp JOIN marketplace_campaigns c ON c.id=cp.campaign_id JOIN products p ON p.id=cp.product_id
+        WHERE cp.seller_id=${seller.id} ORDER BY cp.created_at DESC LIMIT 100`;
       const sellerReviews = await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.seller_response,r.seller_response_at,r.created_at,r.customer_name,p.name AS product_name,p.slug AS product_slug,o.order_number
         FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
         WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
@@ -169,7 +174,7 @@ export default async function handler(req,res) {
       };
       const subscriptionUsage=subscription?products.filter(p=>['approved','pending_review'].includes(p.listing_status)).length:0;
       if(subscription) { subscription.used_slots=subscriptionUsage; subscription.remaining_slots=Math.max(0,Number(subscription.product_limit)-subscriptionUsage); }
-      return res.status(200).json({seller,packages,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,sellerReviews,unread_notifications:notificationCount?.unread_count||0});
+      return res.status(200).json({seller,packages,campaigns,campaignNominations,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,sellerReviews,unread_notifications:notificationCount?.unread_count||0});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -264,6 +269,25 @@ export default async function handler(req,res) {
       if(taxPin && !/^[A-Z0-9-]{4,40}$/.test(taxPin)) return res.status(400).json({error:'Enter a valid-looking tax PIN or leave it blank.'});
       const [updated]=await sql`UPDATE marketplace_sellers SET business_address=${businessAddress},tax_pin=${taxPin},receipt_logo_url=${receiptLogoUrl},receipt_footer=${receiptFooter},return_policy=${returnPolicy},updated_at=NOW() WHERE id=${seller.id} RETURNING id,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy`;
       return res.status(200).json({seller:updated,message:'Receipt settings saved.'});
+    }
+    if(body.action==='campaign-nomination'){
+      if(seller.status!=='approved')return res.status(403).json({error:'Your seller account must be approved to nominate products.'});
+      const campaignId=Number(body.campaign_id),productId=Number(body.product_id),discount=Number(body.discount_percent);
+      if(!Number.isSafeInteger(campaignId)||campaignId<1||!Number.isSafeInteger(productId)||productId<1||!Number.isInteger(discount)||discount<1||discount>90)
+        return res.status(400).json({error:'Choose a product, campaign and valid discount.'});
+      const [campaign]=await sql`SELECT id,name,minimum_discount_percent,maximum_discount_percent FROM marketplace_campaigns
+        WHERE id=${campaignId} AND seller_nominations_open=TRUE AND status IN ('draft','active') AND ends_at>NOW() AND starts_at<NOW()+interval '180 days' LIMIT 1`;
+      if(!campaign)return res.status(404).json({error:'This campaign is not accepting nominations.'});
+      if(discount<campaign.minimum_discount_percent||discount>campaign.maximum_discount_percent)return res.status(400).json({error:'Discount must be between '+campaign.minimum_discount_percent+'% and '+campaign.maximum_discount_percent+'% for this campaign.'});
+      const [product]=await sql`SELECT id,name FROM products WHERE id=${productId} AND seller_id=${seller.id} AND active=TRUE AND listing_status='approved' AND listing_payment_status='paid' LIMIT 1`;
+      if(!product)return res.status(404).json({error:'Choose one of your live, approved and paid listings.'});
+      const [nomination]=await sql`INSERT INTO marketplace_campaign_products(campaign_id,product_id,seller_id,discount_percent,status)
+        VALUES(${campaignId},${productId},${seller.id},${discount},'pending')
+        ON CONFLICT(campaign_id,product_id) DO UPDATE SET discount_percent=EXCLUDED.discount_percent,status='pending',reviewed_at=NULL,reviewed_by=NULL,updated_at=NOW()
+        WHERE marketplace_campaign_products.status IN ('rejected','withdrawn')
+        RETURNING id,campaign_id,product_id,discount_percent,status`;
+      if(!nomination)return res.status(409).json({error:'This product has already been nominated for this campaign.'});
+      return res.status(201).json({nomination,message:'Product nominated. It will join the campaign after administrator approval.'});
     }
     if(body.action==='review-response'){
       if(seller.status!=='approved')return res.status(403).json({error:'Your seller account must be approved to respond to reviews.'});
