@@ -261,6 +261,9 @@ export default async function handler(req,res) {
       if(!Number.isSafeInteger(id)||id<1||!['seller_delivery','courier','collection'].includes(method)||!Number.isSafeInteger(fee)||fee<0||fee>100000)
         return res.status(400).json({error:'Choose a valid delivery method and fee.'});
       if(method==='courier'&&(!courier||!reference))return res.status(400).json({error:'Enter the courier name and tracking reference.'});
+      const configured=seller.delivery_settings||{};
+      if(method==='collection'&&configured.collection_enabled===false)return res.status(409).json({error:'Customer collection is disabled in your delivery settings.'});
+      if(method!=='collection'&&configured.delivery_enabled===false)return res.status(409).json({error:'Seller delivery is disabled in your delivery settings.'});
       const [updated]=await sql`UPDATE marketplace_seller_orders so SET delivery_method=${method},delivery_fee_kes=${fee},delivery_area=${area},delivery_note=${note},courier_name=${method==='courier'?courier:null},tracking_reference=${method==='courier'?reference:null},collection_instructions=${method==='collection'?collection:null},updated_at=NOW()
         FROM orders o WHERE so.id=${id} AND so.seller_id=${seller.id} AND so.order_id=o.id AND so.payment_status='paid' AND so.status NOT IN ('cancelled','delivered')
         RETURNING so.id,so.order_id,so.delivery_method,so.delivery_fee_kes,so.delivery_area,so.delivery_note,so.courier_name,so.tracking_reference,so.collection_instructions`;
