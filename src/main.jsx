@@ -67,7 +67,7 @@ function App(){
  const categories=useMemo(()=>['All',...Array.from(new Set(catalogue.map(p=>p.category).filter(Boolean))).sort((a,b)=>a.localeCompare(b))],[catalogue]);
  const filtered=useMemo(()=>{
   const query=search.trim().toLowerCase();
-  const matches=catalogue.filter(p=>(catalogMode==='marketplace'?Boolean(p.marketplace_listing):!p.marketplace_listing)&&(category==='All'||p.category===category)&&(!flashDealsOnly||Boolean(p.campaign_active))&&(!query||(p.name+' '+p.category+' '+(p.desc||'')).toLowerCase().includes(query)));
+  const matches=catalogue.filter(p=>(catalogMode==='marketplace'?Boolean(p.marketplace_listing):!p.marketplace_listing)&&(category==='All'||p.category===category)&&(!flashDealsOnly||catalogMode!=='marketplace'||Boolean(p.campaign_active))&&(!query||(p.name+' '+p.category+' '+(p.desc||'')).toLowerCase().includes(query)));
   return [...matches].sort((a,b)=>{
    const priceA=a.variants?.length?Math.min(...a.variants.map(v=>Number(v.price_kes)||Number(a.price))):Number(a.price);const priceB=b.variants?.length?Math.min(...b.variants.map(v=>Number(v.price_kes)||Number(b.price))):Number(b.price);
    if(sortBy==='price-low')return priceA-priceB;
