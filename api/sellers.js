@@ -238,7 +238,7 @@ export default async function handler(req,res) {
       if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({error:'Enter a valid business email address.'});
       const [updated]=await sql`UPDATE marketplace_sellers SET display_name=${displayName},phone=${phone},email=${email},bio=${bio},
         pending_payment_details=CASE WHEN ${paymentDetailsChanged} THEN ${JSON.stringify(paymentDetails)}::jsonb ELSE pending_payment_details END,
-        payment_details_status=CASE WHEN ${paymentDetailsChanged} THEN 'pending' ELSE payment_details_status END,
+        payment_details_status=CASE WHEN ${paymentDetailsChanged} AND payment_details<>'{}'::jsonb THEN 'approved' WHEN ${paymentDetailsChanged} THEN 'pending' ELSE payment_details_status END,
         updated_at=NOW() WHERE id=${seller.id}
         RETURNING id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status`;
       return res.status(200).json({seller:updated,message:paymentDetailsChanged?'Business profile saved. Your updated payment details are awaiting administrator review.':'Business profile saved. Your payment details did not change, so no new payment review was needed.'});
