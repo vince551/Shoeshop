@@ -38,8 +38,7 @@ BEGIN
     END IF;
     SELECT p.id,p.slug,p.name,
       CASE WHEN deal.discount_percent IS NOT NULL
-        THEN ROUND((CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()
-          THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END)*(100-deal.discount_percent)/100.0)::int
+        THEN ROUND(COALESCE(p.original_price_kes,p.price_kes)*(100-deal.discount_percent)/100.0)::int
         WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()
           THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,
       deal.discount_percent AS campaign_discount,
@@ -99,8 +98,7 @@ BEGIN
   LOOP
     SELECT p.id,p.name,
       CASE WHEN deal.discount_percent IS NOT NULL
-        THEN ROUND((CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()
-          THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END)*(100-deal.discount_percent)/100.0)::int
+        THEN ROUND(COALESCE(p.original_price_kes,p.price_kes)*(100-deal.discount_percent)/100.0)::int
         WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()
           THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,
       deal.discount_percent AS campaign_discount,p.stock_quantity
