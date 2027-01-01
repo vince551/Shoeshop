@@ -24,7 +24,7 @@ export default async function handler(req,res) {
     if (!userId) return res.status(401).json({error:'Sign in to access the seller marketplace.'});
     if (req.method === 'GET') {
       const seller = await sellerFor(userId);
-      const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
+      const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days,offer_percent,offer_starts_at,offer_ends_at,CASE WHEN offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW() THEN ROUND(fee_kes*(100-offer_percent)/100.0)::int ELSE fee_kes END AS effective_fee_kes,(offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW()) AS offer_active FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages,subscription:null});
       if (req.query?.report === '1') {
         const start = String(req.query.start || '').slice(0,10);
@@ -206,13 +206,13 @@ export default async function handler(req,res) {
 
     if(body.action==='listing-payment') {
       const code=clean(body.package_code,40);
-      const [pack]=await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days FROM marketplace_listing_packages WHERE code=${code} AND active=TRUE`;
+      const [pack]=await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days,CASE WHEN offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW() THEN ROUND(fee_kes*(100-offer_percent)/100.0)::int ELSE fee_kes END AS effective_fee_kes,(offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW()) AS offer_active FROM marketplace_listing_packages WHERE code=${code} AND active=TRUE`;
       if(!pack) return res.status(400).json({error:'Choose an available listing plan.'});
       if(pack.billing_type==='one_time') {
         const [activeSub]=await sql`SELECT id FROM marketplace_seller_subscriptions WHERE seller_id=${seller.id} AND status='active' AND expires_at>NOW() LIMIT 1`;
         if(activeSub) return res.status(409).json({error:'Your subscription already covers unlimited listings. You do not need to pay per product until it expires.'});
       }
-      const [payment]=await sql`INSERT INTO marketplace_listing_payments(seller_id,package_code,amount_kes) VALUES(${seller.id},${pack.code},${pack.fee_kes}) RETURNING id,package_code,amount_kes,payment_status,created_at`;
+      const [payment]=await sql`INSERT INTO marketplace_listing_payments(seller_id,package_code,amount_kes) VALUES(${seller.id},${pack.code},${pack.effective_fee_kes}) RETURNING id,package_code,amount_kes,payment_status,created_at`;
       return res.status(201).json({payment,paybill_phone:'+254718896349',message:pack.billing_type==='subscription'?'Send the exact subscription amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code. The subscription starts after administrator verification.':'Send the exact per-product amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code for administrator verification.'});
     }
     if(body.action==='submit-reference') {
