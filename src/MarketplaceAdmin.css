@@ -7,7 +7,7 @@
 .market-v2-brand small{display:block;margin-top:4px;color:#b7b7ad;font-size:9px;letter-spacing:.16em;font-weight:700}
 .market-v2-workspace-label{margin:27px 10px 12px;color:#999b91;font-size:9px;letter-spacing:.17em;font-weight:800}
 .market-v2-sidebar nav{display:grid;gap:5px}
-.market-v2-sidebar nav button,.market-v2-sidebar-bottom a,.market-v2-sidebar-bottom button{width:100%;min-height:45px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#d5d5cb;text-align:left;text-decoration:none;font:600 12px inherit;cursor:pointer;transition:background .18s,color .18s}
+.market-v2-sidebar nav button,.market-v2-sidebar-bottom a,.market-v2-sidebar-bottom button{width:100%;min-height:45px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#d5d5cb;text-align:left;text-decoration:none;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .18s,color .18s}
 .market-v2-sidebar nav button:hover,.market-v2-sidebar-bottom a:hover,.market-v2-sidebar-bottom button:hover{background:#ffffff12;color:#fff}
 .market-v2-sidebar nav button.active{background:#b66d4d;color:white;box-shadow:0 8px 20px #0002}
 .market-v2-sidebar nav button span{flex:1}
@@ -95,7 +95,7 @@
 .market-v2-status.waiting{background:#f8f0df;color:#92702f}.market-v2-status.waiting i{background:#c3973c}
 .market-v2-status.bad{background:#f7e8e5;color:#a34e43}.market-v2-status.bad i{background:#bf5b4d}
 .market-v2-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.market-v2-button{min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid transparent;border-radius:8px;font:750 9px inherit;white-space:nowrap;cursor:pointer;transition:transform .16s,background .16s}
+.market-v2-button{min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid transparent;border-radius:8px;font-family:inherit;font-size:9px;font-weight:750;white-space:nowrap;cursor:pointer;transition:transform .16s,background .16s}
 .market-v2-button:hover:not(:disabled){transform:translateY(-1px)}
 .market-v2-button:disabled{opacity:.45;cursor:not-allowed}
 .market-v2-button.primary{background:#292b25;color:#fff}
