@@ -33,7 +33,15 @@ export default async function handler(req, res) {
         COALESCE(ms.display_name,'ShoeShop Store') AS seller_name,
         ms.phone AS seller_phone,
         CASE WHEN ms.status='approved' AND ms.payment_details_status='approved' THEN ms.payment_details ELSE '{}'::jsonb END AS seller_payment_details,
-        CASE WHEN ms.status='approved' THEN ms.delivery_settings ELSE '{"delivery_enabled":true,"collection_enabled":true,"delivery_fee_kes":0,"delivery_areas":[]}'::jsonb END AS seller_delivery_settings,
+        CASE WHEN ms.status='approved' THEN jsonb_build_object(
+           'delivery_enabled',COALESCE((ms.delivery_settings->>'delivery_enabled')::boolean,true),
+           'collection_enabled',COALESCE((ms.delivery_settings->>'collection_enabled')::boolean,true),
+           'delivery_fee_kes',COALESCE((ms.delivery_settings->>'delivery_fee_kes')::integer,0),
+           'free_delivery_from_kes',ms.delivery_settings->'free_delivery_from_kes',
+           'delivery_areas',COALESCE(ms.delivery_settings->'delivery_areas','[]'::jsonb),
+           'estimated_days_min',COALESCE((ms.delivery_settings->>'estimated_days_min')::integer,1),
+           'estimated_days_max',COALESCE((ms.delivery_settings->>'estimated_days_max')::integer,3)
+         ) ELSE '{"delivery_enabled":true,"collection_enabled":true,"delivery_fee_kes":0,"delivery_areas":[]}'::jsonb END AS seller_delivery_settings,
         (p.seller_id IS NOT NULL) AS marketplace_listing,
         COALESCE((SELECT json_agg(json_build_object('id',pv.id,'size',pv.size,'color',pv.color,'color_hex',pv.color_hex,'stock_quantity',pv.stock_quantity,'price_kes',CASE WHEN deal.discount_percent IS NOT NULL THEN ROUND(pv.price_kes*(100-deal.discount_percent)/100.0)::int ELSE pv.price_kes END,'original_price_kes',CASE WHEN deal.discount_percent IS NOT NULL THEN pv.price_kes ELSE NULL END) ORDER BY pv.size,pv.color)
           FROM product_variants pv WHERE pv.product_id=p.id),'[]'::json) AS variants
