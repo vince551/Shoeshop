@@ -5546,7 +5546,7 @@ footer{gap:18px;flex-wrap:wrap}
 .customer-dashboard-welcome h2{font:500 clamp(23px,4vw,34px) 'Playfair Display',Georgia,serif;margin:8px 0}
 .customer-dashboard-welcome p{font-size:12px;color:#d5d0c6;margin:0;line-height:1.6}
 .customer-dashboard-welcome>a{display:inline-flex;align-items:center;gap:7px;padding:11px 14px;background:#f5f0e7;color:#292a24;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap}
-.customer-dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.customer-dashboard-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .customer-dashboard-stats>a{display:grid;gap:5px;padding:17px;background:#fff;border:1px solid #e7e0d5;border-radius:8px;text-decoration:none;color:#292a24}
 .customer-dashboard-stats strong{font:500 27px 'Playfair Display',Georgia,serif}
 .customer-dashboard-stats span{font-size:10px;color:#777064}
