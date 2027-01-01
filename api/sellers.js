@@ -103,6 +103,9 @@ export default async function handler(req,res) {
       const notifications = await sql`SELECT id,notification_type,title,message,entity_type,entity_id,read_at,created_at FROM marketplace_seller_notifications WHERE seller_id=${seller.id} ORDER BY created_at DESC LIMIT 50`;
       const [notificationCount] = await sql`SELECT COUNT(*)::int AS unread_count FROM marketplace_seller_notifications WHERE seller_id=${seller.id} AND read_at IS NULL`;
       const [subscription] = await sql`SELECT ss.id,ss.plan_code,ss.started_at,ss.expires_at,ss.status,pkg.product_limit FROM marketplace_seller_subscriptions ss JOIN marketplace_listing_packages pkg ON pkg.code=ss.plan_code WHERE ss.seller_id=${seller.id} AND ss.status='active' AND ss.expires_at>NOW() ORDER BY ss.expires_at DESC LIMIT 1`;
+      const sellerReviews = await sql`SELECT r.id,r.rating,r.review_title,r.review_body,r.status,r.seller_response,r.seller_response_at,r.created_at,r.customer_name,p.name AS product_name,p.slug AS product_slug,o.order_number
+        FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
+        WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.gallery_images,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
       const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
@@ -166,7 +169,7 @@ export default async function handler(req,res) {
       };
       const subscriptionUsage=subscription?products.filter(p=>['approved','pending_review'].includes(p.listing_status)).length:0;
       if(subscription) { subscription.used_slots=subscriptionUsage; subscription.remaining_slots=Math.max(0,Number(subscription.product_limit)-subscriptionUsage); }
-      return res.status(200).json({seller,packages,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,unread_notifications:notificationCount?.unread_count||0});
+      return res.status(200).json({seller,packages,products,orders,payments,earnings,analytics:analyticsPayload,subscription,notifications,sellerReviews,unread_notifications:notificationCount?.unread_count||0});
     }
 
     if (!await limitPublicRequest(req,res,{scope:'seller-marketplace',maxAttempts:20})) return;
@@ -261,6 +264,17 @@ export default async function handler(req,res) {
       if(taxPin && !/^[A-Z0-9-]{4,40}$/.test(taxPin)) return res.status(400).json({error:'Enter a valid-looking tax PIN or leave it blank.'});
       const [updated]=await sql`UPDATE marketplace_sellers SET business_address=${businessAddress},tax_pin=${taxPin},receipt_logo_url=${receiptLogoUrl},receipt_footer=${receiptFooter},return_policy=${returnPolicy},updated_at=NOW() WHERE id=${seller.id} RETURNING id,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy`;
       return res.status(200).json({seller:updated,message:'Receipt settings saved.'});
+    }
+    if(body.action==='review-response'){
+      if(seller.status!=='approved')return res.status(403).json({error:'Your seller account must be approved to respond to reviews.'});
+      const reviewId=Number(body.review_id),response=clean(body.response,1200);
+      if(!Number.isSafeInteger(reviewId)||reviewId<1||!response)return res.status(400).json({error:'Write a response before saving.'});
+      if(response.length>1200)return res.status(400).json({error:'Your response must be 1,200 characters or fewer.'});
+      const [updated]=await sql`UPDATE product_reviews r SET seller_response=${response},seller_response_at=NOW(),seller_response_by=${seller.id}
+        FROM products p WHERE r.id=${reviewId} AND r.product_id=p.id AND p.seller_id=${seller.id} AND r.status='approved'
+        RETURNING r.id,r.seller_response,r.seller_response_at`;
+      if(!updated)return res.status(404).json({error:'Only approved reviews for your own products can receive a seller response.'});
+      return res.status(200).json({review:updated,message:'Your response has been published.'});
     }
     if(seller.status!=='approved') return res.status(403).json({error:seller.status==='suspended'?'Your seller account is suspended. Contact the administrator.':'Your seller application must be approved before you can list products.'});
 
