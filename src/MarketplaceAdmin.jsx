@@ -232,7 +232,7 @@ function MarketplaceAdmin({ embedded = false }) {
         </div>
         <div className="market-v2-plan-actions"><button className="market-v2-button primary" disabled={busy||!newPlan.name.trim()||newPlan.fee_kes===''||Number(newPlan.fee_kes)<0||Number(newPlan.product_limit)<1||Number(newPlan.duration_days)<1} onClick={async()=>{const saved=await action({action:'create-listing-plan',...newPlan},'New subscription plan created.');if(saved)setNewPlan({name:'',fee_kes:'',product_limit:'20',duration_days:'30'});}}>Create subscription plan</button></div>
       </section>
-      <div className="market-v2-plan-grid">{(data?.plans || []).map(p => {
+      <div className="market-v2-plan-grid">{(data?.plans || []).filter(p => p.billing_type==='subscription' || p.code==='per_product').map(p => {
         const draft=offerDrafts[p.code]||{},percent=Number(draft.percent ?? p.offer_percent ?? 0),start=draft.start ?? dateInput(p.offer_starts_at),end=draft.end ?? dateInput(p.offer_ends_at),effective=percent>0?Math.round(Number(planDrafts[p.code]??p.fee_kes)*(100-percent)/100):Number(planDrafts[p.code]??p.fee_kes);
         return <article className="market-v2-plan-card" key={p.code}>
           <div className="market-v2-plan-top"><span>{p.billing_type === 'subscription' ? 'SUBSCRIPTION' : 'PAY PER LISTING'}</span><Status value={p.active ? 'active' : 'inactive'} /></div>
