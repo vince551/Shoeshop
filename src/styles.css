@@ -5577,3 +5577,6 @@ footer{gap:18px;flex-wrap:wrap}
 .customer-escalation-form textarea{width:100%;min-height:88px;resize:vertical;padding:11px 12px;border:1px solid #d8d0c3;border-radius:9px;background:#fff;color:#292a24;font:inherit;font-size:14px}
 .customer-escalation-form textarea:focus{outline:2px solid #b28b4d;outline-offset:1px}
 .customer-escalation-form .customer-message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+.account-seller-order-history{display:flex;flex-direction:column;gap:3px;margin:5px 0 0 12px;padding-left:9px;border-left:2px solid #e7e1d5;color:#77796f;font-size:11px}
+.account-seller-order-history span{line-height:1.45}
