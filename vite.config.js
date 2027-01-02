@@ -7,7 +7,8 @@ export default defineConfig({
       input: {
         storefront: resolve(process.cwd(), 'index.html'),
         seller: resolve(process.cwd(), 'seller.html'),
-        marketplaceAdmin: resolve(process.cwd(), 'marketplace-admin.html')
+        marketplaceAdmin: resolve(process.cwd(), 'marketplace-admin.html'),
+        account: resolve(process.cwd(), 'account.html')
       }
     }
   }

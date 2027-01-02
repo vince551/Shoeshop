@@ -13,7 +13,7 @@ const validProductImage = value => !value || /^https:\/\//i.test(value) || (/^da
 const productGallery = value => Array.isArray(value) ? value : [];
 
 async function sellerFor(userId) {
-  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy,store_slug,delivery_settings FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
+  const [seller] = await sql`SELECT id,user_id,display_name,phone,mpesa_number,payment_details,pending_payment_details,payment_details_status,email,bio,status,terms_version,terms_accepted_at,created_at,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy,receipt_design,store_slug,delivery_settings FROM marketplace_sellers WHERE user_id=${userId} LIMIT 1`;
   return seller || null;
 }
 
@@ -304,9 +304,15 @@ export default async function handler(req,res) {
       const receiptLogoUrl=clean(body.receipt_logo_url,205000);
       const receiptFooter=clean(body.receipt_footer,240);
       const returnPolicy=clean(body.return_policy,500);
+      const layout=body.receipt_layout==='A4'?'A4':'80mm';
+      const accent=String(body.receipt_accent||'#173b2b').trim();
+      const heading=clean(body.receipt_heading||'CUSTOMER RECEIPT',60);
+      const validAccent=/^#[0-9a-fA-F]{6}$/.test(accent);
       const validLogoUrl=!receiptLogoUrl||/^https:\/\//i.test(receiptLogoUrl); const validLogoUpload=/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(receiptLogoUrl)&&receiptLogoUrl.length<=205000; if(!validLogoUrl&&!validLogoUpload) return res.status(400).json({error:'Upload a PNG, JPG or WebP logo up to 150 KB, or use a secure HTTPS image URL.'});
+      if(!validAccent) return res.status(400).json({error:'Choose a valid receipt accent colour.'});
       if(taxPin && !/^[A-Z0-9-]{4,40}$/.test(taxPin)) return res.status(400).json({error:'Enter a valid-looking tax PIN or leave it blank.'});
-      const [updated]=await sql`UPDATE marketplace_sellers SET business_address=${businessAddress},tax_pin=${taxPin},receipt_logo_url=${receiptLogoUrl},receipt_footer=${receiptFooter},return_policy=${returnPolicy},updated_at=NOW() WHERE id=${seller.id} RETURNING id,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy`;
+      const receiptDesign={layout,accent,heading};
+      const [updated]=await sql`UPDATE marketplace_sellers SET business_address=${businessAddress},tax_pin=${taxPin},receipt_logo_url=${receiptLogoUrl},receipt_footer=${receiptFooter},return_policy=${returnPolicy},receipt_design=${JSON.stringify(receiptDesign)}::jsonb,updated_at=NOW() WHERE id=${seller.id} RETURNING id,business_address,tax_pin,receipt_logo_url,receipt_footer,return_policy,receipt_design`;
       return res.status(200).json({seller:updated,message:'Receipt settings saved.'});
     }
     if(body.action==='campaign-nomination'){
