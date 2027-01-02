@@ -1,0 +1,26 @@
+/* Landing hero: use the transparent shoe asset as a clean cut-out */
+.marketplace-hero-image-main{
+  inset:0 8% 0 0;
+  overflow:visible;
+  background:transparent;
+  box-shadow:none;
+}
+.marketplace-hero-image-main img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  display:block;
+  mix-blend-mode:normal;
+  filter:drop-shadow(0 24px 24px rgba(0,0,0,.34));
+}
+.marketplace-hero-image-secondary{
+  z-index:2;
+}
+.marketplace-hero-stamp{
+  z-index:3;
+}
+@media(max-width:650px){
+  .marketplace-hero-image-main{inset:0 10% 0 0;}
+  .marketplace-hero-image-secondary{width:38%;height:40%;}
+}
