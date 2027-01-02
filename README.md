@@ -38,9 +38,9 @@ ShoeShop is a footwear storefront and approved-seller marketplace. Customers can
 
 ## Database migrations
 
-The repository contains ordered migrations `001_shop_settings.sql` through `065_validate_seller_delivery_areas.sql`. Migration files are split between `db/migrations/` and `migrations/`. Review the live Neon schema before applying any migration; never blindly replay migrations that may already be present.
+The repository contains ordered migrations `001_shop_settings.sql` through `066_unique_marketplace_payment_references.sql`. Migration files are split between `db/migrations/` and `migrations/`. Review the live Neon schema before applying any migration; never blindly replay migrations that may already be present.
 
-Production Neon `main` contains migrations 044–047 (direct seller payments, seller payment profiles, variant-level prices and administrator notifications) and migration 048 (safe table-first notification trigger dispatch). Migrations 049–065 have also been applied to production Neon `main` and verified.
+Production Neon `main` contains migrations 044–047 (direct seller payments, seller payment profiles, variant-level prices and administrator notifications) and migration 048 (safe table-first notification trigger dispatch). Migrations 049–065 have also been applied to production Neon `main` and verified. Migration 066 is included in the current release branch and has been validated on the isolated marketplace QA branch; it has not yet been applied to production.
 
 The later migrations add:
 - Marketplace administrator audit logging.
@@ -56,9 +56,9 @@ Migration 052 reconciled the parent stock total for one existing variant-based p
 
 ## M-Pesa handling
 
-ShoeShop's seller listing/subscription payments are separate from customer purchases. Sellers send their plan payment to the ShoeShop M-Pesa number shown in the seller dashboard and submit the transaction code for administrator verification. This is a manual Send Money workflow, not an STK Push.
+ShoeShop's seller listing/subscription payments use the configured central ShoeShop PayBill and a unique `SUB-...` account reference. ShoeShop-owned product purchases use the same PayBill with an `ORD-...` reference. Both flows use manual administrator verification until Daraja confirmation is configured.
 
-For marketplace purchases, the customer pays the seller directly. Seller payment confirmation is recorded in the seller's dashboard; ShoeShop never holds the seller's product-sale funds.
+For independent marketplace seller products, the customer pays each seller directly using the seller's approved payment details. Seller payment confirmation is recorded in the seller's dashboard; ShoeShop never holds the seller's product-sale funds. Payment references are globally unique across ShoeShop orders, listing fees/subscriptions and direct seller orders.
 
 ## API routes
 
