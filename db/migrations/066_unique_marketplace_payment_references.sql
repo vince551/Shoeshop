@@ -46,8 +46,7 @@ SELECT UPPER(BTRIM(payment_reference)),'marketplace_listing_payments',id
 FROM public.marketplace_listing_payments WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
 UNION ALL
 SELECT UPPER(BTRIM(payment_reference)),'marketplace_seller_orders',id
-FROM public.marketplace_seller_orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
-ON CONFLICT (normalized_reference) DO NOTHING;
+FROM public.marketplace_seller_orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL;
 
 DROP TRIGGER IF EXISTS orders_payment_reference_registry ON public.orders;
 CREATE TRIGGER orders_payment_reference_registry
