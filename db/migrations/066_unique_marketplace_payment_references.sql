@@ -39,14 +39,23 @@ $$;
 -- Backfill first. A duplicate would abort the migration rather than silently
 -- allow an ambiguous payment reference.
 INSERT INTO public.marketplace_payment_reference_registry(normalized_reference,source_table,source_id)
-SELECT UPPER(BTRIM(payment_reference)),'orders',id
-FROM public.orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
-UNION ALL
-SELECT UPPER(BTRIM(payment_reference)),'marketplace_listing_payments',id
-FROM public.marketplace_listing_payments WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
-UNION ALL
-SELECT UPPER(BTRIM(payment_reference)),'marketplace_seller_orders',id
-FROM public.marketplace_seller_orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL;
+SELECT refs.normalized_reference,refs.source_table,refs.source_id
+FROM (
+  SELECT UPPER(BTRIM(payment_reference)) AS normalized_reference,'orders'::TEXT AS source_table,id AS source_id
+  FROM public.orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
+  UNION ALL
+  SELECT UPPER(BTRIM(payment_reference)),'marketplace_listing_payments'::TEXT,id
+  FROM public.marketplace_listing_payments WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
+  UNION ALL
+  SELECT UPPER(BTRIM(payment_reference)),'marketplace_seller_orders'::TEXT,id
+  FROM public.marketplace_seller_orders WHERE NULLIF(BTRIM(payment_reference),'') IS NOT NULL
+) refs
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.marketplace_payment_reference_registry existing
+  WHERE existing.normalized_reference=refs.normalized_reference
+    AND existing.source_table=refs.source_table
+    AND existing.source_id=refs.source_id
+);
 
 DROP TRIGGER IF EXISTS orders_payment_reference_registry ON public.orders;
 CREATE TRIGGER orders_payment_reference_registry
