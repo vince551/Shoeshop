@@ -56,9 +56,14 @@ The migration was validated on an isolated temporary Neon branch. It has not bee
 - Seller listing/subscription payments are paid to ShoeShop and manually verified by an administrator.
 - Customers see seller-specific payment numbers and seller-specific totals at checkout.
 - Each seller can confirm only their own seller-order payment and must record a transaction reference.
+- Payment references are globally unique across ShoeShop-owned orders, listing/subscription payments and direct seller orders.
+- ShoeShop admin payment controls apply only to ShoeShop-owned products; M-Pesa confirmations require a transaction reference.
+- Seller payment confirmation and customer cancellation lock the parent order in a consistent order; a paid seller order cannot be cancelled without resolving its refund.
+- Cancelling an unpaid marketplace order also closes its seller fulfilment rows and records their status history while releasing reserved stock once.
 - Seller cannot confirm payment on a cancelled seller order.
 - Seller can accept a paid order, prepare it, mark it ready and confirm delivery.
 - Customer order tracking shows seller payment confirmation and fulfilment updates.
+- Admin analytics separates ShoeShop-owned confirmed revenue from seller-direct paid sales.
 - Admin marketplace workspace contains no commission ledger or payout request controls.
 - No commission is created on customer product sales and ShoeShop never processes seller withdrawals.
 
