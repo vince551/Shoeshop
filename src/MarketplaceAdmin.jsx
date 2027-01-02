@@ -163,7 +163,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const pendingSellers = sellers.filter(s => !['approved', 'rejected', 'suspended'].includes(normal(s.status)));
   const pendingProducts = products.filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status)));
   const pendingPayments = payments.filter(p => !['paid', 'failed'].includes(normal(p.payment_status)));
-  const awaitingSellerPayment = sellerOrders.filter(o => normal(o.payment_status) === 'pending' && normal(o.seller_status) !== 'cancelled');
+  const awaitingSellerPayment = sellerOrders.filter(o => ['pending','failed'].includes(normal(o.payment_status)) && normal(o.seller_status) !== 'cancelled');
   const subscriptionHealth = data?.subscriptionHealth || {};
   const expiringSubscriptions = data?.expiringSubscriptions || [];
   const payoutRequests = data?.payoutRequests || [];
@@ -176,7 +176,7 @@ function MarketplaceAdmin({ embedded = false }) {
     if (tab === 'sellers') rows = sellers.filter(s => (!q || [s.display_name, s.email, s.phone, s.status].some(v => String(v || '').toLowerCase().includes(q))) && (filter === 'all' || normal(s.status) === filter));
     if (tab === 'products') rows = products.filter(p => (!q || [p.name, p.category, p.seller_name, p.listing_status].some(v => String(v || '').toLowerCase().includes(q))) && (filter === 'all' || normal(p.listing_status) === filter));
     if (tab === 'payments') rows = payments.filter(p => (!q || [p.display_name, p.package_name, p.payment_reference, p.payment_status].some(v => String(v || '').toLowerCase().includes(q))) && (filter === 'all' || normal(p.payment_status) === filter));
-    if (tab === 'fulfilment') rows = sellerOrders.filter(o => (!q || [o.order_number, o.seller_name, o.customer_name, o.phone, o.payment_reference].some(v => String(v || '').toLowerCase().includes(q))) && (filter === 'all' || normal(o.seller_status) === filter || normal(o.payment_status) === filter));
+    if (tab === 'fulfilment') rows = sellerOrders.filter(o => (!q || [o.order_number, o.seller_name, o.customer_name, o.phone, o.payment_reference, o.refund_reference].some(v => String(v || '').toLowerCase().includes(q))) && (filter === 'all' || normal(o.seller_status) === filter || normal(o.payment_status) === filter));
     return rows;
   }, [tab, query, filter, sellers, products, payments, sellerOrders]);
 
