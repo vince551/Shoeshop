@@ -74,6 +74,7 @@ function MarketplaceAdmin({ embedded = false }) {
   const [offerDrafts, setOfferDrafts] = useState({});
   const [reviewNotes, setReviewNotes] = useState({});
   const [supportDrafts,setSupportDrafts]=useState({});
+  const [refundDrafts,setRefundDrafts]=useState({});
   const [newCampaign,setNewCampaign]=useState(()=>{const start=new Date(Date.now()+86400000),end=new Date(Date.now()+8*86400000);const local=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);return{name:'',description:'',starts_at:local(start),ends_at:local(end),minimum_discount_percent:'5',maximum_discount_percent:'70'};});
   const pageSize = 8;
 
@@ -119,6 +120,13 @@ function MarketplaceAdmin({ embedded = false }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const recordSellerRefund = async order => {
+    const reference=String(refundDrafts[order.id]||'').trim().toUpperCase();
+    if(reference.length<6){setError('Enter the M-Pesa refund transaction reference.');return;}
+    const ok=await action({action:'seller-order-refund',seller_order_id:order.id,refund_reference:reference,note:'Seller refund independently confirmed by ShoeShop administrator.'},'Seller refund recorded and customer notified.');
+    if(ok)setRefundDrafts(current=>({...current,[order.id]:''}));
   };
 
   const logout = async () => {
@@ -272,10 +280,10 @@ function MarketplaceAdmin({ embedded = false }) {
   </div>;
 
   const renderFulfilment = () => <div className="market-v2-page">
-    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ORDER OPERATIONS</span><h2>Seller orders</h2><p>Monitor seller fulfilment and payment confirmations without handling seller funds.</p></div><span className="market-v2-summary-chip">{awaitingSellerPayment.length} awaiting payment confirmation · {sellerOrders.filter(o=>o.delivery_delayed).length} delayed fulfilments</span></div>
+    <div className="market-v2-page-heading"><div><span className="market-v2-eyebrow">ORDER OPERATIONS</span><h2>Seller orders</h2><p>Monitor seller fulfilment and payment confirmations without handling seller funds. Record a refund only after confirming the seller has returned the customer's money.</p></div><span className="market-v2-summary-chip">{awaitingSellerPayment.length} awaiting payment confirmation · {sellerOrders.filter(o=>o.delivery_delayed).length} delayed fulfilments</span></div>
     <div className="market-v2-info-banner"><ShieldCheck size={18} /><p>Customers pay each seller directly. Sellers confirm receipt in their own M-Pesa accounts; ShoeShop does not collect, hold, split or pay out these product-sale funds.</p></div>
-    <div className="market-v2-panel market-v2-table-panel"><div className="market-v2-table-scroll"><table><thead><tr><th>Order</th><th>Seller</th><th>Customer</th><th>Fulfilment</th><th>Delivery</th><th>Direct payment</th><th>Reference</th><th>Order date</th></tr></thead><tbody>
-    {pagedRows.map(o => <tr key={o.id}><td><strong>{o.order_number}</strong></td><td>{o.seller_name}</td><td><strong>{o.customer_name}</strong><small>{o.phone}</small></td><td><Status value={o.seller_status} /></td><td>{o.delivery_method? <><strong>{o.delivery_method==='collection'?'Collection':o.delivery_method==='courier'?'Courier':'Seller delivery'}</strong><small>{o.delivery_area||'Area not recorded'} · {money(o.delivery_fee_kes||0)}</small>{o.courier_name&&<small>{o.courier_name} · {o.tracking_reference||'No reference'}</small>}{o.delivery_delayed&&<small style={{color:'#b45309',fontWeight:700}}>Delayed · beyond seller estimate ({o.estimated_days_max} days)</small>}</>:'Not arranged yet'}</td><td><Status value={o.payment_status} /></td><td>{o.payment_reference || 'Awaiting seller confirmation'}</td><td>{dateTime(o.created_at)}</td></tr>)}
+    <div className="market-v2-panel market-v2-table-panel"><div className="market-v2-table-scroll"><table><thead><tr><th>Order</th><th>Seller</th><th>Customer</th><th>Fulfilment</th><th>Delivery</th><th>Direct payment</th><th>Reference</th><th>Refund</th><th>Order date</th></tr></thead><tbody>
+    {pagedRows.map(o => <tr key={o.id}><td><strong>{o.order_number}</strong></td><td>{o.seller_name}</td><td><strong>{o.customer_name}</strong><small>{o.phone}</small></td><td><Status value={o.seller_status} /></td><td>{o.delivery_method? <><strong>{o.delivery_method==='collection'?'Collection':o.delivery_method==='courier'?'Courier':'Seller delivery'}</strong><small>{o.delivery_area||'Area not recorded'} · {money(o.delivery_fee_kes||0)}</small>{o.courier_name&&<small>{o.courier_name} · {o.tracking_reference||'No reference'}</small>}{o.delivery_delayed&&<small style={{color:'#b45309',fontWeight:700}}>Delayed · beyond seller estimate ({o.estimated_days_max} days)</small>}</>:'Not arranged yet'}</td><td><Status value={o.payment_status} /></td><td>{o.payment_reference || 'Awaiting seller confirmation'}</td><td>{normal(o.payment_status)==='paid'?<div style={{minWidth:190,display:'grid',gap:6}}><input aria-label={'Refund reference for '+o.order_number} value={refundDrafts[o.id]||''} onChange={e=>setRefundDrafts(v=>({...v,[o.id]:e.target.value}))} placeholder="M-Pesa refund code" style={{minWidth:0,width:'100%',padding:'8px',border:'1px solid #d8d2c7',borderRadius:7}}/><button className="market-v2-button secondary" disabled={busy||String(refundDrafts[o.id]||'').trim().length<6} onClick={()=>recordSellerRefund(o)}>Record refund</button></div>:normal(o.payment_status)==='refunded'?<><Status value="refunded"/><small>{o.refund_reference||'Refund recorded'}</small></>:'—'}</td><td>{dateTime(o.created_at)}</td></tr>)}
     </tbody></table></div>{!pagedRows.length && <EmptyState title="No seller orders found" detail="Seller order and payment updates will appear here after marketplace purchases." />}{pagedRows.length < filteredRows.length && <div className="market-v2-table-footer"><span>Showing {pagedRows.length} of {filteredRows.length}</span><button className="market-v2-button secondary" onClick={() => setPage(p => p + 1)}>Load more</button></div>}</div>
   </div>;
 
