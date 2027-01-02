@@ -361,7 +361,7 @@ export default async function handler(req,res) {
     if(body.action==='submit-reference') {
       const id=Number(body.payment_id), reference=clean(body.payment_reference,80).toUpperCase();
       if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter a valid payment and M-Pesa transaction code.'});
-      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
+      const [payment]=await sql`UPDATE marketplace_listing_payments SET payment_reference=${reference},payment_method='mpesa',payment_status='pending' WHERE id=${id} AND seller_id=${seller.id} AND payment_status<>'paid' RETURNING id,payment_status,payment_reference`;
       if(!payment) return res.status(404).json({error:'Listing payment was not found or has already been verified.'});
       return res.status(200).json({payment,message:'Payment reference submitted. The administrator must verify it before your product can be published.'});
     }
@@ -462,7 +462,7 @@ export default async function handler(req,res) {
       const updated=outcome.seller_order;
       try { await sendCustomerOrderPush(updated.order_id,updated.id,status); }
       catch(pushError) { console.error('Customer order push dispatch failed:',pushError); }
-      return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked by seller. The administrator must complete the marketplace order before the seller balance is released.':'Seller order status updated.'});
+      return res.status(200).json({seller_order:updated,message:status==='delivered'?'Delivery marked successfully. The customer can now see the updated delivery status in order tracking.':'Seller order status updated.'});
     }
     return res.status(400).json({error:'Unknown seller action.'});
   } catch(error) {
