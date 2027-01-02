@@ -84,9 +84,6 @@ BEGIN
   IF p_payment_method IS NOT NULL AND p_payment_method NOT IN ('manual_later','cash','bank_transfer','mpesa_manual') THEN
     RAISE EXCEPTION 'Invalid payment method.' USING ERRCODE='22023';
   END IF;
-  IF p_payment_status='paid' AND p_payment_method NOT IN ('cash','bank_transfer','mpesa_manual') THEN
-    RAISE EXCEPTION 'Select a confirmed payment method before recording payment as paid.' USING ERRCODE='22023';
-  END IF;
   IF length(COALESCE(p_payment_reference,''))>120 OR length(COALESCE(p_payment_note,''))>500 THEN
     RAISE EXCEPTION 'Payment reference or note is too long.' USING ERRCODE='22023';
   END IF;
@@ -94,6 +91,14 @@ BEGIN
   SELECT id,order_number,status,payment_status,payment_method,payment_reference,payment_recorded_at,payment_note
   INTO v_order FROM public.orders WHERE id=p_order_id FOR UPDATE;
   IF NOT FOUND THEN RETURN NULL; END IF;
+
+  IF p_payment_status='paid' AND COALESCE(p_payment_method,v_order.payment_method) NOT IN ('cash','bank_transfer','mpesa_manual') THEN
+    RAISE EXCEPTION 'Select a confirmed payment method before recording payment as paid.' USING ERRCODE='22023';
+  END IF;
+  IF p_payment_status='paid' AND COALESCE(p_payment_method,v_order.payment_method)='mpesa_manual'
+     AND length(BTRIM(COALESCE(p_payment_reference,'')))<6 THEN
+    RAISE EXCEPTION 'Enter a valid M-Pesa transaction reference before recording payment.' USING ERRCODE='22023';
+  END IF;
 
   IF p_payment_status IN ('paid','refunded') THEN
     SELECT COALESCE(SUM(oi.line_total_kes),0)::BIGINT INTO v_owner_amount
