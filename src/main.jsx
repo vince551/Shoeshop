@@ -210,7 +210,7 @@ function App(){
      <div className="marketplace-hero-trust"><span><ShieldCheck size={16}/> Reviewed seller accounts</span><span><CheckCircle2 size={16}/> Real-time stock options</span><span><Truck size={16}/> Kenya-wide arrangements</span></div>
     </div>
     <div className="marketplace-hero-visual">
-     <div className="marketplace-hero-image-main"><img src="/images/bata.jpeg" alt="Footwear from the ShoeShop collection" fetchPriority="high"/><span>THE COLLECTION <b>01 / 02</b></span></div>
+     <div className="marketplace-hero-image-main"><img src="/images/hero-shoe.webp" alt="Featured ShoeShop leather shoe" fetchPriority="high" decoding="async"/></div>
      <div className="marketplace-hero-image-secondary"><img src="/images/raba.jpeg" alt="A second footwear style available through ShoeShop" loading="eager"/></div>
      <div className="marketplace-hero-stamp"><span>SHOE</span><strong>SHOP</strong><small>MADE TO MOVE</small></div>
     </div>
