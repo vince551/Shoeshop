@@ -261,3 +261,157 @@ BEGIN
   RETURN jsonb_build_object('expired_subscriptions',v_expired,'deactivated_products',v_deactivated);
 END
 $function$;
+
+
+-- Serialize seller payment confirmation and customer cancellation by locking
+-- the parent order before the seller fulfilment row.
+CREATE OR REPLACE FUNCTION public.marketplace_confirm_seller_order_payment(
+  p_seller_id BIGINT,
+  p_seller_order_id BIGINT,
+  p_payment_reference TEXT
+) RETURNS JSONB
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_order_id BIGINT;
+  v_parent_status TEXT;
+  v_order marketplace_seller_orders%ROWTYPE;
+BEGIN
+  IF length(BTRIM(COALESCE(p_payment_reference,'')))<6 THEN
+    RETURN jsonb_build_object('result','invalid_reference');
+  END IF;
+
+  SELECT order_id INTO v_order_id
+  FROM marketplace_seller_orders
+  WHERE id=p_seller_order_id AND seller_id=p_seller_id;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
+
+  SELECT status INTO v_parent_status
+  FROM orders WHERE id=v_order_id FOR UPDATE;
+  IF NOT FOUND OR v_parent_status='cancelled' THEN
+    RETURN jsonb_build_object('result','order_cancelled');
+  END IF;
+
+  SELECT * INTO v_order
+  FROM marketplace_seller_orders
+  WHERE id=p_seller_order_id AND seller_id=p_seller_id
+  FOR UPDATE;
+  IF NOT FOUND OR v_order.status='cancelled' THEN
+    RETURN jsonb_build_object('result','order_cancelled');
+  END IF;
+  IF v_order.payment_status='paid' THEN
+    RETURN jsonb_build_object('result','already_paid');
+  END IF;
+
+  UPDATE marketplace_seller_orders
+  SET payment_status='paid',payment_reference=UPPER(BTRIM(p_payment_reference)),
+      payment_confirmed_at=NOW(),updated_at=NOW()
+  WHERE id=p_seller_order_id
+  RETURNING * INTO v_order;
+
+  INSERT INTO marketplace_customer_order_notifications(
+    order_id,seller_order_id,status,title,message
+  ) VALUES (
+    v_order.order_id,v_order.id,'payment_paid','Seller payment confirmed',
+    'The seller has confirmed receiving your direct M-Pesa payment for this order.'
+  );
+
+  RETURN jsonb_build_object('result','updated','seller_order',jsonb_build_object(
+    'id',v_order.id,'order_id',v_order.order_id,'payment_status',v_order.payment_status,
+    'payment_reference',v_order.payment_reference,'payment_confirmed_at',v_order.payment_confirmed_at
+  ));
+END
+$function$;
+
+-- Customer cancellation must not bypass the seller's direct-payment guard.
+-- If cancellation is allowed, close all seller fulfilment rows and write their
+-- status history in the same transaction as the parent order/stock update.
+CREATE OR REPLACE FUNCTION public.set_shop_order_status(
+  p_order_id BIGINT,
+  p_status TEXT
+) RETURNS JSONB
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_order RECORD;
+  v_current_rank INTEGER;
+  v_next_rank INTEGER;
+BEGIN
+  IF p_status NOT IN ('pending','confirmed','processing','ready','completed','cancelled') THEN
+    RAISE EXCEPTION 'Invalid order status.' USING ERRCODE='22023';
+  END IF;
+
+  SELECT id,order_number,status,payment_status,stock_reserved,stock_released
+  INTO v_order FROM public.orders WHERE id=p_order_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+
+  -- Lock seller fulfilment rows after the parent order to serialize against
+  -- marketplace_confirm_seller_order_payment().
+  PERFORM 1 FROM public.marketplace_seller_orders
+  WHERE order_id=p_order_id FOR UPDATE;
+
+  IF v_order.status='cancelled' AND p_status<>'cancelled' THEN
+    RAISE EXCEPTION 'A cancelled order cannot be reopened. Create a new order instead.' USING ERRCODE='22023';
+  END IF;
+  IF v_order.status='completed' AND p_status<>'completed' THEN
+    RAISE EXCEPTION 'A completed order is final and cannot be changed.' USING ERRCODE='22023';
+  END IF;
+  IF p_status='cancelled' AND v_order.payment_status='paid' THEN
+    RAISE EXCEPTION 'Record the ShoeShop payment refund before cancelling this order.' USING ERRCODE='22023';
+  END IF;
+  IF p_status='cancelled' AND EXISTS(
+    SELECT 1 FROM marketplace_seller_orders
+    WHERE order_id=p_order_id AND payment_status='paid'
+  ) THEN
+    RAISE EXCEPTION 'A seller has already confirmed direct payment. Contact the seller to resolve the refund before cancelling this order.' USING ERRCODE='22023';
+  END IF;
+  IF p_status='cancelled' AND EXISTS(
+    SELECT 1 FROM marketplace_seller_orders
+    WHERE order_id=p_order_id AND status='delivered'
+  ) THEN
+    RAISE EXCEPTION 'A seller has already marked this order delivered. Contact support to resolve it.' USING ERRCODE='22023';
+  END IF;
+
+  v_current_rank:=CASE v_order.status WHEN 'pending' THEN 1 WHEN 'confirmed' THEN 2 WHEN 'processing' THEN 3 WHEN 'ready' THEN 4 WHEN 'completed' THEN 5 ELSE 0 END;
+  v_next_rank:=CASE p_status WHEN 'pending' THEN 1 WHEN 'confirmed' THEN 2 WHEN 'processing' THEN 3 WHEN 'ready' THEN 4 WHEN 'completed' THEN 5 ELSE 0 END;
+  IF p_status<>'cancelled' AND v_next_rank<v_current_rank THEN
+    RAISE EXCEPTION 'Order progress cannot move backwards.' USING ERRCODE='22023';
+  END IF;
+  IF p_status='completed' AND (v_order.status<>'ready' OR v_order.payment_status<>'paid') THEN
+    RAISE EXCEPTION 'An order can only be completed after it is ready and payment is recorded as paid.' USING ERRCODE='22023';
+  END IF;
+
+  IF p_status='cancelled' THEN
+    IF v_order.stock_reserved AND NOT v_order.stock_released THEN
+      UPDATE public.product_variants pv SET stock_quantity=pv.stock_quantity+oi.reserved_stock_quantity,updated_at=NOW()
+      FROM public.order_items oi
+      WHERE oi.order_id=v_order.id AND oi.variant_id=pv.id AND oi.reserved_stock_quantity>0;
+
+      UPDATE public.products p SET stock_quantity=p.stock_quantity+oi.reserved_stock_quantity,updated_at=NOW()
+      FROM public.order_items oi
+      WHERE oi.order_id=v_order.id AND oi.product_id=p.id AND oi.variant_id IS NULL
+        AND p.stock_quantity IS NOT NULL AND oi.reserved_stock_quantity>0;
+
+      UPDATE public.orders SET stock_released=TRUE WHERE id=v_order.id;
+    END IF;
+
+    WITH cancelled_seller_orders AS (
+      UPDATE public.marketplace_seller_orders
+      SET status='cancelled',updated_at=NOW()
+      WHERE order_id=v_order.id AND status NOT IN ('cancelled','delivered')
+      RETURNING id,status
+    )
+    INSERT INTO public.marketplace_seller_order_history(seller_order_id,status)
+    SELECT id,status FROM cancelled_seller_orders;
+  END IF;
+
+  UPDATE public.orders SET status=p_status,updated_at=NOW()
+  WHERE id=v_order.id
+  RETURNING id,order_number,status,payment_status INTO v_order;
+
+  RETURN jsonb_build_object(
+    'id',v_order.id,'orderNumber',v_order.order_number,
+    'status',v_order.status,'paymentStatus',v_order.payment_status
+  );
+END
+$function$;
