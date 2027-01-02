@@ -571,6 +571,18 @@ function SellerPage(){
 @media(max-width:760px){.seller-shell{padding:8px 8px 26px!important}.seller-top{min-height:68px!important;padding:9px 10px!important;margin:0 0 15px!important;border-radius:12px!important;gap:8px!important}.seller-top .seller-menu-toggle,.seller-top .seller-bell{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}.seller-top .seller-mark{width:38px!important;height:38px!important;flex-basis:38px!important;border-radius:10px!important}.seller-top .seller-brand{gap:8px!important}.seller-top .seller-brand strong{font-size:14px!important}.seller-top .seller-brand .seller-muted{font-size:10px!important}.seller-sidebar{top:82px!important;bottom:9px!important;left:8px!important;width:min(286px,84vw)!important;border-radius:0 17px 17px 0!important}}
 @media(max-width:380px){.seller-top{gap:6px!important;padding-inline:7px!important}.seller-top .seller-menu-toggle,.seller-top .seller-bell{width:35px!important;height:35px!important;min-width:35px!important;flex-basis:35px!important}.seller-top .seller-brand strong{font-size:12px!important}.seller-top .seller-brand .seller-muted{font-size:9px!important}}
 
+/* Fixed seller header: remains anchored during page scrolling */
+.seller-wrap{padding-top:76px!important}
+.seller-top{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:1000!important;width:100%!important;max-width:none!important;min-height:76px!important;margin:0!important;border-radius:0 0 14px 14px!important}
+.seller-sidebar{z-index:1002!important}
+.seller-sidebar-backdrop{position:fixed!important;inset:0!important;z-index:1001!important}
+@media(max-width:760px){
+ .seller-wrap{padding-top:68px!important}
+ .seller-top{top:0!important;left:0!important;right:0!important;width:100%!important;min-height:68px!important;border-radius:0 0 12px 12px!important}
+ .seller-sidebar{top:76px!important;z-index:1002!important}
+}
+
+
 `}
 </style><div className="seller-wrap">
  <header className="seller-top">{session?.user&&data?.seller?.status==='approved'&&<button className="seller-menu-toggle" type="button" aria-label={sidebarOpen?'Collapse navigation':'Open navigation'} aria-expanded={sidebarOpen} aria-controls="seller-sidebar" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={19}/></button>}<div className="seller-brand"><div className="seller-mark"><Store size={23}/></div><div><strong style={{fontSize:19}}>Shoeshop Marketplace</strong><div className="seller-muted">Seller workspace</div></div></div>{session?.user&&data?.seller?.status==='approved'&&<><a className="seller-bell" href={'/shop/'+data.seller.store_slug} target="_blank" rel="noreferrer" aria-label="View public storefront" title="View public storefront"><Store size={18}/></a><button className="seller-bell" type="button" aria-label="Open notifications" onClick={()=>{setTab('notifications');if(window.innerWidth<=760)setSidebarOpen(false)}}><Bell size={19}/>{Number(data?.unread_notifications)>0&&<span>{Number(data.unread_notifications)>9?'9+':data.unread_notifications}</span>}</button></>}</header>
