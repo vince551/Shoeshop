@@ -222,3 +222,31 @@ BEGIN
   ));
 END
 $function$;
+
+
+-- Reconcile expired subscription state when a seller opens their dashboard.
+CREATE OR REPLACE FUNCTION public.marketplace_expire_seller_subscription(
+  p_seller_id BIGINT
+) RETURNS JSONB
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_expired INTEGER;
+  v_deactivated INTEGER;
+BEGIN
+  UPDATE marketplace_seller_subscriptions
+  SET status='expired'
+  WHERE seller_id=p_seller_id AND status='active' AND expires_at<=NOW();
+  GET DIAGNOSTICS v_expired=ROW_COUNT;
+
+  UPDATE products p SET active=FALSE,updated_at=NOW()
+  WHERE p.seller_id=p_seller_id AND p.listing_plan_type='subscription' AND p.active=TRUE
+    AND NOT EXISTS (
+      SELECT 1 FROM marketplace_seller_subscriptions ss
+      WHERE ss.seller_id=p_seller_id AND ss.status='active' AND ss.expires_at>NOW()
+    );
+  GET DIAGNOSTICS v_deactivated=ROW_COUNT;
+
+  RETURN jsonb_build_object('expired_subscriptions',v_expired,'deactivated_products',v_deactivated);
+END
+$function$;
