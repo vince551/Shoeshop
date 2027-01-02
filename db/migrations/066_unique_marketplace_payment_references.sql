@@ -302,6 +302,9 @@ BEGIN
   IF v_order.payment_status='paid' THEN
     RETURN jsonb_build_object('result','already_paid');
   END IF;
+  IF v_order.payment_status='refunded' THEN
+    RETURN jsonb_build_object('result','already_refunded');
+  END IF;
 
   UPDATE marketplace_seller_orders
   SET payment_status='paid',payment_reference=UPPER(BTRIM(p_payment_reference)),
