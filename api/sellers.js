@@ -32,6 +32,7 @@ export default async function handler(req,res) {
         FROM marketplace_campaigns c WHERE c.seller_nominations_open=TRUE AND c.status IN ('draft','active') AND c.ends_at>NOW() ORDER BY c.starts_at ASC`;
       const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days,offer_percent,offer_starts_at,offer_ends_at,CASE WHEN offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW() THEN ROUND(fee_kes*(100-offer_percent)/100.0)::int ELSE fee_kes END AS effective_fee_kes,(offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW()) AS offer_active FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages,subscription:null,campaigns:[]});
+      await sql`SELECT marketplace_expire_seller_subscription(${seller.id}) AS result`;
       if (req.query?.report === '1') {
         const start = String(req.query.start || '').slice(0,10);
         const end = String(req.query.end || '').slice(0,10);
