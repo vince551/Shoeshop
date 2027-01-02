@@ -421,3 +421,122 @@ BEGIN
   );
 END
 $function$;
+
+
+-- Keep seller refund transaction codes in the same global reference registry.
+ALTER TABLE public.marketplace_payment_reference_registry
+  DROP CONSTRAINT IF EXISTS marketplace_payment_reference_registry_source_table_check;
+ALTER TABLE public.marketplace_payment_reference_registry
+  ADD CONSTRAINT marketplace_payment_reference_registry_source_table_check
+  CHECK (source_table IN ('orders','marketplace_listing_payments','marketplace_seller_orders','marketplace_seller_order_refunds'));
+
+ALTER TABLE public.marketplace_seller_orders
+  ADD COLUMN IF NOT EXISTS refund_reference TEXT,
+  ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS refund_note TEXT;
+ALTER TABLE public.marketplace_seller_orders
+  DROP CONSTRAINT IF EXISTS marketplace_seller_orders_refund_reference_check;
+ALTER TABLE public.marketplace_seller_orders
+  ADD CONSTRAINT marketplace_seller_orders_refund_reference_check
+  CHECK (refund_reference IS NULL OR (length(BTRIM(refund_reference))>=6 AND length(refund_reference)<=120));
+ALTER TABLE public.marketplace_seller_orders
+  DROP CONSTRAINT IF EXISTS marketplace_seller_orders_refund_note_check;
+ALTER TABLE public.marketplace_seller_orders
+  ADD CONSTRAINT marketplace_seller_orders_refund_note_check
+  CHECK (refund_note IS NULL OR length(refund_note)<=500);
+
+ALTER TABLE public.marketplace_customer_order_notifications
+  DROP CONSTRAINT IF EXISTS marketplace_customer_order_notifications_status_check;
+ALTER TABLE public.marketplace_customer_order_notifications
+  ADD CONSTRAINT marketplace_customer_order_notifications_status_check
+  CHECK (status IN ('accepted','preparing','ready','delivered','cancelled','payment_paid','payment_refunded'));
+
+CREATE OR REPLACE FUNCTION public.sync_marketplace_seller_refund_reference()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_reference TEXT;
+BEGIN
+  IF TG_OP='DELETE' THEN
+    DELETE FROM public.marketplace_payment_reference_registry
+    WHERE source_table='marketplace_seller_order_refunds' AND source_id=OLD.id;
+    RETURN OLD;
+  END IF;
+
+  v_reference:=NULLIF(UPPER(BTRIM(NEW.refund_reference)), '');
+  DELETE FROM public.marketplace_payment_reference_registry
+  WHERE source_table='marketplace_seller_order_refunds' AND source_id=NEW.id;
+
+  IF v_reference IS NOT NULL THEN
+    INSERT INTO public.marketplace_payment_reference_registry(normalized_reference,source_table,source_id)
+    VALUES(v_reference,'marketplace_seller_order_refunds',NEW.id);
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+DROP TRIGGER IF EXISTS seller_order_refund_reference_registry ON public.marketplace_seller_orders;
+CREATE TRIGGER seller_order_refund_reference_registry
+AFTER INSERT OR UPDATE OF refund_reference OR DELETE ON public.marketplace_seller_orders
+FOR EACH ROW EXECUTE FUNCTION public.sync_marketplace_seller_refund_reference();
+
+-- Administrator records a seller refund only after independently confirming
+-- that the seller has returned the customer's funds.
+CREATE OR REPLACE FUNCTION public.marketplace_admin_refund_seller_order_payment(
+  p_seller_order_id BIGINT,
+  p_refund_reference TEXT,
+  p_admin_note TEXT
+) RETURNS JSONB
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_order_id BIGINT;
+  v_parent_status TEXT;
+  v_order marketplace_seller_orders%ROWTYPE;
+BEGIN
+  IF length(BTRIM(COALESCE(p_refund_reference,'')))<6 THEN
+    RETURN jsonb_build_object('result','invalid_reference');
+  END IF;
+
+  SELECT order_id INTO v_order_id
+  FROM marketplace_seller_orders WHERE id=p_seller_order_id;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
+
+  SELECT status INTO v_parent_status
+  FROM orders WHERE id=v_order_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
+
+  SELECT * INTO v_order
+  FROM marketplace_seller_orders WHERE id=p_seller_order_id
+  FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
+  IF v_order.payment_status='refunded' THEN
+    RETURN jsonb_build_object('result','already_refunded');
+  END IF;
+  IF v_order.payment_status<>'paid' THEN
+    RETURN jsonb_build_object('result','not_paid');
+  END IF;
+
+  UPDATE marketplace_seller_orders SET
+    payment_status='refunded',
+    refund_reference=UPPER(BTRIM(p_refund_reference)),
+    refunded_at=NOW(),
+    refund_note=NULLIF(BTRIM(p_admin_note),''),
+    updated_at=NOW()
+  WHERE id=p_seller_order_id
+  RETURNING * INTO v_order;
+
+  INSERT INTO marketplace_customer_order_notifications(
+    order_id,seller_order_id,status,title,message
+  ) VALUES (
+    v_order.order_id,v_order.id,'payment_refunded','Seller payment refunded',
+    'The seller refund for this order has been recorded by ShoeShop support.'
+  );
+
+  RETURN jsonb_build_object('result','updated','seller_order',jsonb_build_object(
+    'id',v_order.id,'order_id',v_order.order_id,'payment_status',v_order.payment_status,
+    'refund_reference',v_order.refund_reference,'refunded_at',v_order.refunded_at
+  ));
+END
+$function$;
