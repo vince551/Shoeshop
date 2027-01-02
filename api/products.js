@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     }
     try {
       const [settings] = await sql`
-        SELECT business_name,phone,email,whatsapp,location,delivery_note,instagram_url,facebook_url
+        SELECT business_name,phone,email,whatsapp,location,delivery_note,instagram_url,facebook_url,receipt_design
         FROM shop_settings WHERE id=1 LIMIT 1
       `;
       return res.status(200).json({ settings: settings || null });
