@@ -84,5 +84,7 @@ The migration also:
 - Requires a confirmed payment method, and a valid M-Pesa transaction reference when the owner payment method is M-Pesa.
 - Makes subscription creation, product-slot allocation and listing-payment verification one database transaction.
 - Adds seller-dashboard expiry reconciliation so expired subscription products are deactivated without deleting listings or order history.
+- Adds a verified seller-refund workflow with a globally unique refund reference, timestamp, administrator note and customer notification.
+- Serializes seller payment confirmation and customer cancellation, and closes seller fulfilment rows when an unpaid order is cancelled.
 
 The migration was applied and verified on the isolated marketplace QA branch. The reference registry's cross-source uniqueness was tested there. It has not been applied to production Neon `main`; production migration and deployment remain part of the final release approval.
