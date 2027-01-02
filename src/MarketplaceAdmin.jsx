@@ -156,6 +156,11 @@ function MarketplaceAdmin({ embedded = false }) {
   const pendingProducts = products.filter(p => !['approved', 'rejected', 'suspended'].includes(normal(p.listing_status)));
   const pendingPayments = payments.filter(p => !['paid', 'failed'].includes(normal(p.payment_status)));
   const awaitingSellerPayment = sellerOrders.filter(o => normal(o.payment_status) === 'pending' && normal(o.seller_status) !== 'cancelled');
+  const subscriptionHealth = data?.subscriptionHealth || {};
+  const expiringSubscriptions = data?.expiringSubscriptions || [];
+  const payoutRequests = data?.payoutRequests || [];
+  const commissionSummary = data?.commissionSummary || {};
+
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -200,6 +205,40 @@ function MarketplaceAdmin({ embedded = false }) {
       </section>
     </div>
     <section className="market-v2-panel market-v2-finance-panel"><div><span className="market-v2-eyebrow">PAID SELLER SALES</span><h3>{money(data?.totals?.marketplace_sales)}</h3><p>Paid marketplace product sales, paid directly to sellers. This is not ShoeShop revenue or money held by ShoeShop.</p></div><div className="market-v2-finance-side"><div><strong>{data?.totals?.paid_seller_orders || 0}</strong><small>Seller orders marked paid</small></div><div><strong>{data?.totals?.awaiting_payment || 0}</strong><small>Awaiting seller confirmation</small></div></div></section>
+    <div className="market-v2-operations-grid">
+      <section className="market-v2-panel market-v2-operations-panel">
+        <div className="market-v2-panel-heading"><div><span className="market-v2-eyebrow">SELLER ACCESS</span><h3>Subscription health</h3></div><span className="market-v2-summary-chip">{Number(subscriptionHealth.active||0)} active</span></div>
+        <div className="market-v2-operations-stats">
+          <div><strong>{Number(subscriptionHealth.expiring_7_days||0)}</strong><small>Expire within 7 days</small></div>
+          <div><strong>{Number(subscriptionHealth.expired_not_closed||0)}</strong><small>Past expiry, still marked active</small></div>
+        </div>
+        <div className="market-v2-operations-list">
+          {expiringSubscriptions.slice(0,6).map(item=><div className="market-v2-operations-row" key={item.id}><div><strong>{item.display_name}</strong><small>{item.plan_code} · Expires {dateTime(item.expires_at)}</small></div><span className={new Date(item.expires_at)<=new Date()? 'market-v2-ops-warning':'market-v2-ops-neutral'}>{new Date(item.expires_at)<=new Date()?'Expired':'Expiring'}</span></div>)}
+          {!expiringSubscriptions.length&&<EmptyState title="No upcoming expiries" detail="Active subscriptions due within 14 days will appear here."/>}
+        </div>
+      </section>
+      <section className="market-v2-panel market-v2-operations-panel">
+        <div className="market-v2-panel-heading"><div><span className="market-v2-eyebrow">SELLER SETTLEMENTS</span><h3>Payout requests</h3></div><span className="market-v2-summary-chip">{payoutRequests.length} in queue</span></div>
+        <div className="market-v2-operations-stats">
+          <div><strong>{payoutRequests.filter(item=>item.status==='pending').length}</strong><small>Awaiting review</small></div>
+          <div><strong>{money(payoutRequests.reduce((sum,item)=>sum+Number(item.amount_kes||0),0))}</strong><small>Queue value</small></div>
+        </div>
+        <div className="market-v2-operations-list">
+          {payoutRequests.slice(0,6).map(item=><div className="market-v2-operations-row" key={item.id}><div><strong>{item.display_name}</strong><small>{money(item.amount_kes)} · {item.phone}</small></div><span className="market-v2-ops-neutral">{statusText(item.status)}</span></div>)}
+          {!payoutRequests.length&&<EmptyState title="No payout requests" detail="Seller settlement requests awaiting action will appear here."/>}
+        </div>
+      </section>
+      <section className="market-v2-panel market-v2-operations-panel market-v2-commission-panel">
+        <div className="market-v2-panel-heading"><div><span className="market-v2-eyebrow">MARKETPLACE FINANCE</span><h3>Commission & seller balances</h3></div><span className="market-v2-summary-chip">Ledger</span></div>
+        <div className="market-v2-operations-stats">
+          <div><strong>{money(commissionSummary.commission_earned)}</strong><small>Recorded ShoeShop commission</small></div>
+          <div><strong>{money(commissionSummary.held_amount)}</strong><small>Seller funds held</small></div>
+          <div><strong>{money(commissionSummary.eligible_amount)}</strong><small>Eligible for payout</small></div>
+          <div><strong>{money(commissionSummary.in_payout_amount)}</strong><small>In payout process</small></div>
+        </div>
+        <p className="market-v2-operations-note">Seller balances are tracked separately from ShoeShop PayBill receipts. Commission figures exclude refunded and disputed ledger entries.</p>
+      </section>
+    </div>
   </div>;
 
   const renderSellers = () => <div className="market-v2-page">
