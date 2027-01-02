@@ -60,7 +60,9 @@ The migration was validated on an isolated temporary Neon branch. It has not bee
 - ShoeShop admin payment controls apply only to ShoeShop-owned products; M-Pesa confirmations require a transaction reference.
 - Seller payment confirmation and customer cancellation lock the parent order in a consistent order; a paid seller order cannot be cancelled without resolving its refund.
 - Cancelling an unpaid marketplace order also closes its seller fulfilment rows and records their status history while releasing reserved stock once.
-- Seller cannot confirm payment on a cancelled seller order.
+- An administrator can record a seller refund only after independently confirming the seller returned the customer's funds; the refund transaction code is globally unique and the customer is notified.
+- A paid seller order cannot be cancelled until its refund is recorded; delivered orders remain protected from automatic stock restoration.
+- Seller cannot confirm payment on a cancelled or refunded seller order.
 - Seller can accept a paid order, prepare it, mark it ready and confirm delivery.
 - Customer order tracking shows seller payment confirmation and fulfilment updates.
 - Admin analytics separates ShoeShop-owned confirmed revenue from seller-direct paid sales.
