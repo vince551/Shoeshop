@@ -356,7 +356,13 @@ export default async function handler(req,res) {
         if(activeSub) return res.status(409).json({error:'Your subscription already includes product listing slots. You do not need to pay per product until it expires.'});
       }
       const [payment]=await sql`INSERT INTO marketplace_listing_payments(seller_id,package_code,amount_kes) VALUES(${seller.id},${pack.code},${pack.effective_fee_kes}) RETURNING id,package_code,amount_kes,payment_status,created_at`;
-      return res.status(201).json({payment,paybill_phone:'+254718896349',message:pack.billing_type==='subscription'?'Send the exact subscription amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code. The subscription starts after administrator verification.':'Send the exact per-product amount to the marketplace M-Pesa number, then submit the M-Pesa transaction code for administrator verification.'});
+      const paybillNumber=clean(process.env.SHOESHOP_PAYBILL_NUMBER,30);
+      const accountReference='SUB-'+String(payment.id).padStart(8,'0');
+      const paymentDetails={...payment,paybill_number:paybillNumber||null,account_reference:accountReference,account_name:clean(process.env.SHOESHOP_PAYBILL_ACCOUNT_NAME,120)||null};
+      const message=paybillNumber
+        ? 'Pay the exact amount to ShoeShop Kenya using the official PayBill and the unique account reference shown. Your subscription or listing payment is activated after payment verification.'
+        : 'Your payment request has been created. ShoeShop Kenya’s official PayBill is being registered; payment instructions will appear here once it is configured.';
+      return res.status(201).json({payment:paymentDetails,message});
     }
     if(body.action==='submit-reference') {
       const id=Number(body.payment_id), reference=clean(body.payment_reference,80).toUpperCase();
