@@ -5671,3 +5671,12 @@ footer{gap:18px;flex-wrap:wrap}
  .seller-brand strong{font-size:13px!important}
  .seller-brand .seller-muted{font-size:9px!important}
 }
+
+/* Advanced catalogue filters */
+.advanced-filter-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:15px 0 5px;padding:14px;background:#eeece4;border:1px solid #dedbd2;border-radius:8px}
+.advanced-filter-panel label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.advanced-filter-panel label span{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#756f64}
+.advanced-filter-panel input,.advanced-filter-panel select{width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid #d8d2c7;border-radius:4px;background:#fff;color:#292a24;font-size:12px;outline-color:#a65c3d}
+.advanced-filter-reset{min-height:40px;padding:9px 13px;border:1px solid #b9b2a5;border-radius:4px;background:transparent;color:#4b473f;font-size:11px;font-weight:650}
+.advanced-filter-reset:hover{background:#292a24;color:#fff;border-color:#292a24}
+@media(max-width:700px){.advanced-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:11px}.advanced-filter-panel label span{font-size:8px}.advanced-filter-panel input,.advanced-filter-panel select{min-height:42px;font-size:12px}.advanced-filter-reset{grid-column:1/-1}}
