@@ -10,30 +10,30 @@ There is no sales commission. Sellers keep the full product-sale amount and cust
 
 ### Seller listing/subscription fees
 1. Seller selects an active listing package or subscription.
-2. Seller sends the exact amount to the ShoeShop M-Pesa number displayed in the seller dashboard.
-3. Seller submits the M-Pesa transaction reference.
+2. Seller pays the exact amount to the configured central ShoeShop PayBill using the unique `SUB-...` account reference displayed in the seller dashboard.
+3. Seller submits the M-Pesa transaction reference for manual administrator verification.
 4. Administrator verifies the payment manually.
 5. The subscription starts or extends only after verification. Per-product credits are also activated only after verification.
 
 ### Customer product purchases
-1. Customer places an order containing one or more marketplace seller products.
-2. Checkout groups marketplace items by seller and shows each seller's registered M-Pesa number and amount due.
-3. Customer pays each seller directly. ShoeShop does not receive, hold, split or disburse these product-sale funds.
-4. Seller checks their own M-Pesa account, records the transaction reference and confirms payment in the seller dashboard.
-5. Seller accepts the paid order, prepares the items and updates fulfilment status.
-6. Customer can see the seller's payment and fulfilment updates in order tracking.
+1. Customer places an order containing ShoeShop-owned products, independent seller products, or both.
+2. Checkout calculates the ShoeShop-owned product total separately and shows the central ShoeShop PayBill with a unique `ORD-...` reference.
+3. Checkout separately groups independent seller products by seller and shows each seller's approved payment details and amount due.
+4. Customer pays ShoeShop-owned products to the central PayBill and pays each independent seller directly. ShoeShop never receives, holds, splits or disburses independent seller product-sale funds.
+5. ShoeShop-owned payment is recorded by an administrator; each seller checks their own M-Pesa account, records the transaction reference and confirms their own seller-order payment in the seller dashboard.
+6. Sellers fulfil only after their direct payment is confirmed. Customer can see payment and fulfilment updates in order tracking.
 
 If a seller has not provided a valid M-Pesa number, the checkout directs the customer to contact that seller instead of displaying an incomplete payment instruction. Sellers must keep their public payment number accurate.
 
 ## Roles and controls
 
-- Seller: manages their own profile, M-Pesa number, products, stock, customer payments and fulfilment.
+- Seller: manages their own profile, approved direct-payment details, products, stock, customer payments and fulfilment.
 - Administrator: approves or rejects seller applications, manages listing package prices, verifies listing/subscription payments, reviews products and monitors seller fulfilment.
 - Customer: places orders, pays sellers directly and tracks payment/fulfilment updates.
 
 ## Subscription expiry
 
-Subscription-backed products are hidden when the seller's active subscription expires. They are not deleted, and order history remains. Renewing the subscription restores eligible approved listings. Pay-per-product listings remain governed by their verified listing credit and product approval.
+Subscription-backed products are hidden when the seller's active subscription expires. On the seller's next dashboard access, expiry is reconciled in the database and subscription-backed products are deactivated; products are not deleted and order history remains. Renewing the subscription restores eligible approved listings. Pay-per-product listings remain governed by their verified listing credit and product approval.
 
 ## Migration 044
 
@@ -66,3 +66,16 @@ The migration was validated on an isolated temporary Neon branch. It has not bee
 ## Notification trigger repair
 
 Migration `048_fix_marketplace_notification_trigger_dispatch.sql` makes both seller and administrator notification functions dispatch by `TG_TABLE_NAME` before accessing table-specific `OLD` or `NEW` fields. This prevents cross-table record-field errors during seller application, product submission, order status and listing-payment operations. The migration was tested on the isolated marketplace QA branch, then applied to production Neon `main`. Both functions were verified as table-first dispatch and all ten expected triggers remained attached.
+
+
+## Migration 066 — payment reference and subscription integrity
+
+`066_unique_marketplace_payment_references.sql` adds a shared reference registry across ShoeShop-owned orders, seller listing/subscription payments and direct seller orders. Transaction references are normalized before registration, so a code cannot be reused across payment streams or with different letter casing/spacing.
+
+The migration also:
+- Requires ShoeShop-owned order payments to contain ShoeShop-owned products; seller-only orders must be confirmed by the seller.
+- Requires a confirmed payment method, and a valid M-Pesa transaction reference when the owner payment method is M-Pesa.
+- Makes subscription creation, product-slot allocation and listing-payment verification one database transaction.
+- Adds seller-dashboard expiry reconciliation so expired subscription products are deactivated without deleting listings or order history.
+
+The migration was applied and verified on the isolated marketplace QA branch. The reference registry's cross-source uniqueness was tested there. It has not been applied to production Neon `main`; production migration and deployment remain part of the final release approval.
