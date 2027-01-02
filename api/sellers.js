@@ -444,23 +444,14 @@ export default async function handler(req,res) {
     if(body.action==='confirm-payment') {
       const id=Number(body.seller_order_id), reference=clean(body.payment_reference,80).toUpperCase();
       if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter the seller order and the M-Pesa transaction reference.'});
-      const [updated]=await sql`
-        WITH confirmed AS (
-          UPDATE marketplace_seller_orders
-          SET payment_status='paid',payment_reference=${reference},payment_confirmed_at=NOW(),updated_at=NOW()
-          WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid'
-          RETURNING id,order_id,payment_status,payment_reference,payment_confirmed_at
-        ), notification AS (
-          INSERT INTO marketplace_customer_order_notifications(order_id,seller_order_id,status,title,message)
-          SELECT order_id,id,'payment_paid','Seller payment confirmed',
-            'The seller has confirmed receiving your direct M-Pesa payment for this order.'
-          FROM confirmed RETURNING id
-        )
-        SELECT confirmed.*, (SELECT COUNT(*) FROM notification)::int AS notification_recorded
-        FROM confirmed
-      `;
-      if(!updated) return res.status(404).json({error:'Seller order not found or payment already confirmed.'});
-      return res.status(200).json({seller_order:updated,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
+      const [result]=await sql`SELECT marketplace_confirm_seller_order_payment(${seller.id},${id},${reference}) AS outcome`;
+      const outcome=result?.outcome||{};
+      if(outcome.result==='not_found') return res.status(404).json({error:'Seller order not found.'});
+      if(outcome.result==='order_cancelled') return res.status(409).json({error:'This order has been cancelled. A payment cannot be confirmed against it.'});
+      if(outcome.result==='already_paid') return res.status(409).json({error:'Payment has already been confirmed for this seller order.'});
+      if(outcome.result==='invalid_reference') return res.status(400).json({error:'Enter a valid M-Pesa transaction reference.'});
+      if(outcome.result!=='updated') return res.status(409).json({error:'Seller payment could not be confirmed. Refresh and try again.'});
+      return res.status(200).json({seller_order:outcome.seller_order,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
     }
     if(body.action==='order-status') {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
