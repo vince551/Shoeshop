@@ -96,7 +96,7 @@ BEGIN
     RAISE EXCEPTION 'Select a confirmed payment method before recording payment as paid.' USING ERRCODE='22023';
   END IF;
   IF p_payment_status='paid' AND COALESCE(p_payment_method,v_order.payment_method)='mpesa_manual'
-     AND length(BTRIM(COALESCE(NULLIF(p_payment_reference,''),v_order.payment_reference,'')))<6 THEN
+     AND length(BTRIM(COALESCE(NULLIF(BTRIM(p_payment_reference),''),v_order.payment_reference,'')))<6 THEN
     RAISE EXCEPTION 'Enter a valid M-Pesa transaction reference before recording payment.' USING ERRCODE='22023';
   END IF;
 
