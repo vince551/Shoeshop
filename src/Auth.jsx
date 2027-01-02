@@ -108,6 +108,8 @@ function AuthPage(){
   if(ownerResponse.status!==401){const ownerError=await ownerResponse.json().catch(()=>({}));throw new Error(ownerError.error||'Unable to verify sign-in. Please try again.')}
   const{data,error}=await authClient.signIn.email({email:email.trim().toLowerCase(),password});
   if(error)throw new Error(error.message||'Sign in failed.');
+  const hasNext=Boolean(new URLSearchParams(window.location.search).get('next'));
+  if(!hasNext){try{const{data:tokenData}=await authClient.token();if(tokenData?.token){const sellerResponse=await fetch('/api/sellers',{headers:{Authorization:'Bearer '+tokenData.token},cache:'no-store'});const sellerResult=await sellerResponse.json().catch(()=>({}));if(sellerResponse.ok&&sellerResult.seller){window.location.href='/seller.html';return;}}}catch{}}
   setSession(data?.user?{user:data.user}:null);window.location.href=postAuthDestination();
  }catch(error){setMessage(error.message||'Authentication failed.')}finally{setBusy(false)}};
 
