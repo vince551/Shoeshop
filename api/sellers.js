@@ -32,6 +32,7 @@ export default async function handler(req,res) {
         FROM marketplace_campaigns c WHERE c.seller_nominations_open=TRUE AND c.status IN ('draft','active') AND c.ends_at>NOW() ORDER BY c.starts_at ASC`;
       const packages = await sql`SELECT code,name,product_limit,fee_kes,billing_type,duration_days,offer_percent,offer_starts_at,offer_ends_at,CASE WHEN offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW() THEN ROUND(fee_kes*(100-offer_percent)/100.0)::int ELSE fee_kes END AS effective_fee_kes,(offer_percent>0 AND offer_starts_at<=NOW() AND offer_ends_at>NOW()) AS offer_active FROM marketplace_listing_packages WHERE active=TRUE ORDER BY fee_kes,product_limit`;
       if (!seller) return res.status(200).json({seller:null,packages,subscription:null,campaigns:[]});
+      await sql`SELECT marketplace_expire_seller_subscription(${seller.id}) AS result`;
       if (req.query?.report === '1') {
         const start = String(req.query.start || '').slice(0,10);
         const end = String(req.query.end || '').slice(0,10);
@@ -113,7 +114,7 @@ export default async function handler(req,res) {
         FROM product_reviews r JOIN products p ON p.id=r.product_id JOIN orders o ON o.id=r.order_id
         WHERE p.seller_id=${seller.id} ORDER BY r.created_at DESC LIMIT 100`;
       const products = await sql`SELECT p.id,p.slug,p.name,p.category,p.description,p.active,CASE WHEN p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW() THEN p.price_kes ELSE COALESCE(p.original_price_kes,p.price_kes) END AS price_kes,p.price_kes AS promotion_price_kes,p.original_price_kes,p.promotion_starts_at,p.promotion_ends_at,(p.original_price_kes IS NOT NULL AND p.promotion_starts_at<=NOW() AND p.promotion_ends_at>NOW()) AS promotion_active,p.image_url,p.gallery_images,p.stock_quantity,p.listing_status,p.listing_fee_kes,p.listing_payment_status,p.listing_plan_type,p.listing_review_note,p.created_at,COALESCE((SELECT json_agg(json_build_object('id',v.id,'size',v.size,'color',v.color,'color_hex',v.color_hex,'stock_quantity',v.stock_quantity,'price_kes',v.price_kes) ORDER BY v.size,v.color) FROM product_variants v WHERE v.product_id=p.id),'[]'::json) AS variants FROM products p WHERE p.seller_id=${seller.id} ORDER BY p.created_at DESC`;
-      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.delivery_method,so.delivery_fee_kes,so.delivery_area,so.delivery_note,so.courier_name,so.tracking_reference,so.dispatched_at,so.delivered_at,so.collection_instructions,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
+      const orders = await sql`SELECT so.id,so.order_id,so.status AS seller_status,so.payment_status,so.payment_reference,so.payment_confirmed_at,so.refund_reference,so.refunded_at,so.delivery_method,so.delivery_fee_kes,so.delivery_area,so.delivery_note,so.courier_name,so.tracking_reference,so.dispatched_at,so.delivered_at,so.collection_instructions,so.created_at,o.order_number,o.customer_name,o.phone,o.delivery_location,o.status AS order_status,o.created_at AS order_created_at,
         COALESCE(json_agg(json_build_object('name',oi.product_name,'quantity',oi.quantity,'size',oi.variant_size,'color',oi.variant_color,'unitPrice',oi.unit_price_kes,'lineTotal',oi.line_total_kes)) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
         COALESCE(SUM(oi.line_total_kes),0)::int AS gross_sales_kes
         FROM marketplace_seller_orders so JOIN orders o ON o.id=so.order_id
@@ -443,17 +444,15 @@ export default async function handler(req,res) {
     if(body.action==='confirm-payment') {
       const id=Number(body.seller_order_id), reference=clean(body.payment_reference,80).toUpperCase();
       if(!Number.isSafeInteger(id)||id<1||reference.length<6) return res.status(400).json({error:'Enter the seller order and the M-Pesa transaction reference.'});
-      const [updated]=await sql`
-        UPDATE marketplace_seller_orders
-        SET payment_status='paid',payment_reference=${reference},payment_confirmed_at=NOW(),updated_at=NOW()
-        WHERE id=${id} AND seller_id=${seller.id} AND status<>'cancelled' AND payment_status<>'paid'
-        RETURNING id,order_id,payment_status,payment_reference,payment_confirmed_at
-      `;
-      if(!updated) return res.status(404).json({error:'Seller order not found or payment already confirmed.'});
-      await sql`INSERT INTO marketplace_customer_order_notifications(order_id,seller_order_id,status,title,message)
-        VALUES(${updated.order_id},${updated.id},'payment_paid','Seller payment confirmed',
-          'The seller has confirmed receiving your direct M-Pesa payment for this order.')`;
-      return res.status(200).json({seller_order:updated,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
+      const [result]=await sql`SELECT marketplace_confirm_seller_order_payment(${seller.id},${id},${reference}) AS outcome`;
+      const outcome=result?.outcome||{};
+      if(outcome.result==='not_found') return res.status(404).json({error:'Seller order not found.'});
+      if(outcome.result==='order_cancelled') return res.status(409).json({error:'This order has been cancelled. A payment cannot be confirmed against it.'});
+      if(outcome.result==='already_paid') return res.status(409).json({error:'Payment has already been confirmed for this seller order.'});
+      if(outcome.result==='already_refunded') return res.status(409).json({error:'This seller payment has already been refunded and cannot be confirmed again.'});
+      if(outcome.result==='invalid_reference') return res.status(400).json({error:'Enter a valid M-Pesa transaction reference.'});
+      if(outcome.result!=='updated') return res.status(409).json({error:'Seller payment could not be confirmed. Refresh and try again.'});
+      return res.status(200).json({seller_order:outcome.seller_order,message:'Direct customer payment recorded. The funds remain with you; ShoeShop does not collect or pay out this sale.'});
     }
     if(body.action==='order-status') {
       const id=Number(body.seller_order_id), status=clean(body.status,20);
@@ -473,6 +472,7 @@ export default async function handler(req,res) {
     return res.status(400).json({error:'Unknown seller action.'});
   } catch(error) {
     if(error.statusCode) return res.status(error.statusCode).json({error:error.message});
+    if(error.code==='23505') return res.status(409).json({error:'This M-Pesa transaction reference has already been used. Check the code and try again.'});
     console.error('Seller marketplace API error:',error);
     return res.status(500).json({error:'The seller marketplace is temporarily unavailable.'});
   }
