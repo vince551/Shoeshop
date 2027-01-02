@@ -336,6 +336,7 @@ DECLARE
   v_order RECORD;
   v_current_rank INTEGER;
   v_next_rank INTEGER;
+  v_owner_amount BIGINT;
 BEGIN
   IF p_status NOT IN ('pending','confirmed','processing','ready','completed','cancelled') THEN
     RAISE EXCEPTION 'Invalid order status.' USING ERRCODE='22023';
@@ -377,8 +378,13 @@ BEGIN
   IF p_status<>'cancelled' AND v_next_rank<v_current_rank THEN
     RAISE EXCEPTION 'Order progress cannot move backwards.' USING ERRCODE='22023';
   END IF;
-  IF p_status='completed' AND (v_order.status<>'ready' OR v_order.payment_status<>'paid') THEN
-    RAISE EXCEPTION 'An order can only be completed after it is ready and payment is recorded as paid.' USING ERRCODE='22023';
+  IF p_status='completed' THEN
+    SELECT COALESCE(SUM(oi.line_total_kes),0)::BIGINT INTO v_owner_amount
+    FROM public.order_items oi JOIN public.products p ON p.id=oi.product_id
+    WHERE oi.order_id=p_order_id AND p.seller_id IS NULL;
+    IF v_order.status<>'ready' OR (v_owner_amount>0 AND v_order.payment_status<>'paid') THEN
+      RAISE EXCEPTION 'An order can only be completed after it is ready and all ShoeShop-owned products are paid.' USING ERRCODE='22023';
+    END IF;
   END IF;
 
   IF p_status='cancelled' THEN
