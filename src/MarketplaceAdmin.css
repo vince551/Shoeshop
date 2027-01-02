@@ -197,3 +197,22 @@
 .market-v2-trend-card .market-v2-panel-heading p{margin:5px 0 0;color:var(--market-muted,#77796f);font-size:12px}
 .market-v2-trend-svg{display:block;width:100%;height:auto;overflow:visible;color:var(--market-ink,#34342f)}
 @media(max-width:760px){.market-v2-trend-grid{grid-template-columns:1fr;gap:12px}}
+
+/* Marketplace operations health */
+.market-v2-operations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:2px}
+.market-v2-operations-panel{min-width:0}
+.market-v2-operations-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.market-v2-operations-stats>div{min-width:0;padding:12px;border-radius:11px;background:#f5f2ec}
+.market-v2-operations-stats strong{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.market-v2-operations-stats small{display:block;margin-top:5px;color:var(--market-v2-muted);font-size:10px;line-height:1.45}
+.market-v2-operations-list{display:grid;gap:0}
+.market-v2-operations-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--market-v2-line)}
+.market-v2-operations-row>div{min-width:0;display:grid;gap:4px}
+.market-v2-operations-row strong{font-size:12px;overflow-wrap:anywhere}
+.market-v2-operations-row small{color:var(--market-v2-muted);font-size:10px;line-height:1.45}
+.market-v2-ops-warning,.market-v2-ops-neutral{flex:none;padding:5px 8px;border-radius:99px;font-size:9px;font-weight:800}
+.market-v2-ops-warning{background:#fae8df;color:#9a4f32}
+.market-v2-ops-neutral{background:#edf1eb;color:#536b58}
+.market-v2-operations-note{margin:8px 0 0;color:var(--market-v2-muted);font-size:11px;line-height:1.65}
+@media(max-width:900px){.market-v2-operations-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.market-v2-operations-stats{gap:8px}.market-v2-operations-stats>div{padding:10px}.market-v2-operations-stats strong{font-size:17px}.market-v2-operations-row{align-items:flex-start}}
