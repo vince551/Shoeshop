@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Menu, X, ShoppingBag, Search, Hammer, Ruler, Truck, ShieldCheck, Instagram, Facebook, ChevronRight, Plus, Minus, Trash2, CheckCircle2, Bell, CheckCheck, RefreshCw, Heart, Store, Share2 } from 'lucide-react';
 import { authClient } from './authClient.js';
 import './styles.css';
+import './landing-hero.css';
 
 const products = [
  {id:1,slug:'heritage-oxford',name:'The Heritage Oxford',category:'Formal',price:6500,tag:'Bestseller',tone:'tan',desc:'A timeless leather Oxford, shaped and finished by hand.'},
