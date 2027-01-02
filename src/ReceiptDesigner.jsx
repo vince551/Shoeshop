@@ -8,7 +8,7 @@ export default function ReceiptDesigner({value=defaults,onChange=()=>{},onSave=(
  const d={...defaults,...(value||{})};
  const set=(key,next)=>onChange({...d,[key]:next});
  return <div className="admin-panel">
-  <div className="admin-section-heading"><div><h2>Receipt design</h2><p>Design the official ShoeShopKenya receipt. Changes affect newly issued official-store receipts; old transaction records remain unchanged.</p></div><span className="admin-status-pill">Owner controlled</span></div>
+  <div className="admin-section-heading"><div><h2>Receipt design</h2><p>Design the official ShoeShopKenya receipt. This design is used whenever an official receipt is generated; it does not change the original order or payment record.</p></div><span className="admin-status-pill">Owner controlled</span></div>
   <div className="receipt-designer-grid">
    <form className="admin-product-form receipt-designer-controls" onSubmit={e=>{e.preventDefault();onSave(d)}}>
     <h3>Brand & layout</h3>
