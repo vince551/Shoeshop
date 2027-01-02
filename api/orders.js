@@ -170,7 +170,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed.' });
       }
       const orders = await sql`
-        SELECT o.id,o.order_number,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.created_at,o.updated_at,
+        SELECT o.id,o.order_number,o.customer_name,o.phone,o.delivery_location,o.subtotal_kes,o.status,o.payment_status,o.payment_method,o.payment_reference,o.created_at,o.updated_at,
           COALESCE(json_agg(json_build_object(
             'name',i.product_name,'slug',p.slug,'quantity',i.quantity,'size',i.variant_size,'color',i.variant_color,'unitPrice',i.unit_price_kes,'lineTotal',i.line_total_kes,'sellerName',COALESCE(ms.display_name,'ShoeShop Store'),'marketplaceListing',(p.seller_id IS NOT NULL),'sellerFulfilmentStatus',so.status,'sellerPaymentStatus',so.payment_status,'deliveryMethod',so.delivery_method,'deliveryFeeKes',so.delivery_fee_kes,'deliveryArea',so.delivery_area,'deliveryNote',so.delivery_note,'courierName',so.courier_name,'trackingReference',so.tracking_reference,'dispatchedAt',so.dispatched_at,'deliveredAt',so.delivered_at,'collectionInstructions',so.collection_instructions,'sellerStatusHistory',COALESCE((SELECT json_agg(json_build_object('status',sh.status,'changedAt',sh.changed_at) ORDER BY sh.changed_at ASC,sh.id ASC) FROM marketplace_seller_order_history sh WHERE sh.seller_order_id=so.id),'[]'::json)
           )) FILTER (WHERE i.id IS NOT NULL),'[]'::json) AS items,
