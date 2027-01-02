@@ -212,7 +212,6 @@ function App(){
     </div>
     <div className="marketplace-hero-visual">
      <div className="marketplace-hero-image-main"><img src="/images/hero-shoe.webp" alt="Featured ShoeShop leather shoe" fetchPriority="high" decoding="async"/></div>
-     <div className="marketplace-hero-image-secondary"><img src="/images/raba.jpeg" alt="A second footwear style available through ShoeShop" loading="eager"/></div>
      <div className="marketplace-hero-stamp"><span>SHOE</span><strong>SHOP</strong><small>MADE TO MOVE</small></div>
     </div>
    </section>
