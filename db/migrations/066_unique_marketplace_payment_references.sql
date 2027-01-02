@@ -137,3 +137,88 @@ BEGIN
   );
 END
 $function$;
+
+
+-- Verify a listing payment, create its subscription and allocate product slots
+-- in one PostgreSQL transaction. A retry cannot leave a paid payment without
+-- its subscription or a partially applied listing allowance.
+CREATE OR REPLACE FUNCTION public.marketplace_verify_listing_payment(
+  p_payment_id BIGINT,
+  p_new_status TEXT,
+  p_admin_note TEXT
+) RETURNS JSONB
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_seller_id BIGINT;
+  v_payment marketplace_listing_payments%ROWTYPE;
+  v_package marketplace_listing_packages%ROWTYPE;
+  v_starts_at TIMESTAMPTZ;
+  v_duration INTEGER;
+BEGIN
+  IF p_new_status NOT IN ('paid','failed') THEN
+    RETURN jsonb_build_object('result','invalid_status');
+  END IF;
+
+  SELECT seller_id INTO v_seller_id
+  FROM marketplace_listing_payments WHERE id=p_payment_id;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','not_found'); END IF;
+
+  PERFORM 1 FROM marketplace_sellers WHERE id=v_seller_id FOR UPDATE;
+  SELECT * INTO v_payment FROM marketplace_listing_payments WHERE id=p_payment_id FOR UPDATE;
+
+  IF v_payment.payment_status='paid' THEN
+    RETURN jsonb_build_object('result','already_verified');
+  END IF;
+  IF v_payment.payment_status NOT IN ('pending','failed')
+     OR NULLIF(BTRIM(v_payment.payment_reference),'') IS NULL THEN
+    RETURN jsonb_build_object('result','not_verifiable');
+  END IF;
+
+  SELECT * INTO v_package FROM marketplace_listing_packages WHERE code=v_payment.package_code;
+  IF NOT FOUND THEN RETURN jsonb_build_object('result','plan_missing'); END IF;
+
+  IF p_new_status='paid' AND v_package.billing_type='subscription' THEN
+    v_duration:=COALESCE(v_package.duration_days,0);
+    IF v_duration<1 THEN RETURN jsonb_build_object('result','duration_missing'); END IF;
+
+    SELECT GREATEST(NOW(),COALESCE(MAX(expires_at),NOW())) INTO v_starts_at
+    FROM marketplace_seller_subscriptions
+    WHERE seller_id=v_seller_id AND status='active' AND expires_at>NOW();
+
+    INSERT INTO marketplace_seller_subscriptions(
+      seller_id,payment_id,plan_code,amount_kes,started_at,expires_at
+    ) VALUES (
+      v_seller_id,v_payment.id,v_payment.package_code,v_payment.amount_kes,
+      v_starts_at,v_starts_at+(v_duration*INTERVAL '1 day')
+    );
+
+    WITH eligible AS (
+      SELECT id,ROW_NUMBER() OVER (ORDER BY created_at,id) AS slot_number
+      FROM products
+      WHERE seller_id=v_seller_id AND listing_status NOT IN ('rejected','suspended')
+    )
+    UPDATE products p SET
+      listing_plan_type='subscription',
+      listing_payment_status='paid',
+      listing_status=CASE WHEN e.slot_number<=v_package.product_limit THEN 'approved' ELSE 'pending_review' END,
+      active=(e.slot_number<=v_package.product_limit),
+      listing_review_note=CASE WHEN e.slot_number<=v_package.product_limit THEN NULL ELSE 'This product is waiting for an available slot under the seller subscription.' END,
+      updated_at=NOW()
+    FROM eligible e WHERE p.id=e.id;
+  END IF;
+
+  UPDATE marketplace_listing_payments SET
+    payment_status=p_new_status,
+    verified_by_admin=TRUE,
+    verified_at=NOW(),
+    admin_note=p_admin_note
+  WHERE id=p_payment_id
+  RETURNING * INTO v_payment;
+
+  RETURN jsonb_build_object('result','updated','payment',jsonb_build_object(
+    'id',v_payment.id,'seller_id',v_payment.seller_id,'package_code',v_payment.package_code,
+    'amount_kes',v_payment.amount_kes,'payment_status',v_payment.payment_status
+  ));
+END
+$function$;
