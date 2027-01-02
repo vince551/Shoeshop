@@ -370,18 +370,19 @@ const requestDecision=r=>String(r.customer_decision||'pending').toLowerCase();
  {!analytics?<div className="admin-panel"><p className="admin-empty">Analytics could not be loaded. Check your connection and refresh the dashboard.</p></div>:<>
  <div className="admin-analytics-stats">
   <article><span><ShoppingCart size={17}/> Total orders</span><b>{analytics.summary.totalOrders.toLocaleString('en-KE')}</b><small>{analytics.summary.openOrders} currently open</small></article>
-  <article><span><CreditCard size={17}/> Confirmed revenue</span><b>{money(analytics.summary.paidRevenue)}</b><small>{analytics.summary.paidOrders} paid orders · excludes unpaid orders</small></article>
+  <article><span><CreditCard size={17}/> ShoeShop revenue</span><b>{money(analytics.summary.paidRevenue)}</b><small>Confirmed payments for ShoeShop-owned products only</small></article>
+  <article><span><Store size={17}/> Seller-direct paid sales</span><b>{money(analytics.summary.sellerPaidGmv)}</b><small>Paid directly to independent sellers · not ShoeShop revenue</small></article>
   <article><span><Users size={17}/> Customer contacts</span><b>{analytics.summary.customerContacts.toLocaleString('en-KE')}</b><small>Distinct phone numbers recorded</small></article>
   <article><span><Wrench size={17}/> Workshop requests</span><b>{analytics.summary.totalRequests.toLocaleString('en-KE')}</b><small>{analytics.summary.activeRequests} active requests</small></article>
  </div>
  <div className="admin-analytics-grid">
-  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">LAST 12 MONTHS</p><h2>Paid revenue trend</h2></div><TrendingUp size={19}/></div>
+  <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">LAST 12 MONTHS</p><h2>ShoeShop revenue trend</h2></div><TrendingUp size={19}/></div>
    {analytics.monthly.length===0?<p className="admin-empty">No orders have been recorded in this period.</p>:<div className="admin-month-chart">{analytics.monthly.map(row=>{const max=Math.max(1,...analytics.monthly.map(x=>x.paidRevenue));const height=Math.max(row.paidRevenue>0?5:2,Math.round(row.paidRevenue/max*100));return <div className="admin-month-column" key={row.month}><strong>{money(row.paidRevenue)}</strong><div className="admin-month-track"><span style={{height:height+'%'}}/></div><small>{new Date(row.month+'-01T00:00:00').toLocaleDateString('en-KE',{month:'short',year:'2-digit'})}</small></div>})}</div>}
    <p className="admin-chart-note">Only orders marked as paid contribute to revenue. Months without recorded orders are omitted.</p>
   </div>
   <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">FULFILMENT</p><h2>Order status</h2></div><Package size={19}/></div>
    {analytics.orderStatuses.length===0?<p className="admin-empty">No orders to break down yet.</p>:<div className="admin-breakdown">{analytics.orderStatuses.map(row=><div className="admin-breakdown-row" key={row.status}><div><span>{String(row.status).replaceAll('_',' ')}</span><b>{row.count}</b></div><div className="admin-breakdown-track"><span style={{width:(row.count/Math.max(1,analytics.summary.totalOrders)*100)+'%'}}/></div></div>)}</div>}
-   <div className="admin-analytics-mini"><span>Paid orders <b>{analytics.summary.paidOrders}</b></span><span>Unpaid / other <b>{analytics.summary.unpaidOrders}</b></span><span>Completed <b>{analytics.summary.completedOrders}</b></span></div>
+   <div className="admin-analytics-mini"><span>Orders with confirmed payment <b>{analytics.summary.paidOrders}</b></span><span>Unpaid / other <b>{analytics.summary.unpaidOrders}</b></span><span>Completed <b>{analytics.summary.completedOrders}</b></span></div>
   </div>
   <div className="admin-panel admin-chart-panel"><div className="admin-panel-heading"><div><p className="eyebrow">PRODUCT PERFORMANCE</p><h2>Best-selling shoes</h2></div><ShoppingCart size={19}/></div>
    {analytics.topProducts.length===0?<p className="admin-empty">Product sales will appear after orders are placed.</p>:<div className="admin-top-products">{analytics.topProducts.map((row,index)=><div className="admin-top-product" key={row.name}><div><span>{index+1}. {row.name}</span><b>{row.units} units</b></div><small>{money(row.orderValue)} order value</small></div>)}</div>}
