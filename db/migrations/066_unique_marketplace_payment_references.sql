@@ -116,6 +116,12 @@ BEGIN
   IF v_order.payment_status='refunded' THEN
     RAISE EXCEPTION 'A refunded payment is final and cannot be changed.' USING ERRCODE='22023';
   END IF;
+  IF v_order.payment_status='paid' AND p_payment_status='paid' AND (
+    (p_payment_method IS NOT NULL AND p_payment_method IS DISTINCT FROM v_order.payment_method)
+    OR (NULLIF(BTRIM(p_payment_reference),'') IS NOT NULL AND NULLIF(BTRIM(p_payment_reference),'') IS DISTINCT FROM v_order.payment_reference)
+  ) THEN
+    RAISE EXCEPTION 'Confirmed payment details are locked. Contact support if a correction is required.' USING ERRCODE='22023';
+  END IF;
   IF v_order.payment_status='paid' AND p_payment_status NOT IN ('paid','refunded') THEN
     RAISE EXCEPTION 'A paid order can only remain paid or be marked refunded.' USING ERRCODE='22023';
   END IF;
@@ -126,7 +132,7 @@ BEGIN
   UPDATE public.orders SET
     payment_status=p_payment_status,
     payment_method=COALESCE(p_payment_method,payment_method),
-    payment_reference=CASE WHEN p_payment_status='paid' THEN NULLIF(BTRIM(p_payment_reference),'') ELSE payment_reference END,
+    payment_reference=CASE WHEN p_payment_status='paid' AND NULLIF(BTRIM(p_payment_reference),'') IS NOT NULL THEN NULLIF(BTRIM(p_payment_reference),'') ELSE payment_reference END,
     payment_recorded_at=CASE WHEN p_payment_status='paid' THEN COALESCE(payment_recorded_at,NOW()) ELSE payment_recorded_at END,
     payment_note=CASE WHEN p_payment_status='paid' THEN NULLIF(BTRIM(p_payment_note),'') ELSE payment_note END,
     updated_at=NOW()
