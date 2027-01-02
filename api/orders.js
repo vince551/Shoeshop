@@ -289,7 +289,7 @@ export default async function handler(req, res) {
     const ownerPayment=ownerAmountKes>0?{
       amountKes:ownerAmountKes,
       paybillNumber:ownerPaybillNumber||null,
-      accountReference:String(result.order.order_number||'').slice(0,30),
+      accountReference:('ORD-'+String(result.order.order_number||'')).slice(0,30),
       accountName:clean(process.env.SHOESHOP_PAYBILL_ACCOUNT_NAME,120)||null,
       configured:Boolean(ownerPaybillNumber)
     }:null;
