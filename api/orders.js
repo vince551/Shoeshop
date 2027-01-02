@@ -278,6 +278,22 @@ export default async function handler(req, res) {
       WHERE s.status='approved'
     `;
 
+    const [ownerProductTotals] = await sql`
+      SELECT COALESCE(SUM(oi.line_total_kes),0)::int AS amount_kes
+      FROM order_items oi
+      JOIN products p ON p.id=oi.product_id
+      WHERE oi.order_id=${result.order.id} AND p.seller_id IS NULL
+    `;
+    const ownerAmountKes=Number(ownerProductTotals?.amount_kes)||0;
+    const ownerPaybillNumber=clean(process.env.SHOESHOP_PAYBILL_NUMBER,30);
+    const ownerPayment=ownerAmountKes>0?{
+      amountKes:ownerAmountKes,
+      paybillNumber:ownerPaybillNumber||null,
+      accountReference:String(result.order.order_number||'').slice(0,30),
+      accountName:clean(process.env.SHOESHOP_PAYBILL_ACCOUNT_NAME,120)||null,
+      configured:Boolean(ownerPaybillNumber)
+    }:null;
+
     const [deliveryTotals] = await sql`
       SELECT COALESCE(SUM(delivery_fee_kes),0)::int AS delivery_total_kes
       FROM marketplace_seller_orders WHERE order_id=${result.order.id}
@@ -286,7 +302,8 @@ export default async function handler(req, res) {
     return res.status(201).json({
       message: 'Your order has been received and stock has been reserved. Each marketplace seller receives their product and delivery payment directly; ShoeShop does not collect or split seller payments.',
       order: {...result.order,deliveryTotalKes,totalKes:Number(result.order.subtotalKes||0)+deliveryTotalKes},
-      sellerPayments: sellerPaymentRows?.seller_payments || []
+      sellerPayments: sellerPaymentRows?.seller_payments || [],
+      ownerPayment
     });
   } catch (error) {
     if (error.statusCode) return res.status(error.statusCode).json({ error: error.message });
