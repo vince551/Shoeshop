@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Menu, X, ShoppingBag, Search, Hammer, Ruler, Truck, ShieldCheck, Instagram, Facebook, ChevronRight, Plus, Minus, Trash2, CheckCircle2, Bell, CheckCheck, RefreshCw, Heart, Store, Share2 } from 'lucide-react';
 import { authClient } from './authClient.js';
 import './styles.css';
+import './landing-hero.css';
 
 const products = [
  {id:1,slug:'heritage-oxford',name:'The Heritage Oxford',category:'Formal',price:6500,tag:'Bestseller',tone:'tan',desc:'A timeless leather Oxford, shaped and finished by hand.'},
@@ -210,8 +211,7 @@ function App(){
      <div className="marketplace-hero-trust"><span><ShieldCheck size={16}/> Reviewed seller accounts</span><span><CheckCircle2 size={16}/> Real-time stock options</span><span><Truck size={16}/> Kenya-wide arrangements</span></div>
     </div>
     <div className="marketplace-hero-visual">
-     <div className="marketplace-hero-image-main"><img src="/images/bata.jpeg" alt="Footwear from the ShoeShop collection" fetchPriority="high"/><span>THE COLLECTION <b>01 / 02</b></span></div>
-     <div className="marketplace-hero-image-secondary"><img src="/images/raba.jpeg" alt="A second footwear style available through ShoeShop" loading="eager"/></div>
+     <div className="marketplace-hero-image-main"><img src="/images/hero-shoe.webp" alt="Featured ShoeShop leather shoe" fetchPriority="high" decoding="async"/></div>
      <div className="marketplace-hero-stamp"><span>SHOE</span><strong>SHOP</strong><small>MADE TO MOVE</small></div>
     </div>
    </section>
